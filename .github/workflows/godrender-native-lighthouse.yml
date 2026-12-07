@@ -38,7 +38,7 @@ jobs:
       - name: Render native GodRender FX using canonical executor
         run: |
           set -euo pipefail
-          /usr/bin/time -v PYTHONPATH=. python experiments/native-lighthouse/probe.py 2>&1 | tee native-proof/run.log
+          PYTHONPATH=. /usr/bin/time -v python experiments/native-lighthouse/probe.py 2>&1 | tee native-proof/run.log
       - name: Publish native proof
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
