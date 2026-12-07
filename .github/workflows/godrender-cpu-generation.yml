@@ -43,7 +43,12 @@ jobs:
           python -m pip install --no-cache-dir 'numpy==1.26.4' 'openvino==2026.2.0' 'transformers==5.0.0' 'Pillow>=10,<13' 'tqdm>=4.66,<5' 'huggingface_hub>=1,<2'
           python -m pip freeze > cpu-proof/dependencies.txt
           curl --fail --location --retry 2 --max-time 90 https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py -o "$RUNNER_TEMP/flux3_pipeline.py"
-          command -v ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
       - name: Generate real still and animated preview
         shell: bash
         run: |
