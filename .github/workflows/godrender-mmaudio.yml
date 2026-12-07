@@ -1,0 +1,84 @@
+name: GodRender experimental MMAudio CPU
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/mmaudio/**', '.github/workflows/godrender-mmaudio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: godrender-mmaudio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foley:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        variant: [small_16k, small_44k]
+    env:
+      MMA_VARIANT: ${{ matrix.variant }}
+      MMA_REVISION: '974010a026c731054592d8f777218bd9d85a6c24'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47765309677
+          name: godrender-native-lighthouse-47765309677
+          path: source-proof
+      - name: Install pinned CPU runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p mma-proof
+          lscpu > mma-proof/cpu.txt
+          free -h | tee -a mma-proof/cpu.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1
+          git clone --no-checkout https://github.com/hkchengrex/MMAudio.git "$RUNNER_TEMP/MMAudio"
+          git -C "$RUNNER_TEMP/MMAudio" checkout --detach "$MMA_REVISION"
+          python -m pip install --no-cache-dir "$RUNNER_TEMP/MMAudio" open_clip_torch==2.29.0 huggingface-hub==0.36.0 numpy==1.26.4 soundfile==0.13.1 torchcodec==0.8.1
+          python -m pip check
+          python -m pip freeze > mma-proof/dependencies.txt
+          python -c 'import torch; from mmaudio.eval_utils import generate; assert not torch.cuda.is_available()'
+      - name: Retrieve and verify weights
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HF_HOME="$RUNNER_TEMP/mma-hf"
+          /usr/bin/time -v timeout 12m python experiments/mmaudio/probe.py prepare 2>&1 | tee mma-proof/download.log
+      - name: Generate video-conditioned Foley and text-only control
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HF_HOME="$RUNNER_TEMP/mma-hf"
+          export HF_HUB_OFFLINE=1
+          /usr/bin/time -v timeout 30m python experiments/mmaudio/probe.py render 2>&1 | tee mma-proof/run.log
+      - name: Publish audio video and provenance
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-mmaudio-${{ matrix.variant }}-${{ github.run_id }}
+          path: mma-proof/
+          retention-days: 7
+          if-no-files-found: warn
