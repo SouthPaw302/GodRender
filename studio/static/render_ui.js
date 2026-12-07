@@ -44,7 +44,9 @@
       throw new Error('The local renderer requires a whole-number frame rate up to 60 fps.');
     const box = dialog('Render proof for ' + shotId,
       '<label>Source<select data-source></select></label><label data-scene-label hidden>Native Godot scene<input data-scene placeholder="projects/song-name/godot/scenes/shot.tscn"></label>'
-      + '<label>Effects<select data-effects multiple size="6"></select></label><div data-buttons class="dialog-actions"></div>');
+      + '<label>Effects<select data-effects multiple size="6"></select></label><details><summary>Reviewed spatial inputs for this still</summary>'
+      + '<label>Depth request ID<input data-depth-request maxlength="32"></label>'
+      + '<label>Mask request ID<input data-mask-request maxlength="32"></label></details><div data-buttons class="dialog-actions"></div>');
     const select = box.querySelector('[data-source]');
     const scene = box.querySelector('[data-scene]');
     for (const asset of form.assets.filter(item => shot.assigned_asset_ids.includes(item.id)
@@ -67,6 +69,8 @@
       const mode = select.value === 'godot' ? 'godot' : source?.content_type?.startsWith('video/') ? 'video_fx' : 'still_fx';
       await call('render.local_shot', { shot_id: shotId, mode, asset_id: source?.id, scene: scene.value.trim(),
         seconds: frames / form.target_fps, fps: form.target_fps, width: 1280, height: 720,
+        depth_request:box.querySelector('[data-depth-request]').value.trim(),
+        mask_request:box.querySelector('[data-mask-request]').value.trim(),
         fx_ids: [...effects.selectedOptions].map(item => item.value) });
       box.close();
       status('Shot render queued. Open Review proof when the job finishes.');

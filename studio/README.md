@@ -37,7 +37,7 @@ Use `GODRENDER_HOST`, `GODRENDER_PORT`, `GODRENDER_STUDIO_TOKEN`, `GODRENDER_RUN
 
 ### Whisper subtitle pilot
 
-Open **Finish → Subtitle jobs** to queue a public GitHub request, refresh or cancel it, import the verified result, and review or download its SRT. The stored subtitle receipt binds the request, source commit, input hash, model revision, GitHub run and output hashes. A subtitle review does not approve the film or change its picture, mix, or stage.
+Open **Finish → Specialist jobs** and select Whisper to queue a public GitHub request, refresh or cancel it, import the verified result, and review or download its SRT. The stored subtitle receipt binds the request, source commit, input hash, model revision, GitHub run and output hashes. A subtitle review does not approve the film or change its picture, mix, or stage.
 
 The workstation needs `GODRENDER_SPECIALIST_JOBS=1` and `GODRENDER_GITHUB_TOKEN` or `GH_TOKEN` with Actions access. The published native song branch must include the specialist workflow, locked shot packages or a later review stage, and `"optional_specialists": ["whisper-cpu"]` in its Operating Order. The matching local project must declare the same opt-in. Stage the authorized audio and a manifest on the published branch and add the same audio bytes to the Studio project. The pilot accepts up to two minutes of audio in WAV, MP3, M4A or FLAC. The GitHub repository and its artifacts are public, so this path requires explicit approval for both the source audio and its transcript.
 
@@ -57,6 +57,12 @@ Use a project manifest like this with the actual audio path and SHA-256.
 ```
 
 Whisper uses the exact components recorded in [benchmark 47783707148](https://github.com/SouthPaw302/GodRender/actions/runs/47783707148). The registry lists other benchmarked providers with their current status.
+
+### Depth and subject masks
+
+The same dialog also runs **Depth Anything** and **SAM 2** on authorized public stills. Opt into `depth-anything` or `sam2` in both copies of the project Operating Order. Select the provider in the manifest and point its source to the exact Studio still. The visual runner accepts PNG and JPEG, up to 1024 pixels per side and 4 MiB. For SAM, add `"box_xyxy": [left, top, right, bottom]` using integer pixels in the decoded source image.
+
+Import and review the map or mask in Studio. An accepted request ID can be used in **Shots → Render proof → Reviewed spatial inputs** for the same locked still. The depth map controls the native camera warp. The mask protects the selected region from that warp. Other selected effects still run through their own controls. The resulting proof records each spatial receipt and needs its own shot review.
 
 GodRender is the single active project. Keep old song production methods discoverable through the [External Brain](https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit); never treat their footage as automatically approved.
 

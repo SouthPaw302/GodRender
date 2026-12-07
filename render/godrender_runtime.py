@@ -103,7 +103,7 @@ def check_fx(effects):
             raise ValueError("transition FX cannot run as per-frame FX: " + e)
     return fx
 
-def render_one(data, shot, input_root, out):
+def render_one(data, shot, input_root, out, *, spatial=None):
     import cv2
     import numpy as np
     from general.reusable.fx_v2.runtime import FXContext
@@ -114,6 +114,9 @@ def render_one(data, shot, input_root, out):
     effects = shot.get("fx_ids", [])
     fx = check_fx(effects)
     mode = shot["mode"]
+    spatial_move = None
+    if spatial and mode != "still_fx":
+        raise ValueError("spatial inputs require an approved still")
     capture = None
     temp_godot = None
     if mode == "still_fx":
@@ -121,6 +124,9 @@ def render_one(data, shot, input_root, out):
         source = cv2.imread(str(src), cv2.IMREAD_COLOR)
         if source is None:
             raise RuntimeError("cannot decode input still image")
+        if spatial:
+            from render.spatial_evidence import prepare
+            spatial_move = prepare(source, spatial)
     elif mode == "video_fx":
         src = within(input_root, shot["video"]["path"])
         capture = cv2.VideoCapture(str(src))
@@ -163,10 +169,13 @@ def render_one(data, shot, input_root, out):
                 zoom = 1.015 + 0.013 * math.sin(i / max(total, 1) * math.pi)
                 tx = 1.5 * math.sin(2 * math.pi * i / max(total, 1))
                 ty = 1.0 * math.cos(2 * math.pi * i / max(total, 1))
-                M = np.float32([[zoom, 0, tx - frame.shape[1] * (zoom - 1) / 2],
-                                [0, zoom, ty - frame.shape[0] * (zoom - 1) / 2]])
-                frame = cv2.warpAffine(frame, M, (frame.shape[1], frame.shape[0]),
-                                       flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT101)
+                if spatial_move:
+                    frame = spatial_move(frame, tx, ty, zoom)
+                else:
+                    M = np.float32([[zoom, 0, tx - frame.shape[1] * (zoom - 1) / 2],
+                                    [0, zoom, ty - frame.shape[0] * (zoom - 1) / 2]])
+                    frame = cv2.warpAffine(frame, M, (frame.shape[1], frame.shape[0]),
+                                           flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT101)
             frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_LINEAR)
             ctx = FXContext(t=i/fps, duration=total/fps, frame_index=i, fps=fps,
                             energy=float(shot.get("energy", .45)), transient=float(shot.get("transient", .2)))
@@ -202,6 +211,8 @@ def render_one(data, shot, input_root, out):
                "video":result_path.name,"video_sha256":sha256(result_path),
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
                "source_main_sha":current_godrender_commit()}
+    if spatial:
+        receipt["spatial_inputs"] = [value[1] for value in spatial.values()]
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 

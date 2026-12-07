@@ -1,0 +1,161 @@
+name: GodRender visual specialists
+run-name: GodRender specialist ${{ inputs.request_id || 'visual-integration-fixture' }}
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/godrender-visual-specialist.yml'
+      - 'scripts/run_visual_specialist.py'
+      - 'general/reusable/tools/specialist_contract.py'
+      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
+      - 'render/spatial_evidence.py'
+  workflow_dispatch:
+    inputs:
+      provider:
+        type: choice
+        options: [depth-anything, sam2]
+        required: true
+      request_id:
+        type: string
+        required: true
+      expected_commit:
+        type: string
+        required: true
+      manifest:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: visual-specialist-${{ github.ref }}-${{ inputs.request_id || 'fixture' }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: ${{ fromJSON(inputs.provider == 'sam2' && '["sam2"]' || inputs.provider == 'depth-anything' && '["depth-anything"]' || '["depth-anything","sam2"]') }}
+    env:
+      PROVIDER: ${{ matrix.provider }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install CPU runtime
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0 huggingface-hub==0.36.0
+          if [ "$PROVIDER" = "depth-anything" ]; then
+            python -m pip install transformers==4.57.3
+          else
+            revision="$(python -c 'from general.reusable.tools.specialist_contract import provider; print(provider("sam2")["engine_revision"])')"
+            git init "$RUNNER_TEMP/sam"
+            git -C "$RUNNER_TEMP/sam" fetch --depth=1 https://github.com/facebookresearch/sam2.git "$revision"
+            git -C "$RUNNER_TEMP/sam" checkout --detach FETCH_HEAD
+            test "$(git -C "$RUNNER_TEMP/sam" rev-parse HEAD)" = "$revision"
+            python -m pip install hydra-core==1.3.2 iopath==0.1.10 tqdm==4.67.1
+            SAM2_BUILD_CUDA=0 python -m pip install --no-deps --no-build-isolation "$RUNNER_TEMP/sam"
+            echo "SAM_REVISION=$revision" >> "$GITHUB_ENV"
+          fi
+          python -m pip check
+      - name: Run real inference on a synthetic still
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          import cv2,numpy as np
+          from general.reusable.tools.specialist_contract import JOB_SCHEMA,sha
+          directory=Path("projects/visual-fixture")
+          directory.mkdir(parents=True,exist_ok=True)
+          source=directory/"scene.png"
+          image=np.full((384,512,3),(170,135,95),np.uint8)
+          image[250:]=(65,105,120)
+          cv2.circle(image,(262,174),85,(20,32,235),-1)
+          cv2.rectangle(image,(36,35),(135,85),(213,210,190),-1)
+          assert cv2.imwrite(str(source),image)
+          (directory/"job.json").write_text(json.dumps({
+              "schema":JOB_SCHEMA,"project_id":"visual-fixture","provider":os.environ["PROVIDER"],
+              "public_input_and_outputs_approved":True,"box_xyxy":[172,84,352,263],
+              "source":{"path":source.as_posix(),"sha256":sha(source)},
+          }))
+          PY
+          timeout 12m python scripts/run_visual_specialist.py --project visual-fixture --provider "$PROVIDER" --manifest projects/visual-fixture/job.json --request 00000000000000000000000000000000 --out "$RUNNER_TEMP/visual-output"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          import cv2,numpy as np
+          from general.reusable.tools.specialist_contract import IMAGE_OUTPUTS,verify_receipt
+          from render.godrender_runtime import render_one
+          from render.spatial_evidence import prepare
+          root=Path(os.environ["RUNNER_TEMP"])/"visual-output"
+          receipt=json.loads((root/"receipt.json").read_bytes())
+          verify_receipt(receipt,receipt,root)
+          source=cv2.imread("projects/visual-fixture/scene.png")
+          name=IMAGE_OUTPUTS[receipt["provider"]]
+          transform=prepare(source,{receipt["provider"]:(root/name,receipt)})
+          moved=transform(source,3.0,-2.0,1.04)
+          assert moved.shape==source.shape and np.any(moved!=source)
+          if receipt["provider"]=="sam2":
+              assert np.array_equal(moved[174,262],source[174,262]), "protected center moved"
+          shot={"id":"visual-fixture","mode":"still_fx","seconds":1.0,"image":{
+              "path":"projects/visual-fixture/scene.png","sha256":receipt["source_sha256"]}}
+          proof=Path(os.environ["RUNNER_TEMP"])/"native-proof"
+          record=render_one({"width":512,"height":384,"fps":24},shot,Path.cwd(),proof,
+                            spatial={receipt["provider"]:(root/name,receipt)})
+          assert record["frames"]==24 and record["spatial_inputs"][0]["outputs"]==receipt["outputs"]
+          subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(proof/"visual-fixture.mp4"),
+                          "-f","null","-"],check=True)
+          print("GODRENDER VISUAL CANDIDATE PASS",receipt["provider"],receipt["outputs"])
+          PY
+      - name: Attest production and process public project still
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          MANIFEST: ${{ inputs.manifest }}
+          REQUEST: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          export PROJECT="${GITHUB_REF_NAME#song/}"
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/$PROJECT"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import manifest,project_path,require_opt_in
+          project,provider=os.environ["PROJECT"],os.environ["PROVIDER"]
+          folder=Path("projects",project)
+          require_opt_in(json.loads((folder/"OPERATING_ORDER.json").read_bytes()),provider)
+          stage=json.loads((folder/"PROJECT_STATE.json").read_bytes()).get("stage")
+          if stage not in {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"}:
+              raise SystemExit("visual evidence requires locked shot packages")
+          path=project_path(project,os.environ["MANIFEST"],{".json"})
+          source,_=manifest(json.loads(Path(path).read_bytes()),project,provider)
+          for name in (path,source):
+              if subprocess.check_output(["git","cat-file","-t","HEAD:"+name],text=True).strip()!="blob":
+                  raise SystemExit("visual input must be tracked")
+          PY
+          timeout 12m python scripts/run_visual_specialist.py --project "$PROJECT" --provider "$PROVIDER" --manifest "$MANIFEST" --request "$REQUEST" --out "$RUNNER_TEMP/visual-output"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-specialist-${{ inputs.request_id || matrix.provider }}
+          path: ${{ runner.temp }}/visual-output/
+          if-no-files-found: error
+          retention-days: 7

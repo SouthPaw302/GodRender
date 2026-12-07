@@ -11,6 +11,7 @@ import server as base
 import production_project
 import github_actions
 import native_workspaces
+import specialist_jobs
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"render"))
@@ -68,7 +69,13 @@ def execute(job):
     manifest=output/"source_manifest.json"
     manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
     manifest_load(manifest,input_root)
-    receipt=render_one(doc,record,input_root,output)
+    spatial={}
+    for field, provider in (("depth_request","depth-anything"), ("mask_request","sam2")):
+        if job.get(field):
+            if mode!="still_fx":
+                raise ValueError("reviewed spatial inputs can only be used on still proofs")
+            spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])
+    receipt=render_one(doc,record,input_root,output,spatial=spatial)
     movie=output/(shot_id+".mp4")
     if sha256(package_path)!=package_sha or sha256(movie)!=receipt["video_sha256"]:
         raise RuntimeError("shot package or render changed while rendering")
