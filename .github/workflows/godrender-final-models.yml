@@ -1,0 +1,116 @@
+name: GodRender final CPU model experiments
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/final-models/**', '.github/workflows/godrender-final-models.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: godrender-final-models-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CUDA_VISIBLE_DEVICES: ''
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  fish:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LLAMA_REVISION: 'dd3417bdc5072487e8d3b2e2e631de29eefd3c23'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Build CPU llama-tts
+        run: |
+          set -euo pipefail
+          mkdir -p final-proof
+          lscpu > final-proof/cpu.txt
+          free -h >> final-proof/cpu.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libopenblas-dev ffmpeg
+          python -m pip install --no-cache-dir huggingface-hub==0.36.0 numpy==1.26.4 soundfile==0.13.1
+          git clone --no-checkout https://github.com/ggml-org/llama.cpp.git "$RUNNER_TEMP/llama"
+          git -C "$RUNNER_TEMP/llama" checkout --detach "$LLAMA_REVISION"
+          cmake -S "$RUNNER_TEMP/llama" -B "$RUNNER_TEMP/llama/build" -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build "$RUNNER_TEMP/llama/build" --target llama-tts -j4 2>&1 | tee final-proof/build.log
+      - name: Generate original research-only expressive dialogue
+        run: |
+          set -euo pipefail
+          export FISH_CLI="$RUNNER_TEMP/llama/build/bin/llama-tts"
+          PYTHONPATH=. /usr/bin/time -v timeout 25m python experiments/final-models/fish.py 2>&1 | tee final-proof/run.log
+      - name: Publish research sample and receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-fish-s2-research-${{ github.run_id }}
+          path: final-proof/
+          retention-days: 7
+  ltx:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-cpu-proof-47751641121
+          run-id: 47751641121
+          github-token: ${{ github.token }}
+          path: source-input
+      - name: Install OpenVINO CPU runtime
+        run: |
+          set -euo pipefail
+          mkdir -p final-proof
+          lscpu > final-proof/cpu.txt
+          free -h >> final-proof/cpu.txt
+          python -m pip install --no-cache-dir openvino-genai==2026.5.0.0 huggingface-hub==0.36.0 numpy==1.26.4 opencv-python-headless==4.11.0.86
+          python -m pip check
+          python -m pip freeze > final-proof/dependencies.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+      - name: Generate lighthouse video on CPU
+        run: |
+          set -euo pipefail
+          PYTHONPATH=. /usr/bin/time -v timeout 30m python experiments/final-models/ltx.py 2>&1 | tee final-proof/run.log
+      - name: Publish LTX proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-ltx-cpu-${{ github.run_id }}
+          path: final-proof/
+          retention-days: 7
+  trellis-preflight:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check documented hardware requirements
+        run: |
+          mkdir -p final-proof
+          lscpu > final-proof/cpu.txt
+          free -h >> final-proof/cpu.txt
+          python experiments/final-models/trellis.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-trellis2-preflight-${{ github.run_id }}
+          path: final-proof/
+          retention-days: 7
