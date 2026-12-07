@@ -56,13 +56,13 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "1316399187d937ec6353627bdcc8a55d5214cbb4",
+      "git_blob_sha": "a6f2c9bcebed241992d59e8491635c170eb54e30",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/README.md",
       "upstream_blob_sha": "af0f8a46a11a9220908d027e1625756fb8e91892",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot"
     },
     {
       "path": "studio/core_adapter.py",
@@ -374,13 +374,13 @@
     },
     {
       "path": "studio/static/index.html",
-      "git_blob_sha": "84e09bfa22fb7d08afbb3716bce544bb429a382a",
+      "git_blob_sha": "b662e2b79e74aee8842ca9c47c7a7dca2603aaad",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/index.html",
       "upstream_blob_sha": "e796337843a4bb5f5c57482c70a5fb6e2743f39c",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot"
     },
     {
       "path": "studio/static/production_ui.js",
@@ -461,13 +461,13 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "060c9d0de2af4193b657135627ec9a84d0dd0f5b",
+      "git_blob_sha": "430caa1bb858b5b6e7b81a9c96a473f531fd0018",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/tool_api.py",
       "upstream_blob_sha": "b3977b53803e3159cba668bb1943ae25eedfb95c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot"
     },
     {
       "path": "upstream/mainv2-lab/current-main/.github/requirements/render-runner.lock.txt",
