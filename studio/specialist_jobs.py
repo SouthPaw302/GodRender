@@ -25,6 +25,8 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 
 
 def _prefix(provider_id):
+    if provider_id == "ace-step":
+        return actions.ROOT + "/actions/workflows/godrender-score-specialist.yml"
     if provider_id in contract.AUDIO_PROVIDERS:
         return actions.ROOT + "/actions/workflows/godrender-audio-specialist.yml"
     if provider_id == contract.MOTION_PROVIDER:
@@ -142,7 +144,7 @@ def submit(pid, args):
     if motion:
         job.update({key:spec[key] for key in ("shot_id","generation_request_id","prompt","seed")})
     if text_input:
-        job["language"] = spec["language"]
+        job.update({key:spec[key] for key in contract.AUDIO_FIELDS[provider_id]})
     with base.LOCK:
         if record_path.exists():
             return _read_job(pid, request)[1]

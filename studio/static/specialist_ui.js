@@ -36,7 +36,7 @@
       const kind = selected === 'whisper-cpu' ? 'audio/' : 'image/';
       const select = at('[data-source]');
       select.replaceChildren();
-      select.disabled = selected === 'qwen-tts';
+      select.disabled = selected === 'qwen-tts' || selected === 'ace-step';
       if (select.disabled) {
         select.add(new Option('Approved text file in the manifest', ''));
         return;
@@ -177,7 +177,7 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','qwen-tts':'Qwen narration'};
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','qwen-tts':'Qwen narration','ace-step':'ACE-Step instrumental score'};
       for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && item.state === 'runner_candidate'))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;

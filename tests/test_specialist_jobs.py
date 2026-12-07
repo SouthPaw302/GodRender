@@ -93,6 +93,15 @@ class SpecialistTests(unittest.TestCase):
             with self.subTest(start=start,gain=gain), self.assertRaises(ValueError):
                 specialist_audio._cue(start,gain)
 
+    def test_score_requires_a_bounded_tempo_and_key(self):
+        job={"schema":contract.JOB_SCHEMA,"provider":"ace-step","project_id":"song-a","bpm":72,
+             "keyscale":"D minor","public_input_and_outputs_approved":True,
+             "source":{"path":"projects/song-a/score.txt","sha256":"c"*64}}
+        self.assertEqual(contract.manifest(job,"song-a","ace-step")[0],"projects/song-a/score.txt")
+        for settings in ({"bpm":200},{"bpm":True},{"keyscale":"arbitrary"}):
+            with self.subTest(settings=settings),self.assertRaises(ValueError):
+                contract.manifest(job | settings,"song-a","ace-step")
+
     def test_submit_is_idempotent_and_requires_explicit_consent(self):
         pid = "song-a"
         source = self.root/"audio.wav"

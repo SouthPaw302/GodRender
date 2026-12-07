@@ -17,7 +17,8 @@ IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
 MOTION_PROVIDER = "wan-cpu"
 MOTION_OUTPUT = "motion.mp4"
 STILL_PROVIDERS = {*IMAGE_OUTPUTS, MOTION_PROVIDER}
-AUDIO_PROVIDERS = {"qwen-tts": "narration"}
+AUDIO_PROVIDERS = {"qwen-tts": "narration", "ace-step": "score"}
+AUDIO_FIELDS = {"qwen-tts": ("language",), "ace-step": ("bpm", "keyscale")}
 AUDIO_OUTPUT = "stem.wav"
 
 
@@ -62,8 +63,11 @@ def manifest(data, project, provider_id="whisper-cpu"):
     suffixes = {".png", ".jpg", ".jpeg"} if provider_id in STILL_PROVIDERS else {".wav", ".mp3", ".m4a", ".flac"}
     if provider_id in AUDIO_PROVIDERS:
         suffixes = {".txt"}
-        if data.get("language") not in ("English","Spanish"):
+        if provider_id == "qwen-tts" and data.get("language") not in ("English","Spanish"):
             raise ValueError("Qwen pilot requires the tested English or Spanish preset")
+        if provider_id == "ace-step" and (type(data.get("bpm")) is not int or not 60<=data["bpm"]<=130
+                or not re.fullmatch(r"[A-G][#b]? (major|minor)", str(data.get("keyscale","")))):
+            raise ValueError("ACE-Step requires a tempo of 60–130 BPM and an explicit major or minor key")
     if provider_id == MOTION_PROVIDER:
         if (not re.fullmatch(r"[a-f0-9]{12}", str(data.get("generation_request_id", "")))
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(data.get("shot_id", "")))
@@ -109,8 +113,9 @@ def verify_receipt(receipt, request, directory):
             if receipt.get(key) != request[key]:
                 raise ValueError(f"Wan receipt does not match request field {key}")
     if request["provider"] in AUDIO_PROVIDERS:
-        if receipt.get("role") != AUDIO_PROVIDERS[request["provider"]] or receipt.get("language") != request["language"]:
-            raise ValueError("audio receipt role or language differs from the approved request")
+        pid=request["provider"]
+        if receipt.get("role") != AUDIO_PROVIDERS[pid] or any(receipt.get(key)!=request[key] for key in AUDIO_FIELDS[pid]):
+            raise ValueError("audio receipt role or settings differ from the approved request")
     for name, limit in result_files(request["provider"]).items():
         path = directory / name
         if (not path.is_file() or not 0 < path.stat().st_size <= limit
