@@ -95,22 +95,3 @@ jobs:
           name: godrender-ltx-cpu-${{ github.run_id }}
           path: final-proof/
           retention-days: 7
-  trellis-preflight:
-    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Check documented hardware requirements
-        run: |
-          mkdir -p final-proof
-          lscpu > final-proof/cpu.txt
-          free -h >> final-proof/cpu.txt
-          python experiments/final-models/trellis.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: godrender-trellis2-preflight-${{ github.run_id }}
-          path: final-proof/
-          retention-days: 7
