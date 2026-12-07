@@ -11,6 +11,7 @@
     {"id":"generated_stills","kind":"generated","requires":"established visual/media approach; locked identity when applicable"},
     {"id":"recovered_generated_stills","kind":"generated-recovered","requires":"previously generated stills with recoverable provenance, hashes, and explicit authority for reuse in the current production"},
     {"id":"generated_support_imagery","kind":"generated","requires":"established visual/media approach"},
+    {"id":"generated_continuation","kind":"generated","requires":"locked storyboard, explicit motion request and source identity; verified moving proof and user acceptance"},
     {"id":"accepted_motion_benchmark_video","kind":"reference-motion","requires":"motion/style benchmark explicitly accepted for reference use; content reuse remains separately authorized"},
     {"id":"living_painting","kind":"animated_image","requires":"source or locked generated imagery"},
     {"id":"living_still_fx","kind":"animated_image_fx","requires":"source or locked generated imagery; deterministic or recorded effect parameters; motion/loop/export proof before acceptance"},

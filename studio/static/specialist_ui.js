@@ -16,7 +16,8 @@
       + '<div class="dialog-actions" data-submit></div><label>Request<select data-request></select></label>'
       + '<div class="dialog-actions" data-actions></div><p class="micro" role="status"></p>'
       + '<label data-transcript hidden>Subtitle preview<textarea readonly rows="8" data-preview></textarea></label>'
-      + '<img data-image hidden alt="Verified spatial candidate" style="max-width:100%;max-height:50vh">';
+      + '<img data-image hidden alt="Verified spatial candidate" style="max-width:100%;max-height:50vh">'
+      + '<video data-motion hidden controls style="width:100%;max-height:50vh"></video>';
     const at = selector => dialog.querySelector(selector);
     const message = at('[role=status]');
     let availability = null, assets = [];
@@ -62,6 +63,9 @@
       at('[data-transcript]').hidden = true;
       at('[data-image]').hidden = true;
       at('[data-image]').removeAttribute('src');
+      at('[data-motion]').pause();
+      at('[data-motion]').hidden = true;
+      at('[data-motion]').removeAttribute('src');
     }
     at('[data-request]').addEventListener('change', clearResult);
     button('[data-submit]', 'Queue specialist', async () => {
@@ -95,7 +99,7 @@
       if (data.image_base64) {
         at('[data-image]').src = 'data:image/png;base64,' + data.image_base64;
         at('[data-image]').hidden = false;
-      } else {
+      } else if (data.subtitles) {
         at('[data-preview]').value = data.subtitles;
         at('[data-transcript]').hidden = false;
       }
@@ -104,6 +108,8 @@
     });
     button('[data-actions]', 'Download candidate', async () => {
       if (!verifiedResult) throw new Error('Import a verified candidate first.');
+      if (!verifiedResult.image_base64 && !verifiedResult.subtitles)
+        throw new Error('Register the verified motion in Generated media to play it.');
       const image = verifiedResult.image_base64;
       const url = image ? 'data:image/png;base64,' + image
         : URL.createObjectURL(new Blob([verifiedResult.subtitles], {type:'text/plain;charset=utf-8'}));
@@ -113,9 +119,20 @@
       link.click();
       if (!image) setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+    button('[data-actions]', 'Register motion candidate', async () => {
+      const active = request().request_id;
+      const data = await call('specialists.register_motion', request());
+      if (request().request_id !== active) return;
+      clearResult();
+      at('[data-motion]').src = data.asset.source_url;
+      at('[data-motion]').hidden = false;
+      message.textContent = 'Motion registered. Open Shots → Generated media to review the candidate.';
+    });
     for (const decision of ['accepted', 'rejected']) {
       button('[data-actions]', decision === 'accepted' ? 'Accept candidate' : 'Reject candidate', async () => {
         if (!verifiedResult) throw new Error('Import a verified candidate first.');
+        if (verifiedResult.receipt.provider === 'wan-cpu')
+          throw new Error('Review registered motion through the shot’s Generated media controls.');
         const instruction = prompt('Record the reason for your review decision.');
         if (!instruction?.trim()) return;
         const result = await call('specialists.review', {...request(), decision, instruction});
@@ -131,7 +148,7 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask'};
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion'};
       for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && item.state === 'runner_candidate'))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;

@@ -41,6 +41,8 @@ def execute(job):
             asset=base.find_asset(aid)
             if not asset or asset.get("project")!=pid or asset.get("status")!="ready" or asset.get("creative_status")=="rejected":
                 raise ValueError("source must be a ready, authorized project asset")
+            if asset.get("specialist_request_id") and asset.get("creative_status")!="accepted":
+                raise ValueError("review and accept the generated motion candidate before using it in a shot proof")
             asset=dict(asset)
         if not any(item.get("asset_id")==aid and item.get("sha256")==asset.get("sha256")
                    for item in package.get("media_evidence", [])):

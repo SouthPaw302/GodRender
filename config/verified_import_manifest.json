@@ -56,13 +56,13 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "9a26524a684eae760da69cc5d5c0884bf69d56dd",
+      "git_blob_sha": "249f0a1c8a8346d0be24814c017d3bc15f04febc",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/README.md",
       "upstream_blob_sha": "af0f8a46a11a9220908d027e1625756fb8e91892",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates"
     },
     {
       "path": "studio/core_adapter.py",
@@ -214,13 +214,13 @@
     },
     {
       "path": "studio/production_generated.py",
-      "git_blob_sha": "42ffee992bb4128e7997448c3dac3fc9fcb54344",
+      "git_blob_sha": "e2306ca76000dcf2c650991c7ef240c2afe65a9a",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_generated.py",
       "upstream_blob_sha": "2b6bb3770f19c1e5ea9b969e9d05fd7c6a7782ea",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Register verified Wan CPU continuations as native generated candidates"
     },
     {
       "path": "studio/production_operating_order.py",
@@ -461,13 +461,13 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "c4179185e27f55691c6757079343c6d2f3b48724",
+      "git_blob_sha": "d06d1982203962c289954b4dd8696422cac18369",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/tool_api.py",
       "upstream_blob_sha": "b3977b53803e3159cba668bb1943ae25eedfb95c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates"
     },
     {
       "path": "upstream/mainv2-lab/current-main/.github/requirements/render-runner.lock.txt",

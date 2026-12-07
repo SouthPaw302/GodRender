@@ -9,12 +9,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 from urllib.parse import urlencode
 
 import github_actions as actions
 import native_workspaces
 import production_project
+import production_generated
 import server as base
 from general.reusable.tools import specialist_contract as contract
 
@@ -23,6 +25,8 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 
 
 def _prefix(provider_id):
+    if provider_id == contract.MOTION_PROVIDER:
+        return actions.ROOT + "/actions/workflows/godrender-motion-specialist.yml"
     if provider_id in contract.IMAGE_OUTPUTS:
         return actions.ROOT + "/actions/workflows/godrender-visual-specialist.yml"
     return PREFIX
@@ -71,6 +75,15 @@ def _tracked(root, commit, path, size_limit):
     return subprocess.check_output([*cmd, "blob", spec], timeout=20)
 
 
+def _generation(pid, fields):
+    info = production_generated.status(pid)
+    request = next((job for job in info["requests"] if job["id"]==fields["generation_request_id"]), None)
+    if (not request or request["shot_id"]!=fields["shot_id"] or request["capability"]!="generated_continuation"
+            or request["prompt"]!=fields["prompt"].strip()):
+        raise ValueError("Wan manifest must match an existing shot-scoped generated continuation request")
+    return request
+
+
 def submit(pid, args):
     if not enabled():
         raise PermissionError("Enable the workstation's specialist jobs before dispatching")
@@ -80,12 +93,15 @@ def submit(pid, args):
     if not token:
         raise RuntimeError("GitHub Actions credentials are required")
     provider_id = args.get("provider")
-    visual = isinstance(provider_id, str) and provider_id in contract.IMAGE_OUTPUTS
+    visual = isinstance(provider_id, str) and provider_id in contract.STILL_PROVIDERS
+    motion = provider_id == contract.MOTION_PROVIDER
     if not visual and provider_id != "whisper-cpu":
         raise ValueError("provider has no enabled specialist worker")
     current = production_project.status(pid)
-    if current.get("stage") not in {"SHOT_PACKAGES_BUILT", "SHOT_PROOFS_ACCEPTED", "FX_LOCKED", "ASSEMBLED", "FINAL_QC_PASSED"}:
-        raise ValueError("specialist review requires locked shot packages or assembled media")
+    stages = ({"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"} if motion
+              else {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"})
+    if current.get("stage") not in stages:
+        raise ValueError("specialist request requires the provider's authorized production stage")
     current_order = Path(current["project_dir"]) / "OPERATING_ORDER.json"
     contract.require_opt_in(json.loads(current_order.read_bytes()), provider_id)
     native = native_workspaces.status(pid)
@@ -95,9 +111,10 @@ def submit(pid, args):
         raise ValueError("publish the native song branch before dispatching")
     path = contract.project_path(pid, args.get("manifest"), {".json"})
     contract.require_opt_in(json.loads(_tracked(native["path"], head, f"projects/{pid}/OPERATING_ORDER.json", 64*1024)), provider_id)
-    source, source_sha = contract.manifest(
-        json.loads(_tracked(native["path"], head, path, 64*1024)), pid, provider_id,
-    )
+    spec = json.loads(_tracked(native["path"], head, path, 64*1024))
+    source, source_sha = contract.manifest(spec, pid, provider_id)
+    if motion:
+        _generation(pid,spec)
     with base.LOCK:
         asset = dict(base.find_asset(args.get("asset_id")) or {})
     kind = "image" if visual else "audio"
@@ -115,12 +132,14 @@ def submit(pid, args):
     job = {"project_id":pid, "provider":provider_id, "request_id":request,
            "source_commit":head, "source_sha256":source_sha, "branch":native["branch"],
            "manifest":path, "status":"dispatch_pending"}
+    if motion:
+        job.update({key:spec[key] for key in ("shot_id","generation_request_id","prompt","seed")})
     with base.LOCK:
         if record_path.exists():
             return _read_job(pid, request)[1]
         _store(record_path, job)
     inputs = {"request_id":request, "expected_commit":head, "manifest":path}
-    if visual:
+    if provider_id in contract.IMAGE_OUTPUTS:
         inputs["provider"] = provider_id
     try:
         actions._request("POST", _prefix(provider_id)+"/dispatches", {"ref":native["branch"], "inputs":inputs}, token)
@@ -198,6 +217,8 @@ def retrieve(pid, request):
     contract.verify_receipt(receipt, job | {"run_id":receipt["run_id"]}, results)
     review_path = results / "review.json"
     result = {"receipt":receipt, "review":json.loads(review_path.read_bytes()) if review_path.is_file() else None}
+    if job["provider"]==contract.MOTION_PROVIDER:
+        return result
     if job["provider"] in contract.IMAGE_OUTPUTS:
         name = contract.IMAGE_OUTPUTS[job["provider"]]
         return result | {"image_name": name, "image_base64":base64.b64encode((results/name).read_bytes()).decode("ascii")}
@@ -209,6 +230,8 @@ def review(pid, request, decision, instruction):
     if decision not in {"accepted", "rejected"} or not isinstance(instruction, str) or not instruction.strip():
         raise ValueError("an explicit specialist review decision and instruction are required")
     _, job = _read_job(pid, request)
+    if job["provider"]==contract.MOTION_PROVIDER:
+        raise ValueError("review Wan through the native generated media candidate controls")
     directory = _directory(pid) / request
     if not directory.is_dir():
         raise ValueError("import the verified candidate before reviewing it")
@@ -235,3 +258,57 @@ def approved_visual(pid, request, provider_id, source_sha):
         raise PermissionError("the exact specialist input has no current approval")
     contract.verify_receipt(receipt, job | {"run_id":receipt["run_id"]}, directory)
     return directory/contract.IMAGE_OUTPUTS[provider_id], receipt
+
+
+def register_motion(pid, request_id):
+    _, job = _read_job(pid,request_id)
+    if job["provider"] != contract.MOTION_PROVIDER:
+        raise ValueError("this specialist request is not a Wan motion candidate")
+    current = production_project.status(pid)
+    if current.get("stage") not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"}:
+        raise ValueError("register motion before completing the shot proof stage")
+    contract.require_opt_in(json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes()),
+                            contract.MOTION_PROVIDER)
+    generation = _generation(pid,job)
+    result = retrieve(pid,request_id)
+    source = _directory(pid)/request_id/contract.MOTION_OUTPUT
+    receipt = result["receipt"]
+    from scripts.run_motion_specialist import motion_metadata
+    if motion_metadata(source)!=receipt.get("media"):
+        raise ValueError("local motion decode differs from the GitHub receipt")
+    digest=receipt["outputs"][contract.MOTION_OUTPUT]
+    receipt_hash=contract.sha(source.parent/"receipt.json")
+    with base.LOCK:
+        asset=next((item for item in base.STATE["assets"] if item.get("project")==pid
+                    and item.get("specialist_request_id")==request_id),None)
+        if generation.get("status")=="fulfilled" and (not asset or generation.get("asset_id")!=asset["id"]):
+            raise RuntimeError("the native generation request already has another candidate")
+        if asset:
+            if contract.sha(Path(asset["local_path"]))!=digest:
+                raise ValueError("existing Wan candidate differs from the verified output")
+            if generation.get("asset_id")==asset["id"]:
+                return {"asset":base.public_asset(asset),"receipt":receipt}
+        else:
+            asset_id=uuid.uuid4().hex[:12]
+            folder=base.ASSET_ROOT/asset_id
+            folder.mkdir(parents=True,exist_ok=False)
+            output=folder/contract.MOTION_OUTPUT
+            shutil.copyfile(source,output)
+            metadata,_=base.ffprobe_metadata(output)
+            asset={"id":asset_id,"project":pid,"status":"ready","filename":output.name,
+                   "content_type":"video/mp4","local_path":str(output),"folder":str(folder),
+                   "source_url":f"/media/{asset_id}/{output.name}","size_bytes":output.stat().st_size,
+                   "created_at":base.now(),"updated_at":base.now(),"metadata":metadata,
+                   "sha256":digest,"kind":"runner_workprint","creative_status":"needs_review",
+                   "specialist_request_id":request_id,"specialist_receipt_sha256":receipt_hash}
+            base.STATE["assets"].append(asset)
+            base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
+            base.save_state()
+        production_generated.register_generated(
+            pid,asset_id=asset["id"],shot_id=job["shot_id"],capability="generated_continuation",
+            request_id=job["generation_request_id"],provider=contract.MOTION_PROVIDER,
+            model=receipt["model_revision"],prompt=job["prompt"],
+            specialist={"request_id":request_id,"receipt_sha256":receipt_hash,"run_id":receipt["run_id"],
+                        "input_sha256":receipt["source_sha256"],"source_commit":receipt["source_commit"]},
+        )
+        return {"asset":base.public_asset(asset),"receipt":receipt}
