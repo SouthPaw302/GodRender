@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      HF_HOME: ${{ runner.temp }}/godrender-hf
       HF_HUB_DISABLE_XET: '1'
       HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -35,6 +34,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export HF_HOME="$RUNNER_TEMP/godrender-hf"
+          echo "HF_HOME=$HF_HOME" >> "$GITHUB_ENV"
           mkdir -p "$HF_HOME" cpu-proof
           lscpu
           free -h
