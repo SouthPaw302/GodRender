@@ -1,0 +1,70 @@
+name: GodRender experimental ACE-Step CPU
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/ace-step/**', '.github/workflows/godrender-ace-step.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: godrender-ace-step-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  music:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        score: [cinematic, atmospheric]
+    env:
+      SCORE: ${{ matrix.score }}
+      ACE_REVISION: '973517be024ff8b6bbd50e0adc9e308ab2ed71b3'
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Build pinned native CPU engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ace-proof
+          lscpu > ace-proof/cpu.txt
+          free -h | tee -a ace-proof/cpu.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libopenblas-dev ffmpeg
+          python -m pip install --no-cache-dir huggingface-hub==0.36.0 numpy==1.26.4 soundfile==0.13.1
+          python -m pip freeze > ace-proof/dependencies.txt
+          git clone --no-checkout https://github.com/ServeurpersoCom/acestep.cpp.git "$RUNNER_TEMP/acestep"
+          git -C "$RUNNER_TEMP/acestep" checkout --detach "$ACE_REVISION"
+          git -C "$RUNNER_TEMP/acestep" submodule update --init --recursive
+          git -C "$RUNNER_TEMP/acestep" submodule status --recursive > ace-proof/submodules.txt
+          cmake -S "$RUNNER_TEMP/acestep" -B "$RUNNER_TEMP/acestep/build" -DCMAKE_BUILD_TYPE=Release -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DGGML_HIP=OFF -DGGML_SYCL=OFF 2>&1 | tee ace-proof/configure.log
+          cmake --build "$RUNNER_TEMP/acestep/build" --config Release -j 4 --target ace-lm ace-synth 2>&1 | tee ace-proof/build.log
+          test -x "$RUNNER_TEMP/acestep/build/ace-lm"
+          test -x "$RUNNER_TEMP/acestep/build/ace-synth"
+      - name: Generate original instrumental score
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HF_HOME="$RUNNER_TEMP/ace-hf"
+          /usr/bin/time -v timeout 40m python experiments/ace-step/probe.py 2>&1 | tee ace-proof/run.log
+      - name: Publish music and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4686f43607fa02
+        with:
+          name: godrender-ace-step-${{ matrix.score }}-${{ github.run_id }}
+          path: ace-proof/
+          retention-days: 7
+          if-no-files-found: warn
