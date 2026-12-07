@@ -1,0 +1,48 @@
+name: GodRender native lighthouse FX benchmark
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/native-lighthouse/**', '.github/workflows/godrender-native-lighthouse.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-fx:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-cpu-proof-47751641121
+          run-id: 47751641121
+          github-token: ${{ github.token }}
+          path: source-proof
+      - name: Install existing native FX dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p native-proof
+          python -m pip install --no-cache-dir numpy==1.26.4 opencv-python-headless==4.11.0.86
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python -m pip check
+      - name: Render native GodRender FX using canonical executor
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v PYTHONPATH=. python experiments/native-lighthouse/probe.py 2>&1 | tee native-proof/run.log
+      - name: Publish native proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-native-lighthouse-${{ github.run_id }}
+          path: native-proof/
+          retention-days: 7
