@@ -62,7 +62,7 @@ jobs:
           /usr/bin/time -v timeout 40m python experiments/ace-step/probe.py 2>&1 | tee ace-proof/run.log
       - name: Publish music and evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4686f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: godrender-ace-step-${{ matrix.score }}-${{ github.run_id }}
           path: ace-proof/
