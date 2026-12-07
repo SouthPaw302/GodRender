@@ -76,6 +76,12 @@ Opt into `qwen-tts` in the local and published Operating Orders. In the job mani
 
 Import and listen to the WAV in **Finish → Specialist jobs**. After accepting it, give it an explicit start time and gain to include it during the next workprint assembly. GodRender preserves the original source song at unity gain and rejects a mix that exceeds the sample-peak limit. The mix plan and assembly receipt record the exact cues and hashes.
 
+### ACE-Step instrumental scores
+
+Opt into `ace-step` in both Operating Orders. Use an approved public brief of up to 500 characters, set `provider` to `ace-step`, and provide `bpm` from 60 to 130 and a `keyscale` such as `F minor`. The runner requests one 30-second instrumental stem, keeps raw peak evidence, and sets the candidate 3 dB below the raw generation.
+
+Review and place the score through the same stem controls. This adds a cue to the workprint and keeps the locked song in the mix. The benchmarked MMAudio checkpoints are limited to noncommercial research under their published terms.
+
 GodRender is the single active project. Keep old song production methods discoverable through the [External Brain](https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit); never treat their footage as automatically approved.
 
 Core bootstrap verifies a pinned **GodRender** checkout and its native production contracts. Studio shows an engine status when the source or attestation needs attention. See `docs/COMPATIBILITY_DEBT.md` for historical project formats.

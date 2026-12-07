@@ -56,13 +56,13 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "542c283719710f9543b47119bfc9ffe10b766073",
+      "git_blob_sha": "b3ba8ea3e1aae48aed24e3068dac830218bf7435",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/README.md",
       "upstream_blob_sha": "af0f8a46a11a9220908d027e1625756fb8e91892",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Connect reviewed ACE-Step instrumental score stems"
     },
     {
       "path": "studio/core_adapter.py",
