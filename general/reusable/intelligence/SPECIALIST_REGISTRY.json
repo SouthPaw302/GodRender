@@ -19,8 +19,26 @@
         "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
       }
     },
-    {"id": "flux-cpu", "state": "benchmark_only", "benchmark_run": 47751641121},
-    {"id": "wan-cpu", "state": "benchmark_only", "benchmark_run": 47757081828},
+    {"id": "flux-cpu", "state": "license_review_pending", "benchmark_run": 47751641121,
+     "model": "rupeshs/flux3-image-klein-int4-ov", "revision": "3a667e7e53b2dc2256ff362cb9b32a6f2c460029"},
+    {
+      "id": "wan-cpu", "state": "runner_candidate", "capability": "generated_continuation",
+      "benchmark_run": 47757081828, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/wan-swarm/probe.py",
+      "engine_revision": "da1c031c0b1b0d3c4ee1a8fdfaa124be8eb8c723",
+      "model": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF", "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
+      "license": "Apache-2.0",
+      "components": [
+        {"repo": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF", "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
+         "file": "Wan2_2-TI2V-5B-Turbo-Q4_K_S.gguf", "sha256": "fa881481cd7baa116adfdbceb3c6179165d6e26194199f0e22bc36e95fe4510d"},
+        {"repo": "city96/umt5-xxl-encoder-gguf", "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+         "file": "umt5-xxl-encoder-Q4_K_M.gguf", "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40"}
+      ],
+      "decoder": {
+        "url": "https://raw.githubusercontent.com/madebyollin/taehv/9055eee0391548d1787938d040a161cbe396bf98/safetensors/taew2_2.safetensors",
+        "sha256": "b84609b2a133d48434bd9636bfcb44bf05168dc436e2d3cecf26256faa1f5325"
+      }
+    },
     {
       "id": "depth-anything", "state": "runner_candidate", "capability": "depth_input",
       "benchmark_run": 47778819563, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",

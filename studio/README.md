@@ -64,6 +64,12 @@ The same dialog also runs **Depth Anything** and **SAM 2** on authorized public 
 
 Import and review the map or mask in Studio. An accepted request ID can be used in **Shots → Render proof → Reviewed spatial inputs** for the same locked still. The depth map controls the native camera warp. The mask protects the selected region from that warp. Other selected effects still run through their own controls. The resulting proof records each spatial receipt and needs its own shot review.
 
+### Short Wan motion
+
+Select the `generated_continuation` media capability, lock the storyboard and create a generated media request for the shot. Opt into `wan-cpu` in both copies of the Operating Order. Use a public project still and include its approved hash in the specialist manifest. Set `provider` to `wan-cpu` and add the exact `shot_id`, `generation_request_id`, matching `prompt`, and integer `seed`.
+
+The bounded runner produces nine 256 × 256 frames at 8 fps with the benchmarked tiny decoder. In **Finish → Specialist jobs**, import and register the motion candidate, then use **Shots → Generated media** to review and accept it. The native generation record retains the runner and receipt hashes. Placement and timing still follow the locked storyboard and shot proof rules.
+
 GodRender is the single active project. Keep old song production methods discoverable through the [External Brain](https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit); never treat their footage as automatically approved.
 
 Core bootstrap verifies a pinned **GodRender** checkout and its native production contracts. Studio shows an engine status when the source or attestation needs attention. See `docs/COMPATIBILITY_DEBT.md` for historical project formats.

@@ -14,6 +14,9 @@ MAX_RESULT_BYTES = 1024**2
 OUTPUTS = ("subtitles.srt", "transcript.json")
 IMAGE_LIMIT = 4 * 1024**2
 IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
+MOTION_PROVIDER = "wan-cpu"
+MOTION_OUTPUT = "motion.mp4"
+STILL_PROVIDERS = {*IMAGE_OUTPUTS, MOTION_PROVIDER}
 
 
 def catalog():
@@ -45,7 +48,7 @@ def project_path(project, path, suffixes):
 
 
 def manifest(data, project, provider_id="whisper-cpu"):
-    if provider_id not in {*IMAGE_OUTPUTS, "whisper-cpu"}:
+    if provider_id not in {*STILL_PROVIDERS, "whisper-cpu"}:
         raise ValueError("provider has no registered specialist worker")
     if (not isinstance(data, dict) or data.get("schema") != JOB_SCHEMA
             or data.get("project_id") != project or data.get("provider") != provider_id
@@ -54,7 +57,13 @@ def manifest(data, project, provider_id="whisper-cpu"):
     source = data.get("source")
     if not isinstance(source, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(source.get("sha256", ""))):
         raise ValueError("source must declare its SHA-256")
-    suffixes = {".png", ".jpg", ".jpeg"} if provider_id in IMAGE_OUTPUTS else {".wav", ".mp3", ".m4a", ".flac"}
+    suffixes = {".png", ".jpg", ".jpeg"} if provider_id in STILL_PROVIDERS else {".wav", ".mp3", ".m4a", ".flac"}
+    if provider_id == MOTION_PROVIDER:
+        if (not re.fullmatch(r"[a-f0-9]{12}", str(data.get("generation_request_id", "")))
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(data.get("shot_id", "")))
+                or not isinstance(data.get("prompt"), str) or not 0 < len(data["prompt"].strip()) <= 500
+                or type(data.get("seed")) is not int or not 0 <= data["seed"] <= 2**31-1):
+            raise ValueError("Wan requires a native generation request, shot, prompt and bounded seed")
     if provider_id == "sam2":
         box = data.get("box_xyxy")
         if (not isinstance(box, list) or len(box) != 4 or any(type(n) is not int or n < 0 for n in box)
@@ -70,6 +79,8 @@ def require_opt_in(order, provider_id="whisper-cpu"):
 
 
 def result_files(provider_id):
+    if provider_id == MOTION_PROVIDER:
+        return {MOTION_OUTPUT:16*1024**2}
     if provider_id in IMAGE_OUTPUTS:
         return {IMAGE_OUTPUTS[provider_id]: IMAGE_LIMIT}
     return dict.fromkeys(OUTPUTS, MAX_RESULT_BYTES)
@@ -85,6 +96,10 @@ def verify_receipt(receipt, request, directory):
     }
     if any(receipt.get(key) != value for key, value in expected.items()):
         raise ValueError("specialist receipt does not match this exact request and runner")
+    if request["provider"] == MOTION_PROVIDER:
+        for key in ("shot_id", "generation_request_id", "prompt", "seed"):
+            if receipt.get(key) != request[key]:
+                raise ValueError(f"Wan receipt does not match request field {key}")
     for name, limit in result_files(request["provider"]).items():
         path = directory / name
         if (not path.is_file() or not 0 < path.stat().st_size <= limit

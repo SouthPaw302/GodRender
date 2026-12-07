@@ -66,6 +66,20 @@ class SpecialistTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 specialist_jobs._run(self.job)
 
+    def test_wan_manifest_binds_the_native_generation_request(self):
+        job={"schema":contract.JOB_SCHEMA,"project_id":"song-a","provider":"wan-cpu",
+             "public_input_and_outputs_approved":True,
+             "source":{"path":"projects/song-a/shot.png","sha256":"c"*64},
+             "generation_request_id":"b"*12,"shot_id":"shot-001","prompt":"Breeze crosses water","seed":42}
+        self.assertEqual(contract.manifest(job,"song-a","wan-cpu")[0], "projects/song-a/shot.png")
+        with self.assertRaises(ValueError):
+            contract.manifest(job | {"seed":True},"song-a","wan-cpu")
+        request={"id":"b"*12,"shot_id":"shot-001","capability":"generated_continuation","prompt":job["prompt"]}
+        with patch.object(specialist_jobs.production_generated,"status",return_value={"requests":[request]}):
+            self.assertEqual(specialist_jobs._generation("song-a",job),request)
+            with self.assertRaises(ValueError):
+                specialist_jobs._generation("song-a",job | {"shot_id":"shot-002"})
+
     def test_submit_is_idempotent_and_requires_explicit_consent(self):
         pid = "song-a"
         source = self.root/"audio.wav"

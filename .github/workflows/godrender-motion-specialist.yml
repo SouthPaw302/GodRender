@@ -1,0 +1,145 @@
+name: GodRender Wan motion specialist
+run-name: GodRender specialist ${{ inputs.request_id || 'motion-integration-fixture' }}
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/godrender-motion-specialist.yml'
+      - 'scripts/run_motion_specialist.py'
+      - 'general/reusable/tools/specialist_contract.py'
+      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
+  workflow_dispatch:
+    inputs:
+      request_id:
+        type: string
+        required: true
+      expected_commit:
+        type: string
+        required: true
+      manifest:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: motion-specialist-${{ github.ref }}-${{ inputs.request_id || 'fixture' }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+
+jobs:
+  wan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare synthetic motion request
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          import json,struct,zlib
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import JOB_SCHEMA,sha
+          folder=Path("projects/motion-fixture")
+          folder.mkdir(parents=True,exist_ok=True)
+          source=folder/"scene.png"
+          def chunk(kind, content):
+              return struct.pack(">I",len(content))+kind+content+struct.pack(">I",zlib.crc32(kind+content))
+          raster=b"".join(b"\x00"+b"".join(bytes((40+y//3,90+x//5,150+y//3)) for x in range(256)) for y in range(256))
+          source.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",256,256,8,2,0,0,0))
+                             +chunk(b"IDAT",zlib.compress(raster))+chunk(b"IEND",b""))
+          (folder/"motion.json").write_text(json.dumps({
+              "schema":JOB_SCHEMA,"project_id":"motion-fixture","provider":"wan-cpu",
+              "public_input_and_outputs_approved":True,"shot_id":"fixture-shot",
+              "generation_request_id":"000000000000","seed":42,
+              "prompt":"Gentle ripples move across a colorful water surface, fixed camera.",
+              "source":{"path":source.as_posix(),"sha256":sha(source)},
+          }))
+          PY
+          printf '%s\n' "PROJECT=motion-fixture" "MANIFEST=projects/motion-fixture/motion.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
+      - name: Attest the dispatched song and generation scope
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          MANIFEST: ${{ inputs.manifest }}
+          REQUEST: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          [[ "$REQUEST" =~ ^[a-f0-9]{32}$ ]]
+          export PROJECT="${GITHUB_REF_NAME#song/}"
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/$PROJECT"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import manifest,project_path,require_opt_in
+          project=os.environ["PROJECT"]
+          folder=Path("projects",project)
+          def load(name):
+              return json.loads((folder/name).read_bytes())
+          require_opt_in(load("OPERATING_ORDER.json"),"wan-cpu")
+          if load("PROJECT_STATE.json").get("stage") not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"}:
+              raise SystemExit("Wan needs a locked storyboard or shot packages")
+          if "generated_continuation" not in load("MEDIA_PLAN.json").get("selected_capabilities",[]):
+              raise SystemExit("Wan needs the selected generated continuation capability")
+          path=project_path(project,os.environ["MANIFEST"],{".json"})
+          spec=json.loads(Path(path).read_bytes())
+          source,_=manifest(spec,project,"wan-cpu")
+          if spec["shot_id"] not in {row["shot_id"] for row in load("SCRIPT.json").get("entries",[])}:
+              raise SystemExit("Wan request does not identify a locked storyboard shot")
+          for name in (path,source):
+              if subprocess.check_output(["git","cat-file","-t","HEAD:"+name],text=True).strip()!="blob":
+                  raise SystemExit("Wan input must be tracked")
+          PY
+          printf 'PROJECT=%s\nMANIFEST=%s\nREQUEST=%s\n' "$PROJECT" "$MANIFEST" "$REQUEST" >> "$GITHUB_ENV"
+      - name: Build the pinned CPU engine
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null && command -v cmake >/dev/null || {
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg cmake build-essential
+          }
+          python -m pip install huggingface_hub==1.33.0 Pillow==11.3.0
+          revision="$(python -c 'from general.reusable.tools.specialist_contract import provider; print(provider("wan-cpu")["engine_revision"])')"
+          engine="$RUNNER_TEMP/sdcpp"
+          git init "$engine"
+          git -C "$engine" remote add origin https://github.com/leejet/stable-diffusion.cpp.git
+          git -C "$engine" fetch --depth=1 origin "$revision"
+          git -C "$engine" checkout --detach FETCH_HEAD
+          test "$(git -C "$engine" rev-parse HEAD)" = "$revision"
+          git -C "$engine" submodule update --init --recursive --depth=1
+          cmake -S "$engine" -B "$engine/build" -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=OFF -DSD_HIPBLAS=OFF -DSD_VULKAN=OFF -DSD_METAL=OFF
+          cmake --build "$engine/build" --config Release -j 4 --target sd-cli
+          cli="$(find "$engine/build" -type f -name sd-cli -perm -111 -print -quit)"
+          test -x "$cli"
+          printf 'WAN_CLI=%s\nWAN_REVISION=%s\n' "$cli" "$revision" >> "$GITHUB_ENV"
+      - name: Generate and fully decode the motion candidate
+        run: |
+          timeout 25m python scripts/run_motion_specialist.py --project "$PROJECT" --manifest "$MANIFEST" --request "$REQUEST" --out "$RUNNER_TEMP/motion-output"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt
+          root=Path(os.environ["RUNNER_TEMP"])/"motion-output"
+          receipt=json.loads((root/"receipt.json").read_bytes())
+          verify_receipt(receipt,receipt,root)
+          assert receipt["media"]["frames"]==9 and receipt["media"]["decoded_distinct_frames"]>=3
+          print("GODRENDER WAN CANDIDATE PASS",receipt["media"],receipt["outputs"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-specialist-${{ inputs.request_id || 'motion-fixture' }}
+          path: ${{ runner.temp }}/motion-output/
+          if-no-files-found: error
+          retention-days: 7
