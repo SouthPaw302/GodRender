@@ -1,0 +1,146 @@
+name: GodRender parallel CPU postproduction experiments
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/postproduction/**', '.github/workflows/godrender-postproduction.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: godrender-postproduction-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CUDA_VISIBLE_DEVICES: ''
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  rife:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: wan-swarm-tiny-512-25
+          run-id: 47757081828
+          github-token: ${{ github.token }}
+          path: wan-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-native-lighthouse-47765309677
+          run-id: 47765309677
+          github-token: ${{ github.token }}
+          path: native-input
+      - name: Prepare runtime
+        run: |
+          set -euo pipefail
+          mkdir -p post-proof
+          lscpu > post-proof/cpu.txt
+          free -h >> post-proof/cpu.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python -m pip install --no-cache-dir numpy==1.26.4 opencv-python-headless==4.11.0.86 onnxruntime==1.23.2 huggingface-hub==0.36.0
+      - name: Benchmark rife
+        run: |
+          set -euo pipefail
+          python -m pip check
+          python -m pip freeze > post-proof/dependencies.txt
+          PYTHONPATH=. /usr/bin/time -v timeout 22m python experiments/postproduction/rife.py 2>&1 | tee post-proof/run.log
+      - name: Publish proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-rife-${{ github.run_id }}
+          path: post-proof/
+          retention-days: 7
+          if-no-files-found: warn
+  realesrgan:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-cpu-proof-47751641121
+          run-id: 47751641121
+          github-token: ${{ github.token }}
+          path: source-input
+      - name: Prepare runtime
+        run: |
+          set -euo pipefail
+          mkdir -p post-proof
+          lscpu > post-proof/cpu.txt
+          free -h >> post-proof/cpu.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+          printf '%s\n' 'torch==2.9.1+cpu' 'torchvision==0.24.1+cpu' > "$RUNNER_TEMP/cpu-constraints.txt"
+          python -m pip install --no-cache-dir -c "$RUNNER_TEMP/cpu-constraints.txt" --extra-index-url https://download.pytorch.org/whl/cpu spandrel==0.4.2 numpy==1.26.4 opencv-python-headless==4.11.0.86
+      - name: Benchmark realesrgan
+        run: |
+          set -euo pipefail
+          python -m pip check
+          python -m pip freeze > post-proof/dependencies.txt
+          PYTHONPATH=. /usr/bin/time -v timeout 22m python experiments/postproduction/realesrgan.py 2>&1 | tee post-proof/run.log
+      - name: Publish proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-realesrgan-${{ github.run_id }}
+          path: post-proof/
+          retention-days: 7
+          if-no-files-found: warn
+  whisper:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-qwen-tts-0.6B-47768852266
+          run-id: 47768852266
+          github-token: ${{ github.token }}
+          path: tts-input
+      - name: Prepare runtime
+        run: |
+          set -euo pipefail
+          mkdir -p post-proof
+          lscpu > post-proof/cpu.txt
+          free -h >> post-proof/cpu.txt
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python -m pip install --no-cache-dir faster-whisper==1.2.1 ctranslate2==4.6.2 huggingface-hub==0.36.0 numpy==1.26.4
+      - name: Benchmark whisper
+        run: |
+          set -euo pipefail
+          python -m pip check
+          python -m pip freeze > post-proof/dependencies.txt
+          PYTHONPATH=. /usr/bin/time -v timeout 12m python experiments/postproduction/whisper.py 2>&1 | tee post-proof/run.log
+      - name: Publish proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-whisper-${{ github.run_id }}
+          path: post-proof/
+          retention-days: 7
+          if-no-files-found: warn
