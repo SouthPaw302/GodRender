@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +31,24 @@ class SpecialistTests(unittest.TestCase):
             contract.project_path("song-a", "projects/song-a/../song-b/audio.wav", {".wav"})
         with self.assertRaises(PermissionError):
             contract.require_opt_in({})
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is required for native motion proof")
+    def test_generated_motion_preserves_duration_at_delivery_fps(self):
+        from render.godrender_runtime import render_one
+
+        motion = self.root / "motion.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=8",
+                        "-frames:v", "9", "-c:v", "libx264", str(motion)], check=True)
+        settings = {"width":64,"height":64,"fps":24}
+        shot = {"id":"wan-proof","mode":"video_fx","seconds":1.125,
+                "video":{"path":motion.name,"sha256":contract.sha(motion)}}
+        with patch("render.godrender_runtime.current_godrender_commit", return_value="a" * 40):
+            result = render_one(settings, shot, self.root, self.root/"proof", preserve_video_timing=True)
+        self.assertEqual(result["frames"], 27)
+        self.assertEqual(result["source_video_timing"], {"fps":8.0,"decoded_frames":9})
+        with self.assertRaisesRegex(ValueError, "shorter than the locked shot"):
+            render_one(settings, shot | {"seconds":1.25}, self.root, self.root/"overlong",
+                       preserve_video_timing=True)
 
     def test_sam_manifest_requires_a_pixel_box_on_a_still(self):
         manifest = {"schema":contract.JOB_SCHEMA,"provider":"sam2","project_id":"song-a",
