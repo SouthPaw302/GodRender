@@ -1,0 +1,59 @@
+name: GodRender experimental CPU generation
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths:
+      - 'experiments/cpu-generation/**'
+      - '.github/workflows/godrender-cpu-generation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: godrender-cpu-generation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  flux3-cpu-proof:
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HOME: ${{ runner.temp }}/godrender-hf
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare pinned CPU engine and inspect resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HF_HOME" cpu-proof
+          lscpu
+          free -h
+          df -h "$HF_HOME"
+          python -m pip install --no-cache-dir 'numpy==1.26.4' 'openvino==2026.2.0' 'transformers==5.0.0' 'Pillow>=10,<13' 'tqdm>=4.66,<5' 'huggingface_hub>=1,<2'
+          python -m pip freeze > cpu-proof/dependencies.txt
+          curl --fail --location --retry 2 --max-time 90 https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py -o "$RUNNER_TEMP/flux3_pipeline.py"
+          command -v ffmpeg
+      - name: Generate real still and animated preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GODRENDER_PROBE_ENGINE="$RUNNER_TEMP/flux3_pipeline.py"
+          /usr/bin/time -v timeout 18m python experiments/cpu-generation/probe.py 2>&1 | tee cpu-proof/run.log
+      - name: Publish bounded proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-cpu-proof-${{ github.run_id }}
+          path: cpu-proof/
+          retention-days: 2
+          if-no-files-found: warn
