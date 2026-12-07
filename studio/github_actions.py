@@ -25,8 +25,8 @@ def _request(method,url,payload=None,token=None):
     req=urllib.request.Request(url,headers=headers,
                 data=json.dumps(payload).encode() if payload is not None else None,method=method)
     with urllib.request.urlopen(req,timeout=25) as response:
-        if response.status==204:return {}
-        return json.load(response)
+        data=response.read()
+        return json.loads(data) if data else {}
 
 def runs(branch=None):
     params={"per_page":15}
@@ -59,12 +59,19 @@ def download_workprint(branch, run_id, directory):
             or run.get("conclusion")!="success" or (run.get("head_repository") or {}).get("full_name")!=REPO
             or str(run.get("path","")).split("@",1)[0]!=".github/workflows/"+WORKFLOW):
         raise ValueError("run must be a successful production dispatch from this GodRender song branch")
-    expected_name=f"godrender-review-film-{run_id}"
+    limit=2*1024**3
+    download_artifact(run_id, f"godrender-review-film-{run_id}", directory,
+                      {"godrender_review.mp4":limit,"render_receipt.json":1024**2}, limit)
+    return run
+
+
+def download_artifact(run_id, expected_name, directory, members, limit):
+    token=_token()
+    path=ROOT+"/actions/runs/"+str(run_id)
     artifacts=_request("GET",path+"/artifacts",token=token).get("artifacts",[])
     item=next((a for a in artifacts if a.get("name")==expected_name and not a.get("expired")),None)
-    limit=2*1024**3
     if not item or type(item.get("id")) is not int or not 0 < item.get("size_in_bytes",0) <= limit:
-        raise ValueError("review artifact is missing, expired, or exceeds the 2 GiB workstation import limit")
+        raise ValueError("artifact is missing, expired, or exceeds the workstation import limit")
     req=urllib.request.Request(ROOT+f'/actions/artifacts/{item["id"]}/zip',
                                headers={"User-Agent":"GodRender-Studio"})
     if token:
@@ -75,16 +82,15 @@ def download_workprint(branch, run_id, directory):
         while chunk:=response.read(1024**2):
             remaining-=len(chunk)
             if remaining < 0:
-                raise ValueError("review artifact exceeds 2 GiB")
+                raise ValueError("artifact exceeds the workstation import limit")
             out.write(chunk)
     with zipfile.ZipFile(download) as contents:
-        for name, maximum in (("godrender_review.mp4",limit),("render_receipt.json",1024**2)):
+        for name, maximum in members.items():
             matches=[entry for entry in contents.infolist() if entry.filename==name and 0 < entry.file_size <= maximum]
             if len(matches)!=1:
                 raise ValueError(f"artifact must contain exactly one valid {name}")
             with contents.open(matches[0]) as source, (directory/name).open("wb") as target:
                 shutil.copyfileobj(source,target)
-    return run
 
 def dispatch(*,project_id,ref,manifest,fixture,approval,native_status):
     if approval is not True:

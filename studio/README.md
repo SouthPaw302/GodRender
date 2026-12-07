@@ -35,6 +35,29 @@ Use `GODRENDER_HOST`, `GODRENDER_PORT`, `GODRENDER_STUDIO_TOKEN`, `GODRENDER_RUN
 
 ## Rules and acceptance
 
+### Whisper subtitle pilot
+
+Open **Finish → Subtitle jobs** to queue a public GitHub request, refresh or cancel it, import the verified result, and review or download its SRT. The stored subtitle receipt binds the request, source commit, input hash, model revision, GitHub run and output hashes. A subtitle review does not approve the film or change its picture, mix, or stage.
+
+The workstation needs `GODRENDER_SPECIALIST_JOBS=1` and `GODRENDER_GITHUB_TOKEN` or `GH_TOKEN` with Actions access. The published native song branch must include the specialist workflow, locked shot packages or a later review stage, and `"optional_specialists": ["whisper-cpu"]` in its Operating Order. The matching local project must declare the same opt-in. Stage the authorized audio and a manifest on the published branch and add the same audio bytes to the Studio project. The pilot accepts up to two minutes of audio in WAV, MP3, M4A or FLAC. The GitHub repository and its artifacts are public, so this path requires explicit approval for both the source audio and its transcript.
+
+Use a project manifest like this with the actual audio path and SHA-256.
+
+```json
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "example-song",
+  "provider": "whisper-cpu",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/example-song/media/dialogue.wav",
+    "sha256": "<64 lowercase hexadecimal characters>"
+  }
+}
+```
+
+Whisper uses the exact components recorded in [benchmark 47783707148](https://github.com/SouthPaw302/GodRender/actions/runs/47783707148). The registry lists other benchmarked providers with their current status.
+
 GodRender is the single active project. Keep old song production methods discoverable through the [External Brain](https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit); never treat their footage as automatically approved.
 
 Core bootstrap verifies a pinned **GodRender** checkout and its native production contracts. Studio shows an engine status when the source or attestation needs attention. See `docs/COMPATIBILITY_DEBT.md` for historical project formats.

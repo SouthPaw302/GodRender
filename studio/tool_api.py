@@ -28,6 +28,7 @@ import production_archive
 import native_workspaces
 import github_actions
 import model_runtime
+import specialist_jobs
 import runtime_gatekeeper
 import operating_tools
 import importlib.util
@@ -54,6 +55,12 @@ TOOL_SCHEMAS=[
 {"name":"fx.list","description":"List reusable effects from the canonical FX registry.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.catalog","description":"Show installed ONNX/DSP and real image/video/3D providers; unavailable generation models are explicit.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
+{"name":"specialists.catalog","description":"Show CPU specialist evidence and workstation availability.","input_schema":{"type":"object","properties":{}}},
+{"name":"specialists.submit","description":"Explicitly dispatch a public, hash-pinned specialist request for this production.","input_schema":{"type":"object","required":["project_id","provider","asset_id","manifest","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"manifest":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
+{"name":"specialists.status","description":"List local requests or fetch one project's GitHub status.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
+{"name":"specialists.cancel","description":"Cancel this project's matched specialist runner job.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
+{"name":"specialists.retrieve","description":"Verify and import subtitle and transcript sidecars for review.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
+{"name":"specialists.review","description":"Record a user's explicit sidecar review without changing the film.","input_schema":{"type":"object","required":["project_id","request_id","decision","instruction"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"},"decision":{"type":"string","enum":["accepted","rejected"]},"instruction":{"type":"string"}}}},
 {"name":"native.status","description":"Show GodRender native production Git branch and whether it was published.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
 {"name":"native.publish","description":"Explicitly push the hash-verified native GodRender song branch; never force-push.","input_schema":{"type":"object","required":["project_id","approve_push"],"properties":{"project_id":{"type":"string"},"approve_push":{"type":"boolean"}}}},
 {"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
@@ -149,6 +156,15 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         s=CORE.status();return {"core":s,"effects":CORE.effects() if s.get("bootstrapped") else []}
     if name=="models.catalog":return model_runtime.options()
     if name=="models.select":return model_runtime.select(str(a.get("capability") or ""),requested=a.get("provider"))
+    if name=="specialists.catalog":return specialist_jobs.catalog()
+    if name.startswith("specialists."):
+        _project(pid)
+        request=a.get("request_id")
+        if name=="specialists.submit":return specialist_jobs.submit(pid,a)
+        if name=="specialists.status":return specialist_jobs.status(pid,request)
+        if name=="specialists.cancel":return specialist_jobs.cancel(pid,request)
+        if name=="specialists.retrieve":return specialist_jobs.retrieve(pid,request)
+        if name=="specialists.review":return specialist_jobs.review(pid,request,a.get("decision"),a.get("instruction"))
     if name=="native.status":_project(pid);return native_workspaces.status(pid)
     if name=="native.publish":_project(pid);return native_workspaces.publish(pid,explicit_approval=a.get("approve_push") is True)
     if name=="github.runs":
@@ -258,6 +274,7 @@ _READ_ONLY_TOOLS = {
     "fx.status", "fx.registry", "fx.verify", "assembly.status", "final_qc.status",
     "archive.status", "archive.verify", "production.guard", "media.list",
     "storage.status", "models.catalog", "models.select", "native.status", "github.runs",
+    "specialists.catalog", "specialists.status",
 }
 
 _UNGATED_BOOTSTRAP_TOOLS = {
@@ -266,6 +283,7 @@ _UNGATED_BOOTSTRAP_TOOLS = {
 
 QUEUED_PRODUCTION_TOOLS = {
     "production.analyze", "assembly.run", "render.local_shot", "github.import_workprint",
+    "specialists.submit", "specialists.cancel", "specialists.retrieve", "specialists.review",
 }
 
 _CHANGE_TAGS = {
@@ -305,6 +323,10 @@ _CHANGE_TAGS = {
     "native.publish": ["native GodRender branch publish"],
     "github.dispatch": ["GitHub render job dispatch"],
     "github.import_workprint": ["review evidence import"],
+    "specialists.submit": ["subtitle analysis"],
+    "specialists.cancel": ["subtitle analysis"],
+    "specialists.retrieve": ["review evidence import"],
+    "specialists.review": ["subtitle review"],
 }
 
 
