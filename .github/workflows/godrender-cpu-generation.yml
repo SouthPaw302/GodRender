@@ -40,7 +40,9 @@ jobs:
           lscpu
           free -h
           df -h "$HF_HOME"
-          python -m pip install --no-cache-dir 'numpy==1.26.4' 'openvino==2026.2.0' 'transformers==5.0.0' 'Pillow>=10,<13' 'tqdm>=4.66,<5' 'huggingface_hub>=1,<2'
+          python -m pip install --no-cache-dir 'numpy==1.26.4' 'openvino==2026.2.0' 'transformers==5.0.0' 'Pillow>=10,<13' 'tqdm>=4.66,<5' 'huggingface_hub>=1,<2' 'jinja2==3.1.6'
+          python -m pip check
+          python -c 'import jinja2; from transformers.utils.chat_template_utils import render_jinja_template; print("Jinja2 chat template dependency:", jinja2.__version__)'
           python -m pip freeze > cpu-proof/dependencies.txt
           curl --fail --location --retry 2 --max-time 90 https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py -o "$RUNNER_TEMP/flux3_pipeline.py"
           if ! command -v ffmpeg >/dev/null 2>&1; then
