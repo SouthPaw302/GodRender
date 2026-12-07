@@ -1,0 +1,120 @@
+name: GodRender Wan CPU swarm comparison
+on:
+  push:
+    branches: [experiment/cpu-generative-stack]
+    paths: ['experiments/wan-swarm/**', '.github/workflows/godrender-wan-swarm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: godrender-wan-swarm-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        variant: [full-256-9, tiny-256-9, tiny-512-9, tiny-512-25, tiny-512-25-alt, full-512-9]
+    if: github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WAN_VARIANT: ${{ matrix.variant }}
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Retrieve original FLUX proof from successful GitHub run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-cpu-proof-47751641121
+          run-id: 47751641121
+          github-token: ${{ github.token }}
+          path: wan-input
+      - name: Validate reference and provision CPU tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p wan-proof
+          echo "f59faff12ba78d9488e6aaae273cc407d965ef9872e40640935cb88a5d1d4b65  wan-input/generated.png" | sha256sum -c -
+          cp wan-input/generated.png wan-proof/reference.png
+          if ! command -v ffmpeg >/dev/null || ! command -v cmake >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg cmake build-essential
+          fi
+          lscpu | tee wan-proof/cpu.txt
+          free -h | tee -a wan-proof/cpu.txt
+          df -h | tee wan-proof/disk.txt
+          python -m pip install --no-cache-dir 'huggingface_hub==1.33.0' 'Pillow>=10,<13'
+      - name: Build pinned CPU-only stable-diffusion.cpp
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/sdcpp"
+          git -C "$RUNNER_TEMP/sdcpp" remote add origin https://github.com/leejet/stable-diffusion.cpp.git
+          git -C "$RUNNER_TEMP/sdcpp" fetch --depth 1 origin da1c031c0b1b0d3c4ee1a8fdfaa124be8eb8c723
+          git -C "$RUNNER_TEMP/sdcpp" checkout --detach FETCH_HEAD
+          git -C "$RUNNER_TEMP/sdcpp" submodule update --init --recursive --depth 1
+          git -C "$RUNNER_TEMP/sdcpp" rev-parse HEAD | tee wan-proof/engine-revision.txt
+          cmake -S "$RUNNER_TEMP/sdcpp" -B "$RUNNER_TEMP/sdcpp/build" -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=OFF -DSD_HIPBLAS=OFF -DSD_VULKAN=OFF -DSD_METAL=OFF
+          cmake --build "$RUNNER_TEMP/sdcpp/build" --config Release -j 4 --target sd-cli
+          cli="$(find "$RUNNER_TEMP/sdcpp/build" -type f -name sd-cli -perm -111 -print -quit)"
+          test -n "$cli"
+          echo "WAN_CLI=$cli" >> "$GITHUB_ENV"
+          "$cli" --help > wan-proof/cli-help.txt 2>&1 || true
+      - name: Download pinned model components and generate neural frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          export WAN_MODEL_DIR="$RUNNER_TEMP/wan-models"
+          /usr/bin/time -v timeout 40m python experiments/wan-swarm/probe.py 2>&1 | tee wan-proof/run.log
+      - name: Publish bounded proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wan-swarm-${{ matrix.variant }}
+          path: wan-proof/
+          retention-days: 7
+          if-no-files-found: warn
+
+  compare:
+    if: always() && github.ref == 'refs/heads/experiment/cpu-generative-stack'
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: wan-swarm-*
+          path: results
+      - name: Retrieve FFmpeg control from original FLUX proof
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: godrender-cpu-proof-47751641121
+          run-id: 47751641121
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Reconcile independent renders and produce comparison
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python3 experiments/wan-swarm/compare.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: wan-swarm-comparison
+          path: comparison/
+          retention-days: 7
