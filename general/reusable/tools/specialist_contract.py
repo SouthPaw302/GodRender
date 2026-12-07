@@ -17,6 +17,8 @@ IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
 MOTION_PROVIDER = "wan-cpu"
 MOTION_OUTPUT = "motion.mp4"
 STILL_PROVIDERS = {*IMAGE_OUTPUTS, MOTION_PROVIDER}
+AUDIO_PROVIDERS = {"qwen-tts": "narration"}
+AUDIO_OUTPUT = "stem.wav"
 
 
 def catalog():
@@ -48,7 +50,7 @@ def project_path(project, path, suffixes):
 
 
 def manifest(data, project, provider_id="whisper-cpu"):
-    if provider_id not in {*STILL_PROVIDERS, "whisper-cpu"}:
+    if provider_id not in {*STILL_PROVIDERS, *AUDIO_PROVIDERS, "whisper-cpu"}:
         raise ValueError("provider has no registered specialist worker")
     if (not isinstance(data, dict) or data.get("schema") != JOB_SCHEMA
             or data.get("project_id") != project or data.get("provider") != provider_id
@@ -58,6 +60,10 @@ def manifest(data, project, provider_id="whisper-cpu"):
     if not isinstance(source, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(source.get("sha256", ""))):
         raise ValueError("source must declare its SHA-256")
     suffixes = {".png", ".jpg", ".jpeg"} if provider_id in STILL_PROVIDERS else {".wav", ".mp3", ".m4a", ".flac"}
+    if provider_id in AUDIO_PROVIDERS:
+        suffixes = {".txt"}
+        if data.get("language") not in ("English","Spanish"):
+            raise ValueError("Qwen pilot requires the tested English or Spanish preset")
     if provider_id == MOTION_PROVIDER:
         if (not re.fullmatch(r"[a-f0-9]{12}", str(data.get("generation_request_id", "")))
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(data.get("shot_id", "")))
@@ -81,6 +87,8 @@ def require_opt_in(order, provider_id="whisper-cpu"):
 def result_files(provider_id):
     if provider_id == MOTION_PROVIDER:
         return {MOTION_OUTPUT:16*1024**2}
+    if provider_id in AUDIO_PROVIDERS:
+        return {AUDIO_OUTPUT:8*1024**2}
     if provider_id in IMAGE_OUTPUTS:
         return {IMAGE_OUTPUTS[provider_id]: IMAGE_LIMIT}
     return dict.fromkeys(OUTPUTS, MAX_RESULT_BYTES)
@@ -100,6 +108,9 @@ def verify_receipt(receipt, request, directory):
         for key in ("shot_id", "generation_request_id", "prompt", "seed"):
             if receipt.get(key) != request[key]:
                 raise ValueError(f"Wan receipt does not match request field {key}")
+    if request["provider"] in AUDIO_PROVIDERS:
+        if receipt.get("role") != AUDIO_PROVIDERS[request["provider"]] or receipt.get("language") != request["language"]:
+            raise ValueError("audio receipt role or language differs from the approved request")
     for name, limit in result_files(request["provider"]).items():
         path = directory / name
         if (not path.is_file() or not 0 < path.stat().st_size <= limit

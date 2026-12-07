@@ -29,6 +29,7 @@ import native_workspaces
 import github_actions
 import model_runtime
 import specialist_jobs
+import specialist_audio
 import runtime_gatekeeper
 import operating_tools
 import importlib.util
@@ -56,12 +57,13 @@ TOOL_SCHEMAS=[
 {"name":"models.catalog","description":"Show installed ONNX/DSP and real image/video/3D providers; unavailable generation models are explicit.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
 {"name":"specialists.catalog","description":"Show CPU specialist evidence and workstation availability.","input_schema":{"type":"object","properties":{}}},
-{"name":"specialists.submit","description":"Explicitly dispatch a public, hash-pinned specialist request for this production.","input_schema":{"type":"object","required":["project_id","provider","asset_id","manifest","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"manifest":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
+{"name":"specialists.submit","description":"Explicitly dispatch a public, hash-pinned specialist request for this production.","input_schema":{"type":"object","required":["project_id","provider","manifest","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"manifest":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
 {"name":"specialists.status","description":"List local requests or fetch one project's GitHub status.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.cancel","description":"Cancel this project's matched specialist runner job.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.retrieve","description":"Verify and import a specialist sidecar for review.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.review","description":"Record a user's explicit sidecar review without changing the film.","input_schema":{"type":"object","required":["project_id","request_id","decision","instruction"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"},"decision":{"type":"string","enum":["accepted","rejected"]},"instruction":{"type":"string"}}}},
 {"name":"specialists.register_motion","description":"Register a verified Wan export against its native generation request as a candidate.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
+{"name":"specialists.place_audio","description":"Place a reviewed specialist stem at an explicit pre-assembly cue or remove it from the mix plan.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"},"start":{"type":"number"},"gain":{"type":"number"},"remove":{"type":"boolean"}}}},
 {"name":"native.status","description":"Show GodRender native production Git branch and whether it was published.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
 {"name":"native.publish","description":"Explicitly push the hash-verified native GodRender song branch; never force-push.","input_schema":{"type":"object","required":["project_id","approve_push"],"properties":{"project_id":{"type":"string"},"approve_push":{"type":"boolean"}}}},
 {"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
@@ -167,6 +169,7 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         if name=="specialists.retrieve":return specialist_jobs.retrieve(pid,request)
         if name=="specialists.review":return specialist_jobs.review(pid,request,a.get("decision"),a.get("instruction"))
         if name=="specialists.register_motion":return specialist_jobs.register_motion(pid,request)
+        if name=="specialists.place_audio":return specialist_audio.place(pid,request,a.get("start"),a.get("gain"),a.get("remove") is True)
     if name=="native.status":_project(pid);return native_workspaces.status(pid)
     if name=="native.publish":_project(pid);return native_workspaces.publish(pid,explicit_approval=a.get("approve_push") is True)
     if name=="github.runs":
@@ -331,6 +334,7 @@ _CHANGE_TAGS = {
     "specialists.retrieve": ["review evidence import"],
     "specialists.review": ["specialist evidence review"],
     "specialists.register_motion": ["generated media registration"],
+    "specialists.place_audio": ["audio stem placement"],
 }
 
 

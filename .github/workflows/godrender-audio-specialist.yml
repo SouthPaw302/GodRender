@@ -1,0 +1,139 @@
+name: GodRender audio specialists
+run-name: GodRender specialist ${{ inputs.request_id || 'audio-integration-fixture' }}
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/godrender-audio-specialist.yml'
+      - 'scripts/run_audio_specialist.py'
+      - 'general/reusable/tools/specialist_contract.py'
+      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
+      - 'render/stem_mix.py'
+  workflow_dispatch:
+    inputs:
+      request_id:
+        type: string
+        required: true
+      expected_commit:
+        type: string
+        required: true
+      manifest:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: audio-specialist-${{ github.ref }}-${{ inputs.request_id || 'fixture' }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare authorized synthetic narration text
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import JOB_SCHEMA,sha
+          folder=Path("projects/audio-fixture")
+          folder.mkdir(parents=True,exist_ok=True)
+          source=folder/"narration.txt"
+          source.write_text("At dusk, the lighthouse stood watch over the restless ocean.",encoding="utf-8")
+          (folder/"job.json").write_text(json.dumps({"schema":JOB_SCHEMA,"project_id":"audio-fixture",
+              "provider":"qwen-tts","language":"English","public_input_and_outputs_approved":True,
+              "source":{"path":source.as_posix(),"sha256":sha(source)}}))
+          PY
+          printf '%s\n' "PROJECT=audio-fixture" "MANIFEST=projects/audio-fixture/job.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
+      - name: Attest production and approved narration source
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          MANIFEST: ${{ inputs.manifest }}
+          REQUEST: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          [[ "$REQUEST" =~ ^[a-f0-9]{32}$ ]]
+          export PROJECT="${GITHUB_REF_NAME#song/}"
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/$PROJECT"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import manifest,project_path,require_opt_in
+          project=os.environ["PROJECT"]
+          folder=Path("projects",project)
+          require_opt_in(json.loads((folder/"OPERATING_ORDER.json").read_bytes()),"qwen-tts")
+          stage=json.loads((folder/"PROJECT_STATE.json").read_bytes()).get("stage")
+          if stage not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"}:
+              raise SystemExit("narration needs a locked storyboard")
+          path=project_path(project,os.environ["MANIFEST"],{".json"})
+          source,_=manifest(json.loads(Path(path).read_bytes()),project,"qwen-tts")
+          for name in (path,source):
+              if subprocess.check_output(["git","cat-file","-t","HEAD:"+name],text=True).strip()!="blob":
+                  raise SystemExit("narration source must be tracked")
+          PY
+          printf 'PROJECT=%s\nMANIFEST=%s\nREQUEST=%s\n' "$PROJECT" "$MANIFEST" "$REQUEST" >> "$GITHUB_ENV"
+      - name: Install pinned CPU narration dependencies
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchaudio==2.9.1
+          python -m pip install qwen-tts==0.1.1 transformers==4.57.3 accelerate==1.12.0 soundfile==0.13.1
+          python -m pip check
+      - name: Synthesize and verify the reviewed-candidate WAV
+        run: |
+          timeout 12m python scripts/run_audio_specialist.py --provider qwen-tts --project "$PROJECT" --manifest "$MANIFEST" --request "$REQUEST" --out "$RUNNER_TEMP/audio-output"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt
+          root=Path(os.environ["RUNNER_TEMP"])/"audio-output"
+          receipt=json.loads((root/"receipt.json").read_bytes())
+          verify_receipt(receipt,receipt,root)
+          print("GODRENDER QWEN CANDIDATE PASS",receipt["media"],receipt["outputs"])
+          PY
+      - name: Verify stem cue and unity-gain source on a fixture song
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          import os,subprocess
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import sha
+          from render.stem_mix import mix
+          from scripts.run_audio_specialist import audio_metadata
+          root=Path(os.environ["RUNNER_TEMP"])
+          stem=root/"audio-output"/"stem.wav"
+          song=root/"original.wav"
+          length=audio_metadata(stem)["duration_seconds"]+2
+          subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i",f"sine=frequency=150:duration={length}",
+                          "-c:a","pcm_s16le",str(song)],check=True)
+          before=sha(song)
+          output=root/"combined.wav"
+          peak=mix("ffmpeg",song,[(stem,{"start_ms":650,"gain_db":-12})],length,output)
+          assert sha(song)==before and sha(output)!=before and peak<0
+          subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(output),"-f","null","-"],check=True)
+          print("GODRENDER AUDIO MIX FIXTURE PASS",peak,before)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-specialist-${{ inputs.request_id || 'audio-fixture' }}
+          path: ${{ runner.temp }}/audio-output/
+          if-no-files-found: error
+          retention-days: 7

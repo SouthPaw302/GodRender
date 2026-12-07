@@ -6,7 +6,9 @@ from pathlib import Path
 import server as base
 import production_project
 import production_fx
+import specialist_audio
 from render.film_transitions import render_picture, transition_plan
+from render.stem_mix import mix as mix_stems
 
 def _read(path,default):
     try:return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -80,9 +82,23 @@ def assemble(pid,*,width:int=1280,height:int=720):
     out_id="assembly-"+uuid.uuid4().hex[:10];folder=base.ASSET_ROOT/out_id;folder.mkdir(parents=True,exist_ok=True);output=folder/"assembly.mp4"
     ffmpeg=shutil.which("ffmpeg")
     if not ffmpeg:raise RuntimeError("FFmpeg is required for assembly")
-    cmd=[ffmpeg,"-y",*inputs,"-filter_complex",";".join(vf),"-map","[vout]","-map",f"{audio_index}:a:0","-t",f"{total_duration:.6f}","-c:v","libx264","-preset","medium","-crf","18","-c:a","aac","-b:a","192k","-movflags","+faststart",str(output)]
     transitions_executed=[]
+    mix_evidence=None
+    plan=project_dir/specialist_audio.PLAN
+    mix_plan_sha=_sha(plan) if plan.is_file() else None
+    stems=specialist_audio.inputs(pid,project_dir,total_duration)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
+        audio_input=audio_path
+        if stems:
+            source_hash=_sha(audio_path)
+            if audio_asset.get("project")!=pid or source_hash!=audio_asset.get("sha256"):
+                raise ValueError("mix requires the verified original song from this project")
+            audio_input=Path(temp)/"specialist-mix.wav"
+            peak=mix_stems(ffmpeg,audio_path,stems,total_duration,audio_input)
+            mix_evidence={"plan_sha256":mix_plan_sha,"source_song_sha256":source_hash,"pcm_sha256":_sha(audio_input),
+                          "sample_peak_dbfs":peak,"stems":[row for _,row in stems]}
+            inputs[-1]=str(audio_input)
+        cmd=[ffmpeg,"-y",*inputs,"-filter_complex",";".join(vf),"-map","[vout]","-map",f"{audio_index}:a:0","-t",f"{total_duration:.6f}","-c:v","libx264","-preset","medium","-crf","18","-c:a","aac","-b:a","192k","-movflags","+faststart",str(output)]
         if joins:
             prepared=[]
             for i,(shot_id,count) in enumerate(frame_counts):
@@ -96,7 +112,7 @@ def assemble(pid,*,width:int=1280,height:int=720):
             picture=Path(temp)/"picture.mp4"
             transitions_executed=render_picture(prepared,joins,width=int(width),height=int(height),fps=fps,
                                                 output=picture,seed=requirements.get("seed",302))
-            cmd=[ffmpeg,"-y","-i",str(picture),"-i",str(audio_path),"-map","0:v:0","-map","1:a:0",
+            cmd=[ffmpeg,"-y","-i",str(picture),"-i",str(audio_input),"-map","0:v:0","-map","1:a:0",
                  "-t",f"{total_duration:.6f}","-c:v","copy","-c:a","aac","-b:a","192k",
                  "-movflags","+faststart",str(output)]
         p=subprocess.run(cmd,capture_output=True,text=True,timeout=7200,check=False)
@@ -106,12 +122,17 @@ def assemble(pid,*,width:int=1280,height:int=720):
     if abs(measured-total_duration)>max(0.15,2.0/fps):raise RuntimeError(f"assembly duration mismatch: {measured:.3f}s vs {total_duration:.3f}s")
     if not video or not audio:raise RuntimeError("assembly must contain both video and audio")
     if _sha(fx_lock)!=fx_lock_sha:raise RuntimeError("FX lock changed during assembly")
+    if (_sha(plan) if plan.is_file() else None)!=mix_plan_sha:
+        raise RuntimeError("specialist mix plan changed during assembly")
+    if mix_evidence and _sha(audio_path)!=mix_evidence["source_song_sha256"]:
+        raise RuntimeError("original song bytes changed during assembly")
     digest=_sha(output);metadata={"duration_seconds":round(measured,3),"format":fmt.get("format_name"),"size_bytes":output.stat().st_size,"video_codec":video.get("codec_name"),"width":video.get("width"),"height":video.get("height"),"fps":video.get("avg_frame_rate"),"audio_codec":audio.get("codec_name"),"sample_rate":audio.get("sample_rate"),"channels":audio.get("channels")}
     asset={"id":out_id,"project":pid,"filename":"assembly.mp4","folder":str(folder),"local_path":str(output),"content_type":"video/mp4","size_bytes":output.stat().st_size,"status":"ready","created_at":base.now(),"updated_at":base.now(),"metadata":metadata,"sha256":digest,"source_url":f"/media/{out_id}/assembly.mp4","thumbnail_url":None,"proxy_url":None,"review_frames":[],"qc":{"status":"pass","kind":"assembly_probe"},"origin":"rendered","kind":"assembly_workprint","role":"production_assembly"}
     with base.LOCK:
         base.STATE["assets"].append(asset);base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:];base.save_state()
     assembly={"schema":"godrender.assembly.v1","output_asset_id":out_id,"output_uri":f"godrender://asset/{out_id}","sha256":digest,"duration_seconds":round(measured,6),"target_frames":total_frames,"target_fps":fps,"size":[video.get("width"),video.get("height")],"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"source_audio_asset_id":audio_asset.get("id"),"fx_lock_sha256":_sha(fx_lock),"shot_evidence":evidence,"qc":{"decode_probe":"PASS","duration_match":"PASS","video_present":True,"audio_present":True},"assembled_at":base.now()}
     assembly["transitions_executed"]=transitions_executed
+    if mix_evidence:assembly["specialist_mix"]=mix_evidence
     assembly_path=project_dir/"ASSEMBLY.json";_write(assembly_path,assembly);state["assembly_complete"]=True;state["assembly_asset_id"]=out_id;state["assembly_sha256"]=digest;_write(project_dir/"PROJECT_STATE.json",state)
     commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json"],"Record verified production assembly");production_project._clear_guard_marker(engine)
     return {**status(pid),"commit":commit,"asset":base.public_asset(asset)}

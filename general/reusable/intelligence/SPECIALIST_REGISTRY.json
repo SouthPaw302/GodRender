@@ -55,7 +55,16 @@
       "license": "Apache-2.0",
       "components": {"sam2.1_hiera_tiny.pt": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"}
     },
-    {"id": "qwen-tts", "state": "benchmark_only", "benchmark_run": 47768852266},
+    {
+      "id": "qwen-tts", "state": "runner_candidate", "capability": "narration_stem",
+      "benchmark_run": 47768852266, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/qwen-tts/probe.py", "model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "85e237c12c027371202489a0ec509ded67b5e4b5", "license": "Apache-2.0",
+      "components": {
+        "model.safetensors": "bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb",
+        "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+      }
+    },
     {"id": "ace-step", "state": "benchmark_only", "benchmark_run": 47772004215},
     {"id": "mmaudio", "state": "benchmark_only", "benchmark_run": 47775499897},
     {"id": "rife", "state": "selective_benchmark", "benchmark_run": 47783707148},

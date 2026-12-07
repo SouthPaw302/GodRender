@@ -25,6 +25,8 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 
 
 def _prefix(provider_id):
+    if provider_id in contract.AUDIO_PROVIDERS:
+        return actions.ROOT + "/actions/workflows/godrender-audio-specialist.yml"
     if provider_id == contract.MOTION_PROVIDER:
         return actions.ROOT + "/actions/workflows/godrender-motion-specialist.yml"
     if provider_id in contract.IMAGE_OUTPUTS:
@@ -94,12 +96,15 @@ def submit(pid, args):
         raise RuntimeError("GitHub Actions credentials are required")
     provider_id = args.get("provider")
     visual = isinstance(provider_id, str) and provider_id in contract.STILL_PROVIDERS
+    text_input = isinstance(provider_id, str) and provider_id in contract.AUDIO_PROVIDERS
     motion = provider_id == contract.MOTION_PROVIDER
-    if not visual and provider_id != "whisper-cpu":
+    if not visual and not text_input and provider_id != "whisper-cpu":
         raise ValueError("provider has no enabled specialist worker")
     current = production_project.status(pid)
     stages = ({"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"} if motion
               else {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"})
+    if text_input:
+        stages = stages | {"STORYBOARD_LOCKED"}
     if current.get("stage") not in stages:
         raise ValueError("specialist request requires the provider's authorized production stage")
     current_order = Path(current["project_dir"]) / "OPERATING_ORDER.json"
@@ -115,18 +120,20 @@ def submit(pid, args):
     source, source_sha = contract.manifest(spec, pid, provider_id)
     if motion:
         _generation(pid,spec)
-    with base.LOCK:
-        asset = dict(base.find_asset(args.get("asset_id")) or {})
-    kind = "image" if visual else "audio"
-    if (asset.get("project") != pid or asset.get("status") != "ready"
-            or not str(asset.get("content_type", "")).startswith(kind+"/")
-            or asset.get("creative_status") == "rejected" or asset.get("sha256") != source_sha):
-        raise ValueError(f"manifest must match a ready {kind} asset in this project")
-    source_file = Path(asset["local_path"])
-    limit = contract.IMAGE_LIMIT if visual else contract.MAX_AUDIO_BYTES
-    if (source_file.stat().st_size > limit or contract.sha(source_file) != source_sha
-            or hashlib.sha256(_tracked(native["path"], head, source, limit)).hexdigest() != source_sha):
-        raise ValueError("project asset and published source must match the approved hash")
+    limit = 4096 if text_input else contract.IMAGE_LIMIT if visual else contract.MAX_AUDIO_BYTES
+    if hashlib.sha256(_tracked(native["path"],head,source,limit)).hexdigest()!=source_sha:
+        raise ValueError("published source must match the approved hash")
+    if not text_input:
+        with base.LOCK:
+            asset = dict(base.find_asset(args.get("asset_id")) or {})
+        kind = "image" if visual else "audio"
+        if (asset.get("project") != pid or asset.get("status") != "ready"
+                or not str(asset.get("content_type", "")).startswith(kind+"/")
+                or asset.get("creative_status") == "rejected" or asset.get("sha256") != source_sha):
+            raise ValueError(f"manifest must match a ready {kind} asset in this project")
+        source_file = Path(asset["local_path"])
+        if source_file.stat().st_size > limit or contract.sha(source_file) != source_sha:
+            raise ValueError("project asset and published source must match the approved hash")
     request = hashlib.sha256(f"{pid}\n{head}\n{path}\n{source_sha}\n{provider_id}".encode()).hexdigest()[:32]
     record_path = _directory(pid) / (request + ".json")
     job = {"project_id":pid, "provider":provider_id, "request_id":request,
@@ -134,6 +141,8 @@ def submit(pid, args):
            "manifest":path, "status":"dispatch_pending"}
     if motion:
         job.update({key:spec[key] for key in ("shot_id","generation_request_id","prompt","seed")})
+    if text_input:
+        job["language"] = spec["language"]
     with base.LOCK:
         if record_path.exists():
             return _read_job(pid, request)[1]
@@ -219,6 +228,8 @@ def retrieve(pid, request):
     result = {"receipt":receipt, "review":json.loads(review_path.read_bytes()) if review_path.is_file() else None}
     if job["provider"]==contract.MOTION_PROVIDER:
         return result
+    if job["provider"] in contract.AUDIO_PROVIDERS:
+        return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.IMAGE_OUTPUTS:
         name = contract.IMAGE_OUTPUTS[job["provider"]]
         return result | {"image_name": name, "image_base64":base64.b64encode((results/name).read_bytes()).decode("ascii")}

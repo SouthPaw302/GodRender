@@ -80,6 +80,19 @@ class SpecialistTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 specialist_jobs._generation("song-a",job | {"shot_id":"shot-002"})
 
+    def test_stock_narration_requires_authorized_text_and_tested_language(self):
+        import specialist_audio
+        job={"schema":contract.JOB_SCHEMA,"provider":"qwen-tts","project_id":"song-a","language":"English",
+             "public_input_and_outputs_approved":True,
+             "source":{"path":"projects/song-a/narration.txt","sha256":"c"*64}}
+        self.assertEqual(contract.manifest(job,"song-a","qwen-tts")[0],"projects/song-a/narration.txt")
+        with self.assertRaises(ValueError):
+            contract.manifest(job | {"language":"auto"},"song-a","qwen-tts")
+        self.assertEqual(specialist_audio._cue(0.65,-12),(650,-12))
+        for start,gain in ((-1,0),(0,1),(float("nan"),0),(0,float("inf"))):
+            with self.subTest(start=start,gain=gain), self.assertRaises(ValueError):
+                specialist_audio._cue(start,gain)
+
     def test_submit_is_idempotent_and_requires_explicit_consent(self):
         pid = "song-a"
         source = self.root/"audio.wav"
