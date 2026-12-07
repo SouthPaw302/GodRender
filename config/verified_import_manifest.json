@@ -56,7 +56,7 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "b3ba8ea3e1aae48aed24e3068dac830218bf7435",
+      "git_blob_sha": "ee9e803cdeeece159c64ea6f2ca125b264742cbd",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",

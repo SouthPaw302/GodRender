@@ -68,7 +68,7 @@ Import and review the map or mask in Studio. An accepted request ID can be used 
 
 Select the `generated_continuation` media capability, lock the storyboard and create a generated media request for the shot. Opt into `wan-cpu` in both copies of the Operating Order. Use a public project still and include its approved hash in the specialist manifest. Set `provider` to `wan-cpu` and add the exact `shot_id`, `generation_request_id`, matching `prompt`, and integer `seed`.
 
-The bounded runner produces nine 256 × 256 frames at 8 fps with the benchmarked tiny decoder. In **Finish → Specialist jobs**, import and register the motion candidate, then use **Shots → Generated media** to review and accept it. The native generation record retains the runner and receipt hashes. Placement and timing still follow the locked storyboard and shot proof rules.
+The bounded runner produces nine 256 × 256 frames at 8 fps with the benchmarked tiny decoder. In **Finish → Specialist jobs**, import and register the motion candidate, then use **Shots → Generated media** to review and accept it. The native generation record retains the runner and receipt hashes. The clip covers 1.125 seconds, or 27 frames at 24 fps. Studio preserves this playback timing when rendering a shot proof and rejects a shot that requires more footage than the candidate contains.
 
 ### Qwen narration and workprint cues
 
