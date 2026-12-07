@@ -21,4 +21,17 @@ class ActionsTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 github_actions.dispatch(project_id="p",ref="song/p",manifest="",fixture=True,
                     approval=True,native_status={"remote_published":True,"branch":"song/p"})
+    def test_cannot_import_workprint_from_other_song_or_fixture_ci(self):
+        run={"head_branch":"song/p","event":"workflow_dispatch","conclusion":"success",
+             "head_repository":{"full_name":github_actions.REPO},
+             "path":".github/workflows/"+github_actions.WORKFLOW}
+        for changes in [{"head_branch":"song/other"},{"event":"pull_request"},{"conclusion":"failure"}]:
+            with self.subTest(changes=changes), mock.patch.object(github_actions,"_request",return_value=run|changes) as request:
+                with self.assertRaises(ValueError):
+                    github_actions.download_workprint("song/p",42,None)
+                request.assert_called_once()
+    def test_real_manifest_must_belong_to_dispatched_project(self):
+        with self.assertRaisesRegex(ValueError,"selected song"):
+            github_actions.dispatch(project_id="p",ref="song/p",manifest="projects/other/render.json",fixture=False,
+                approval=True,native_status={"remote_published":True,"branch":"song/p"})
 if __name__=="__main__":unittest.main()

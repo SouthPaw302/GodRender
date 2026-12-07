@@ -28,9 +28,9 @@ def template(project_id):
     manifest=_read_json(project_dir/"ASSET_MANIFEST.json",{"assets":[]}); manifest_map={str(x.get("id")):x for x in manifest.get("assets",[]) if isinstance(x,dict) and x.get("id")}
     assets=[]
     for a in _assets(project_id).values():
-        if a.get("status")!="ready" or not a.get("sha256"):continue
+        if a.get("status")!="ready" or not a.get("sha256") or a.get("kind")=="runner_workprint":continue
         m=manifest_map.get(str(a.get("id")),{})
-        assets.append({"id":a.get("id"),"filename":a.get("filename"),"content_type":a.get("content_type"),"sha256":a.get("sha256"),"thumbnail_url":a.get("thumbnail_url"),"proxy_url":a.get("proxy_url"),"source_url":a.get("source_url"),"origin":a.get("origin") or m.get("origin") or "ingested","kind":a.get("kind") or m.get("kind"),"role":a.get("role") or m.get("role"),"creative_status":a.get("creative_status") or m.get("creative_status") or "available","generation":a.get("generation") or m.get("generation")})
+        assets.append({"id":a.get("id"),"filename":a.get("filename"),"content_type":a.get("content_type"),"sha256":a.get("sha256"),"thumbnail_url":a.get("thumbnail_url"),"proxy_url":a.get("proxy_url"),"source_url":a.get("source_url"),"origin":a.get("origin") or m.get("origin") or "ingested","kind":a.get("kind") or m.get("kind"),"role":a.get("role") or m.get("role"),"creative_status":a.get("creative_status") or m.get("creative_status") or "available","generation":a.get("generation") or m.get("generation"),"render_shot_id":a.get("render_shot_id")})
     shots=[]
     package_root=project_dir/"shot_packages"
     for e in entries:
@@ -39,7 +39,7 @@ def template(project_id):
         pkg=_read_json(package_root/shot_id/"package.json",{}) if shot_id else {}
         assigned=[str(x.get("asset_id")) for x in pkg.get("media_evidence",[]) if isinstance(x,dict) and x.get("asset_id")]
         shots.append({"shot_id":shot_id,"start_frame":e.get("start_frame"),"end_frame":e.get("end_frame"),"story_action":e.get("story_action"),"visual_media":e.get("visual_media"),"animation_behavior":e.get("animation_behavior"),"music_cues":e.get("music_cues",[]),"lyric_cue":e.get("lyric_cue"),"transition":e.get("transition"),"assigned_asset_ids":assigned,"package_ready":bool(pkg.get("media_evidence")),"missing_media":not bool(pkg.get("media_evidence"))})
-    return {**current,"shots":shots,"assets":assets,"available_asset_count":len(assets),"missing_shot_count":sum(1 for s in shots if s["missing_media"])}
+    return {**current,"shots":shots,"assets":assets,"target_fps":script.get("target_fps"),"available_asset_count":len(assets),"missing_shot_count":sum(1 for s in shots if s["missing_media"])}
 
 def build_packages(project_id,assignments):
     current,engine,project_dir=_project(project_id)
@@ -66,6 +66,7 @@ def build_packages(project_id,assignments):
         for asset_id in asset_ids:
             asset=asset_map.get(str(asset_id))
             if not asset:raise ValueError(f"{shot_id} references unknown project asset {asset_id}")
+            if asset.get("kind")=="runner_workprint":raise ValueError("a full runner workprint is review evidence, not source media")
             if asset.get("status")!="ready" or not str(asset.get("sha256") or "").strip():raise RuntimeError(f"{shot_id} asset {asset.get('filename') or asset_id} is not ready/hashed")
             if asset.get("creative_status")=="rejected":raise RuntimeError(f"{shot_id} cannot use rejected asset {asset.get('filename') or asset_id}")
             origin=str(asset.get("origin") or "ingested"); evidence_status="generated" if origin=="generated" else str(assignment.get("status") or "ingested")

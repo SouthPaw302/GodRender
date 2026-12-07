@@ -1,5 +1,5 @@
 {
-  "schema": "aivideoedit.model-registry.v1",
+  "schema": "godrender.model-registry.v1",
   "models": [
     {
       "id": "music-beat-onnx-v1",
@@ -16,7 +16,7 @@
       "upstream_repository": "CPJKU/beat_this",
       "license": "MIT",
       "version": "beat-this-final0-onnx14",
-      "artifact_path": ".aivideoedit/models/beat_this/beat_this.onnx",
+      "artifact_path": ".godrender/models/beat_this/beat_this.onnx",
       "hardware": {
         "required": "cpu",
         "optional": "gpu"

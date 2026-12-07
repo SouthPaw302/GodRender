@@ -5,6 +5,7 @@ import hashlib,json,os,subprocess,sys
 from pathlib import Path
 import server as base
 import production_project
+from render.film_transitions import transition_plan
 from core_adapter import CORE
 
 def _read(path,default):
@@ -65,12 +66,16 @@ def set_requirements(pid,*,effects:list[dict],transitions:list[dict],seed:int=30
             if gate=="unavailable":raise RuntimeError(f"FX is unavailable: {eid}")
             if gate=="proof_required":raise RuntimeError(f"FX is not production-approved yet: {eid}")
             impl=(known[eid].get("implementation") or {}).get("kind")
-            if kind=="transition" and impl!="runtime_transition":raise ValueError(f"{eid} is not a runtime transition")
-            if kind=="effect" and impl=="runtime_transition":raise ValueError(f"{eid} must be requested as a transition")
+            is_transition=impl=="runtime_transition" or known[eid].get("family")=="transition"
+            if kind=="transition" and not is_transition:raise ValueError(f"{eid} is not a runtime transition")
+            if kind=="effect" and is_transition:raise ValueError(f"{eid} must be requested as a transition")
             out.append({k:v for k,v in item.items() if k!="_kind"})
         return out
     fx=norm(effects,"effect");tr=norm(transitions,"transition")
     if not fx and not tr:raise ValueError("select at least one production-approved effect or transition")
+    if any("joins" in item for item in tr):
+        entries=_read(project_dir/"SCRIPT.json",{}).get("entries",[])
+        transition_plan(tr, [(e["shot_id"], int(e["end_frame"])-int(e["start_frame"])+1) for e in entries])
     render_inputs=[]
     for path in [project_dir/"SCRIPT.json",project_dir/"ASSET_MANIFEST.json"]:
         render_inputs.append(path.relative_to(engine).as_posix())
@@ -80,7 +85,13 @@ def set_requirements(pid,*,effects:list[dict],transitions:list[dict],seed:int=30
     req={"schema":"godrender.fx-requirements.v1","project":project_dir.name,"runtime":reg.get("runtime"),"seed":int(seed),"effects":fx,"transitions":tr,"render_inputs":render_inputs,"allow_conditional":list(allow_conditional or []),"conditional_preflight":dict(conditional_preflight or {}),"execution_entrypoint":"general/reusable/fx_v2/executor.py","created_at":base.now()}
     path=project_dir/"FX_REQUIREMENTS.json";_write(path,req)
     for item in fx+tr:_ledger(engine,project_dir,"fx",item["id"],"selected",required_execution=True)
-    state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{});state["fx_lock_verified"]=False;_write(state_path,state)
+    state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{})
+    state["fx_lock_verified"]=False
+    if state.get("stage")=="FX_LOCKED":
+        state["stage"]="SHOT_PROOFS_ACCEPTED"
+        state.pop("fx_lock_sha256",None)
+        state.pop("fx_lock_verified_at",None)
+    _write(state_path,state)
     commit=production_project._git_commit_paths(engine,[path,state_path],"Record production FX requirements");production_project._clear_guard_marker(engine)
     return {**status(pid),"requirements":req,"commit":commit}
 def lock(pid):

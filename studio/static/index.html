@@ -65,7 +65,7 @@
         <div id="surface-shots" class="stage-surface">
           <div class="surface-head"><div><span class="kicker">SHOTS</span><h2>Prepare real media for every shot</h2><p>Assign source or generated assets to each scripted shot. Missing media cannot advance.</p></div><span id="shotsState" class="state-pill">Waiting</span></div>
           <div id="shotsGrid" class="shots-grid empty-surface">Lock the storyboard to unlock shot preparation.</div>
-          <div class="surface-actions"><button id="saveShotPackages">Build shot packages</button><button id="refreshShots" class="soft">Refresh</button></div>
+          <div class="surface-actions"><button id="saveShotPackages">Build shot packages</button><button id="generatedMedia" class="soft">Generated media</button><button id="refreshShots" class="soft">Refresh</button></div>
         </div>
 
         <div id="surface-assemble" class="stage-surface">
@@ -76,8 +76,10 @@
 
         <div id="surface-finish" class="stage-surface">
           <div class="surface-head"><div><span class="kicker">FINISH</span><h2>Review, accept, archive</h2><p>Technical QC and creative acceptance are intentionally separate.</p></div><span id="finishState" class="state-pill">Waiting</span></div>
+          <div id="finishPlayer"></div>
           <div id="finishBody" class="surface-body empty-surface">Assemble the workprint before final review.</div>
-          <div class="surface-actions"><button id="runFinalQc">Run technical QC</button><button id="archiveProject" class="soft">Archive</button></div>
+          <div class="surface-actions"><button id="runFinalQc">Run technical QC</button><button id="githubWorkprints" class="soft">GitHub renders</button><button id="archiveProject" class="soft">Archive</button></div>
+          <div id="runnerWorkprints"></div>
         </div>
       </section>
 
@@ -106,5 +108,6 @@
   <script src="/studio.js"></script>
   <script src="/workflow_ui.js"></script>
   <script src="/production_ui.js"></script>
+  <script src="/render_ui.js"></script>
 </body>
 </html>
