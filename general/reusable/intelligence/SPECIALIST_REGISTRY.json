@@ -21,8 +21,22 @@
     },
     {"id": "flux-cpu", "state": "benchmark_only", "benchmark_run": 47751641121},
     {"id": "wan-cpu", "state": "benchmark_only", "benchmark_run": 47757081828},
-    {"id": "depth-anything", "state": "benchmark_only", "benchmark_run": 47778819563},
-    {"id": "sam2", "state": "benchmark_only", "benchmark_run": 47780397621},
+    {
+      "id": "depth-anything", "state": "runner_candidate", "capability": "depth_input",
+      "benchmark_run": 47778819563, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/depth-anything/probe.py",
+      "model": "depth-anything/Depth-Anything-V2-Small-hf",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99", "license": "Apache-2.0",
+      "components": {"model.safetensors": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"}
+    },
+    {
+      "id": "sam2", "state": "runner_candidate", "capability": "mask_input",
+      "benchmark_run": 47780397621, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/sam2/probe.py", "engine_revision": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+      "model": "facebook/sam2.1-hiera-tiny", "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+      "license": "Apache-2.0",
+      "components": {"sam2.1_hiera_tiny.pt": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"}
+    },
     {"id": "qwen-tts", "state": "benchmark_only", "benchmark_run": 47768852266},
     {"id": "ace-step", "state": "benchmark_only", "benchmark_run": 47772004215},
     {"id": "mmaudio", "state": "benchmark_only", "benchmark_run": 47775499897},

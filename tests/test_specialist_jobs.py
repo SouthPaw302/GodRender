@@ -30,6 +30,16 @@ class SpecialistTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             contract.require_opt_in({})
 
+    def test_sam_manifest_requires_a_pixel_box_on_a_still(self):
+        manifest = {"schema":contract.JOB_SCHEMA,"provider":"sam2","project_id":"song-a",
+                    "public_input_and_outputs_approved":True,
+                    "source":{"path":"projects/song-a/shot.png","sha256":"c"*64}}
+        self.assertEqual(contract.manifest(manifest | {"box_xyxy":[1,2,20,40]}, "song-a", "sam2")[0],
+                         "projects/song-a/shot.png")
+        for box in (None, [0,0,0,5], [-1,0,90,30], [0,0,True,10]):
+            with self.subTest(box=box), self.assertRaises(ValueError):
+                contract.manifest(manifest | {"box_xyxy":box}, "song-a", "sam2")
+
     def test_import_binds_project_run_and_output_bytes(self):
         for name in contract.OUTPUTS:
             (self.root / name).write_text("fixture", encoding="utf-8")
@@ -96,3 +106,28 @@ class SpecialistTests(unittest.TestCase):
             subtitles, transcript = transcribe("input.wav", 1.0, self.root)
         self.assertIn("00:00:00,250 --> 00:00:01,000", subtitles)
         self.assertEqual(transcript["segments"][0]["text"], "Test dialogue.")
+
+    def test_spatial_use_requires_accepted_same_source_receipt(self):
+        from hashlib import sha256
+        request = self.job | {"provider":"depth-anything"}
+        with patch.object(specialist_jobs.base,"PROJECT_ROOT",self.root):
+            directory = specialist_jobs._directory(self.job["project_id"])
+            specialist_jobs._store(directory/(request["request_id"]+".json"),request)
+            results = directory/request["request_id"]
+            results.mkdir()
+            data = b"depth fixture"
+            (results/"depth.png").write_bytes(data)
+            receipt = request | {"schema":contract.RECEIPT_SCHEMA,"status":"technical_pass","creative_status":"needs_review",
+                                 "model_revision":contract.provider("depth-anything")["revision"],
+                                 "outputs":{"depth.png":sha256(data).hexdigest()}}
+            specialist_jobs._store(results/"receipt.json",receipt)
+            args = (request["project_id"],request["request_id"],"depth-anything",request["source_sha256"])
+            with self.assertRaises(ValueError):
+                specialist_jobs.approved_visual(*args)
+            specialist_jobs._store(results/"review.json",{"status":"accepted","receipt_sha256":contract.sha(results/"receipt.json")})
+            self.assertEqual(specialist_jobs.approved_visual(*args)[0],results/"depth.png")
+            with self.assertRaises(ValueError):
+                specialist_jobs.approved_visual(*args[:3],"f"*64)
+            (results/"depth.png").write_bytes(b"wrong")
+            with self.assertRaises(ValueError):
+                specialist_jobs.approved_visual(*args)

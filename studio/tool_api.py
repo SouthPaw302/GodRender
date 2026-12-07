@@ -59,14 +59,14 @@ TOOL_SCHEMAS=[
 {"name":"specialists.submit","description":"Explicitly dispatch a public, hash-pinned specialist request for this production.","input_schema":{"type":"object","required":["project_id","provider","asset_id","manifest","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"manifest":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
 {"name":"specialists.status","description":"List local requests or fetch one project's GitHub status.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.cancel","description":"Cancel this project's matched specialist runner job.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
-{"name":"specialists.retrieve","description":"Verify and import subtitle and transcript sidecars for review.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
+{"name":"specialists.retrieve","description":"Verify and import a specialist sidecar for review.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.review","description":"Record a user's explicit sidecar review without changing the film.","input_schema":{"type":"object","required":["project_id","request_id","decision","instruction"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"},"decision":{"type":"string","enum":["accepted","rejected"]},"instruction":{"type":"string"}}}},
 {"name":"native.status","description":"Show GodRender native production Git branch and whether it was published.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
 {"name":"native.publish","description":"Explicitly push the hash-verified native GodRender song branch; never force-push.","input_schema":{"type":"object","required":["project_id","approve_push"],"properties":{"project_id":{"type":"string"},"approve_push":{"type":"boolean"}}}},
 {"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
 {"name":"github.import_workprint","description":"Bring a successful native runner's verified technical workprint into Studio for review.","input_schema":{"type":"object","required":["project_id","run_id"],"properties":{"project_id":{"type":"string"},"run_id":{"type":"integer","minimum":1}}}},
 {"name":"github.dispatch","description":"Explicitly dispatch native GitHub Actions render from a published song branch.","input_schema":{"type":"object","required":["project_id","approve_dispatch"],"properties":{"project_id":{"type":"string"},"approve_dispatch":{"type":"boolean"},"manifest":{"type":"string"},"fixture":{"type":"boolean"}}}},
-{"name":"render.local_shot","description":"Queue a real source/Godot shot rendered through FXExecutor into a reviewable but unapproved proof asset.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
+{"name":"render.local_shot","description":"Queue a native proof with optional reviewed, source-aligned spatial inputs.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"depth_request":{"type":"string"},"mask_request":{"type":"string"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
 {"name":"project.list","description":"List local workstation projects.","input_schema":{"type":"object","properties":{}}},
 {"name":"project.create","description":"Create a local workstation project.","input_schema":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}},
 {"name":"project.status","description":"Return project media and QC summary.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
@@ -195,6 +195,7 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         job=base.add_job("render_local_shot",pid,str(a.get("asset_id") or ""))
         values={"shot_id":str(a.get("shot_id") or ""),"mode":mode,
                 "scene":str(a.get("scene") or ""),"fx_ids":list(a.get("fx_ids") or []),
+                "depth_request":str(a.get("depth_request") or ""),"mask_request":str(a.get("mask_request") or ""),
                 "width":int(a.get("width") or 640),"height":int(a.get("height") or 360),
                 "fps":int(a.get("fps") or 24),"seconds":float(a.get("seconds") or 3)}
         base.update_job(job["id"],**values)
@@ -323,10 +324,10 @@ _CHANGE_TAGS = {
     "native.publish": ["native GodRender branch publish"],
     "github.dispatch": ["GitHub render job dispatch"],
     "github.import_workprint": ["review evidence import"],
-    "specialists.submit": ["subtitle analysis"],
-    "specialists.cancel": ["subtitle analysis"],
+    "specialists.submit": ["specialist evidence"],
+    "specialists.cancel": ["specialist evidence"],
     "specialists.retrieve": ["review evidence import"],
-    "specialists.review": ["subtitle review"],
+    "specialists.review": ["specialist evidence review"],
 }
 
 

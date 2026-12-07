@@ -12,6 +12,8 @@ RECEIPT_SCHEMA = "godrender.specialist-receipt.v1"
 MAX_AUDIO_BYTES = 32 * 1024**2
 MAX_RESULT_BYTES = 1024**2
 OUTPUTS = ("subtitles.srt", "transcript.json")
+IMAGE_LIMIT = 4 * 1024**2
+IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
 
 
 def catalog():
@@ -42,21 +44,35 @@ def project_path(project, path, suffixes):
     return parts.as_posix()
 
 
-def manifest(data, project):
+def manifest(data, project, provider_id="whisper-cpu"):
+    if provider_id not in {*IMAGE_OUTPUTS, "whisper-cpu"}:
+        raise ValueError("provider has no registered specialist worker")
     if (not isinstance(data, dict) or data.get("schema") != JOB_SCHEMA
-            or data.get("project_id") != project or data.get("provider") != "whisper-cpu"
+            or data.get("project_id") != project or data.get("provider") != provider_id
             or data.get("public_input_and_outputs_approved") is not True):
-        raise ValueError("Whisper requires a project manifest with explicit approval for public input and outputs")
+        raise ValueError("project manifest must match the provider and approve public input and outputs")
     source = data.get("source")
     if not isinstance(source, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(source.get("sha256", ""))):
         raise ValueError("source must declare its SHA-256")
-    return project_path(project, source.get("path"), {".wav", ".mp3", ".m4a", ".flac"}), source["sha256"]
+    suffixes = {".png", ".jpg", ".jpeg"} if provider_id in IMAGE_OUTPUTS else {".wav", ".mp3", ".m4a", ".flac"}
+    if provider_id == "sam2":
+        box = data.get("box_xyxy")
+        if (not isinstance(box, list) or len(box) != 4 or any(type(n) is not int or n < 0 for n in box)
+                or box[0] >= box[2] or box[1] >= box[3]):
+            raise ValueError("SAM requires a pixel-space box [left, top, right, bottom]")
+    return project_path(project, source.get("path"), suffixes), source["sha256"]
 
 
-def require_opt_in(order):
+def require_opt_in(order, provider_id="whisper-cpu"):
     flags = order.get("optional_specialists") if isinstance(order, dict) else None
-    if not isinstance(flags, list) or "whisper-cpu" not in flags:
-        raise PermissionError("the project Operating Order must explicitly opt into whisper-cpu")
+    if not isinstance(flags, list) or provider_id not in flags:
+        raise PermissionError(f"the project Operating Order must explicitly opt into {provider_id}")
+
+
+def result_files(provider_id):
+    if provider_id in IMAGE_OUTPUTS:
+        return {IMAGE_OUTPUTS[provider_id]: IMAGE_LIMIT}
+    return dict.fromkeys(OUTPUTS, MAX_RESULT_BYTES)
 
 
 def verify_receipt(receipt, request, directory):
@@ -69,8 +85,8 @@ def verify_receipt(receipt, request, directory):
     }
     if any(receipt.get(key) != value for key, value in expected.items()):
         raise ValueError("specialist receipt does not match this exact request and runner")
-    for name in OUTPUTS:
+    for name, limit in result_files(request["provider"]).items():
         path = directory / name
-        if (not path.is_file() or not 0 < path.stat().st_size <= MAX_RESULT_BYTES
+        if (not path.is_file() or not 0 < path.stat().st_size <= limit
                 or sha(path) != receipt.get("outputs", {}).get(name)):
             raise ValueError(f"specialist output failed verification: {name}")
