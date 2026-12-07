@@ -36,9 +36,9 @@ PYTHONPATH=studio python studio/selftest.py
 - **Recovered production technology:** `upstream/recovered-song-tech/` is a forensic library. Reuse its neutral method only after media authorization, current gates and representative proof.
 - **Current production authority:** `AGENTS.md` and the live guarded runtime. Do not promote rejected scenes or infer success from an archived render.
 
-## Important runtime compatibility boundary
+## Production runtime
 
-The visible product, project direction, agent workspace and change destination are **GodRender**. The current imported production bootstrap **still uses a legacy compatibility checkout and its existing schemas**. Those are implementation dependencies, not a second project identity, and must not be silently renamed or claimed independent. See [compatibility migration status](docs/COMPATIBILITY_DEBT.md).
+Studio uses GodRender's attested native runtime. Use the Shots screen to render and review moving proofs, Assemble to assign canonical transitions to individual cuts, and Finish to review a local or imported GitHub workprint. Imported historical projects and their receipts retain their original lineage. See [native runtime migration](docs/COMPATIBILITY_DEBT.md).
 
 GodRender's GitHub checks verify the imported source, Studio HTTP and bootstrap. A full Godot → FX → music → final-film Director-accepted render is **not yet proven** by these checks.
 

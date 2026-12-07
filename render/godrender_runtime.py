@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT  # GodRender source root is sole executable FX authority
 sys.path.insert(0, str(CANONICAL))
+from render.film_transitions import render_picture, transition_plan
 SCHEMA = "godrender.production.v1"
 
 def current_godrender_commit():
@@ -41,6 +42,17 @@ def within(root, relative):
     if p == root or root not in p.parents or p.is_symlink():
         raise ValueError("path outside authorized input root")
     return p
+
+def godot_scene(scene, source_root=ROOT):
+    parts = Path(str(scene)).parts
+    if (len(parts) < 4 or parts[0] not in {"projects", "worlds"} or parts[2] != "godot"
+            or ".." in parts or Path(str(scene)).suffix != ".tscn"):
+        raise ValueError("Godot scene must be under a native project or world's godot directory")
+    project = within(source_root, Path(*parts[:3]))
+    path = within(project, Path(*parts[3:]))
+    if not path.is_file() or not (project/"project.godot").is_file():
+        raise ValueError("native Godot project or scene is missing")
+    return project, path
 
 def manifest_load(path, input_root):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -69,11 +81,7 @@ def manifest_load(path, input_root):
             if not path.is_file() or len(str(media.get("sha256", ""))) != 64 or sha256(path) != media["sha256"]:
                 raise ValueError("missing or hash-mismatched source for " + name)
         if shot["mode"] == "godot":
-            scene = str(shot.get("scene", ""))
-            valid = ("upstream/mainv2-lab/lab/godot/scenes/proof_2d.tscn",
-                     "upstream/mainv2-lab/lab/godot/scenes/proof_3d.tscn")
-            if scene not in valid:
-                raise ValueError("Godot scene must be a vetted local project scene")
+            godot_scene(shot.get("scene", ""))
         effects = shot.get("fx_ids", [])
         if not isinstance(effects, list) or len(effects) > 12 or not all(isinstance(x, str) for x in effects):
             raise ValueError("invalid FX list")
@@ -82,6 +90,8 @@ def manifest_load(path, input_root):
         path = within(input_root, rec.get("path", ""))
         if not path.is_file() or sha256(path) != rec.get("sha256"):
             raise ValueError("music source hash mismatch")
+    transition_plan(data.get("transitions", []),
+                    [(shot["id"], round(float(shot["seconds"])*fps)) for shot in shots])
     return data
 
 def check_fx(effects):
@@ -122,8 +132,7 @@ def render_one(data, shot, input_root, out):
             raise RuntimeError("Godot headless binary is absent; refusing silent still fallback")
         import tempfile
         temp_godot = tempfile.TemporaryDirectory()
-        scene = ROOT / shot["scene"]
-        project = scene.parents[1]
+        project, scene = godot_scene(shot["scene"])
         target = Path(temp_godot.name) / "godot.avi"
         cmd = ["godot", "--headless", "--path", str(project), "--write-movie", str(target),
                "--fixed-fps", str(fps), "--quit-after", str(total), str(scene)]
@@ -197,7 +206,7 @@ def render_one(data, shot, input_root, out):
     return receipt
 
 def plan(data, output):
-    chunks=[{"shot_id":shot["id"],"index":i} for i,shot in enumerate(data["shots"])]
+    chunks=[{"shot_id":shot["id"],"index":i,"mode":shot["mode"]} for i,shot in enumerate(data["shots"])]
     Path(output).parent.mkdir(parents=True,exist_ok=True)
     Path(output).write_text(json.dumps({"include":chunks},sort_keys=True)+"\n")
     return {"include":chunks}
@@ -207,6 +216,7 @@ def assemble(data, input_root, shards, target):
     concat=target/"concat.txt"
     lines=[]
     checked=[]
+    clips=[]
     for shot in data["shots"]:
         name=shot["id"]
         video=shards/name/(name+".mp4")
@@ -218,10 +228,18 @@ def assemble(data, input_root, shards, target):
             raise RuntimeError("unverified or creative-claimed shard "+name)
         lines.append("file '"+str(video.resolve()).replace("'","'\\''")+"'")
         checked.append(rec)
+        clips.append((name, video, rec["frames"]))
     concat.write_text("\n".join(lines)+"\n")
     output=target/"godrender_review.mp4"
     cmd=["ffmpeg","-hide_banner","-loglevel","error","-nostdin","-y",
          "-f","concat","-safe","0","-i",str(concat)]
+    transitions=transition_plan(data.get("transitions", []), [(name, count) for name, _, count in clips])
+    executed_transitions=[]
+    if transitions:
+        picture=target/"transition_picture.mp4"
+        executed_transitions=render_picture(clips,transitions,width=data["width"],height=data["height"],
+                                            fps=data["fps"],output=picture,seed=data.get("seed",302))
+        cmd=cmd[:6]+["-i",str(picture)]
     if data.get("audio"):
         cmd += ["-i",str(within(input_root,data["audio"]["path"])),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-shortest"]
     else:
@@ -234,10 +252,15 @@ def assemble(data, input_root, shards, target):
              "production_complete":False,"human_visual_approval":False,"source_type":"pinned_manifest",
              "sha256":sha256(output),"bytes":output.stat().st_size,
              "frames_expected":sum(r["frames"] for r in checked),
-             "shards":checked,"audio_sha256":data.get("audio",{}).get("sha256")}
+             "shards":checked,"audio_sha256":(data.get("audio") or {}).get("sha256"),
+             "source_commit":current_godrender_commit(),"manifest_sha256":manifest_digest(data),
+             "fixture":data.get("fixture", False),"transitions_executed":executed_transitions}
     (target/"render_receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     (target/"BRAIN_OUTBOX.json").write_text(json.dumps({"schema":"godrender.brain-proof.v1","film_receipt":receipt,"publication":"PENDING_VERIFIED_DRIVE_CREDENTIALS"},indent=2)+"\n")
     return receipt
+
+def manifest_digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 def fixture(root,manifest):
     """Produces synthetic *technical* media; never promote as actual song assets."""
@@ -260,7 +283,7 @@ def fixture(root,manifest):
           "audio":{"path":audio.name,"sha256":sha256(audio)},
           "shots":[{"id":"s01","seconds":2,"mode":"still_fx","image":{"path":shot.name,"sha256":sha256(shot)},"fx_ids":["FX2-ATM-001"]},
                    {"id":"s02","seconds":2,"mode":"still_fx","image":{"path":shot.name,"sha256":sha256(shot)},"fx_ids":["FX2-LIGHT-001"]}],
-          "human_visual_approval":False}
+          "human_visual_approval":False,"fixture":True}
     Path(manifest).write_text(json.dumps(data,indent=2)+"\n")
     return data
 

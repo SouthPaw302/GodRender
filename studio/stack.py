@@ -27,7 +27,8 @@ def sync_project_job(job):
     def progress(index,total,name):base.update_job(job["id"],progress=10 if total<=0 else min(95,10+int(index/total*85)),result=f"Uploading {name} · {index}/{total}")
     try:
         manifest=storage.sync_project(pid,assets,base.PROJECT_ROOT,progress=progress);base.update_job(job["id"],status="complete",progress=100,result=f"External sync complete · {len(manifest['objects'])} objects",finished_at=base.now())
-    except Exception as exc:base.update_job(job["id"],status="failed",progress=100,result=str(exc)[:600],finished_at=base.now())
+    except Exception:
+        raise
 
 def _capture_music_authority(pid):
     try:
@@ -57,25 +58,34 @@ def _restore_music_authority(pid,preserved):
 def analyze_production_job(job):
     pid=job["project"];base.update_job(job["id"],status="running",started_at=base.now(),progress=5,result="Starting canonical reference analysis…")
     def progress(index,total,message):base.update_job(job["id"],progress=min(90,10+int(index/max(1,total)*75)),result=message[:600])
-    try:
-        preserved=_capture_music_authority(pid);result=production_analysis.analyze_project(pid,progress=progress);_restore_music_authority(pid,preserved)
-        if preserved:
-            result=production_project.status(pid)|{"lyrics_status_resolved":bool(preserved.get("lyrics_status_resolved")),"genre_authority_resolved":bool(preserved.get("genre_authority_resolved"))}
-        needs=[]
-        if not result.get("lyrics_status_resolved"):needs.append("lyrics status")
-        if not result.get("genre_authority_resolved"):needs.append("genre")
-        suffix=f" · needs {', '.join(needs)}" if needs else "";base.update_job(job["id"],status="complete",progress=100,result=f"Reference/music analysis complete{suffix}",finished_at=base.now())
-    except Exception as exc:base.update_job(job["id"],status="failed",progress=100,result=str(exc)[:600],finished_at=base.now())
+    preserved=_capture_music_authority(pid)
+    result=production_analysis.analyze_project(pid,progress=progress)
+    _restore_music_authority(pid,preserved)
+    if preserved:
+        result=production_project.status(pid)|{"lyrics_status_resolved":bool(preserved.get("lyrics_status_resolved")),"genre_authority_resolved":bool(preserved.get("genre_authority_resolved"))}
+    needs=[]
+    if not result.get("lyrics_status_resolved"):needs.append("lyrics status")
+    if not result.get("genre_authority_resolved"):needs.append("genre")
+    suffix=f" · needs {', '.join(needs)}" if needs else ""
+    tool_api._refresh_boot_capsule(pid)
+    base.update_job(job["id"],status="complete",progress=100,result=f"Reference/music analysis complete{suffix}",finished_at=base.now())
 def assemble_production_job(job):
     pid=job["project"];base.update_job(job["id"],status="running",started_at=base.now(),progress=10,result="Assembling accepted shot proofs…")
-    try:
-        result=production_assembly.assemble(pid,width=int(job.get("width") or 1280),height=int(job.get("height") or 720));asset=result.get("asset") or {};base.update_job(job["id"],status="complete",progress=100,result=f"Assembly ready · {asset.get('metadata',{}).get('duration_seconds','?')}s · {asset.get('id','')}",finished_at=base.now())
-    except Exception as exc:base.update_job(job["id"],status="failed",progress=100,result=str(exc)[:900],finished_at=base.now())
+    result=production_assembly.assemble(pid,width=int(job.get("width") or 1280),height=int(job.get("height") or 720))
+    asset=result.get("asset") or {}
+    tool_api._refresh_boot_capsule(pid)
+    base.update_job(job["id"],status="complete",progress=100,result=f"Assembly ready · {asset.get('metadata',{}).get('duration_seconds','?')}s · {asset.get('id','')}",finished_at=base.now())
 def execute_job(job):
     handlers={"ffmpeg_check":lambda:base.run_ffmpeg_check(job["id"]),"analyze_media":lambda:base.analyze_asset(job["id"],job["asset_id"]),"make_proxy":lambda:base.make_proxy(job["id"],job["asset_id"]),"extract_review_frames":lambda:base.extract_review_frames(job["id"],job["asset_id"]),"qc_media":lambda:base.qc_asset(job["id"],job["asset_id"]),"sync_project":lambda:sync_project_job(job),"analyze_production":lambda:analyze_production_job(job),"assemble_production":lambda:assemble_production_job(job),"render_local_shot":lambda:production_render.execute(job)}
     fn=handlers.get(job.get("type"))
+    if job.get("type")=="import_runner_workprint":fn=lambda:production_render.import_workprint(job)
     if not fn:return base.update_job(job["id"],status="failed",progress=100,result=f"unknown job type: {job.get('type')}",finished_at=base.now())
-    try:fn()
+    operations={"analyze_production":"production.analyze","assemble_production":"assembly.run",
+                "render_local_shot":"render.local_shot","import_runner_workprint":"github.import_workprint"}
+    try:
+        operation=operations.get(job["type"])
+        if operation:tool_api._require_runtime_gate(job["project"],operation)
+        fn()
     except Exception as exc:base.update_job(job["id"],status="failed",progress=100,result=str(exc)[:600],finished_at=base.now())
 def worker_loop(index):
     while True:

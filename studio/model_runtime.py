@@ -27,11 +27,22 @@ def _models(root):
 
 def options():
     """Only report executable local backends; do not mislabel renderers as neural models."""
+    music={}
+    error="Load the attested GodRender engine to check music providers"
+    if CORE.status().get("bootstrapped"):
+        try:
+            registry=_models(_engine())
+            for key in ("music-beat-onnx-v1","music-beat-micro-dsp-v1"):
+                result=registry.resolve(key)
+                music[key]={"available":result.available and result.resolved==key,"reason":result.reason}
+        except (OSError,RuntimeError,ValueError) as exc:
+            error=str(exc)
+    default={"available":False,"reason":error}
     return {
       "schema":"godrender.provider-catalog.v1",
       "providers":[
-        {"id":"beat-this-onnx","capability":"music","kind":"onnx_model","available":bool(importlib.util.find_spec("onnxruntime")) and CORE.status().get("bootstrapped",False),"artifact_required":True},
-        {"id":"micro-dsp","capability":"music","kind":"deterministic_dsp","available":CORE.status().get("bootstrapped",False)},
+        {"id":"beat-this-onnx","capability":"music","kind":"onnx_model","artifact_required":True,**music.get("music-beat-onnx-v1",default)},
+        {"id":"micro-dsp","capability":"music","kind":"deterministic_dsp",**music.get("music-beat-micro-dsp-v1",default)},
         {"id":"still-fx","capability":"image_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
         {"id":"video-fx","capability":"video_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
         {"id":"godot-scene","capability":"procedural_3d_video","kind":"native_godot_render","available":bool(shutil.which("godot")) and bool(shutil.which("ffmpeg"))},

@@ -56,7 +56,8 @@ TOOL_SCHEMAS=[
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
 {"name":"native.status","description":"Show GodRender native production Git branch and whether it was published.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
 {"name":"native.publish","description":"Explicitly push the hash-verified native GodRender song branch; never force-push.","input_schema":{"type":"object","required":["project_id","approve_push"],"properties":{"project_id":{"type":"string"},"approve_push":{"type":"boolean"}}}},
-{"name":"github.runs","description":"Read recent native GodRender parallel production render jobs.","input_schema":{"type":"object","properties":{}}},
+{"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
+{"name":"github.import_workprint","description":"Bring a successful native runner's verified technical workprint into Studio for review.","input_schema":{"type":"object","required":["project_id","run_id"],"properties":{"project_id":{"type":"string"},"run_id":{"type":"integer","minimum":1}}}},
 {"name":"github.dispatch","description":"Explicitly dispatch native GitHub Actions render from a published song branch.","input_schema":{"type":"object","required":["project_id","approve_dispatch"],"properties":{"project_id":{"type":"string"},"approve_dispatch":{"type":"boolean"},"manifest":{"type":"string"},"fixture":{"type":"boolean"}}}},
 {"name":"render.local_shot","description":"Queue a real source/Godot shot rendered through FXExecutor into a reviewable but unapproved proof asset.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
 {"name":"project.list","description":"List local workstation projects.","input_schema":{"type":"object","properties":{}}},
@@ -150,7 +151,19 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
     if name=="models.select":return model_runtime.select(str(a.get("capability") or ""),requested=a.get("provider"))
     if name=="native.status":_project(pid);return native_workspaces.status(pid)
     if name=="native.publish":_project(pid);return native_workspaces.publish(pid,explicit_approval=a.get("approve_push") is True)
-    if name=="github.runs":return github_actions.runs()
+    if name=="github.runs":
+        if pid:
+            _project(pid)
+            return github_actions.runs(native_workspaces.status(pid)["branch"])
+        return github_actions.runs()
+    if name=="github.import_workprint":
+        _project(pid)
+        run_id=a.get("run_id")
+        if type(run_id) is not int or run_id<1:raise ValueError("positive GitHub run ID required")
+        job=base.add_job("import_runner_workprint",pid,None)
+        base.update_job(job["id"],run_id=run_id)
+        dispatch_job(job)
+        return {"job":job}
     if name=="github.dispatch":
         _project(pid)
         native=native_workspaces.status(pid)
@@ -251,8 +264,13 @@ _UNGATED_BOOTSTRAP_TOOLS = {
     "core.bootstrap", "project.create", "project.prepare", "production.initialize",
 }
 
+QUEUED_PRODUCTION_TOOLS = {
+    "production.analyze", "assembly.run", "render.local_shot", "github.import_workprint",
+}
+
 _CHANGE_TAGS = {
     "operating.configure_v2": ["operating order"],
+    "operating.configure_v3": ["operating order"],
     "operating.update_next_action": ["operating order"],
     "operating.lock_canon": ["canon lock"],
     "operating.set_refinement": ["refinement scope"],
@@ -286,6 +304,7 @@ _CHANGE_TAGS = {
     "render.local_shot": ["moving shot proof"],
     "native.publish": ["native GodRender branch publish"],
     "github.dispatch": ["GitHub render job dispatch"],
+    "github.import_workprint": ["review evidence import"],
 }
 
 
@@ -359,6 +378,7 @@ def call_tool(name,arguments,*,dispatch_job:Callable[[dict],None],prepare_projec
     if (
         name not in _READ_ONLY_TOOLS
         and name not in _UNGATED_BOOTSTRAP_TOOLS
+        and name not in QUEUED_PRODUCTION_TOOLS
         and pid
     ):
         _refresh_boot_capsule(pid)

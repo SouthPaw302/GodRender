@@ -23,9 +23,9 @@
   "files": [
     {
       "path": "README.md",
-      "git_blob_sha": "07b29fba040cfb24df298eb0674792604424599b",
+      "git_blob_sha": "2b44bb24b0ec8dae1acc03c4a26fb20cce228f80",
       "role": "godrender_integration_document",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "docs/SOURCE_PROVENANCE.md",
@@ -56,13 +56,13 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "149c78b95ac9c34ff0648c7a6e51b35595d1f82c",
+      "git_blob_sha": "1316399187d937ec6353627bdcc8a55d5214cbb4",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/README.md",
       "upstream_blob_sha": "af0f8a46a11a9220908d027e1625756fb8e91892",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/core_adapter.py",
@@ -184,33 +184,33 @@
     },
     {
       "path": "studio/production_assembly.py",
-      "git_blob_sha": "7907f24ca24ae516634ad30e912759f1ab4fa17f",
+      "git_blob_sha": "7e2b065055d13a07831795da923c3457133fd586",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_assembly.py",
       "upstream_blob_sha": "091535138344b8d22c1db314c6a4de2e74c16e1e",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/production_final_qc.py",
-      "git_blob_sha": "bc410d488d43a638352f7a9d89af7349fc9d78a5",
+      "git_blob_sha": "68409201779d2d875a3a1584d4d84049c670a623",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_final_qc.py",
       "upstream_blob_sha": "3fac39ea302f4ce27cbec9b268a890089fd7e436",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/production_fx.py",
-      "git_blob_sha": "02da966ad13e9a0a19c54a12179dae7473f9839c",
+      "git_blob_sha": "8484066b1110cf6d28a980fd835f652edbb900a4",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_fx.py",
       "upstream_blob_sha": "498daa3d114ed198e0ca31cc84349f7a58554d6c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/production_generated.py",
@@ -244,23 +244,23 @@
     },
     {
       "path": "studio/production_proofs.py",
-      "git_blob_sha": "0b30b5ec4db4765551e22113b316528759eb92d7",
+      "git_blob_sha": "9c3c58c15aded402f190c7fd64ac92b6b0f19c69",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_proofs.py",
       "upstream_blob_sha": "dd5309c07f18c9b2c624e9062fd99ba2928fe909",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/production_shots.py",
-      "git_blob_sha": "7ce2067ed0a549a0c8c249e8ffea153f8bd55813",
+      "git_blob_sha": "e0e6415e52db17f84c38484d3c0fd52f1bf6e390",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_shots.py",
       "upstream_blob_sha": "92195b8564a94090ba41f7b63536532e03b54a32",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/production_stage.py",
@@ -334,13 +334,13 @@
     },
     {
       "path": "studio/stack.py",
-      "git_blob_sha": "587daf0682fe91dbc22df7fd1ac440c1b0d60f4b",
+      "git_blob_sha": "97e3eae1bedefb1a807d7b2d185914e298036325",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/stack.py",
       "upstream_blob_sha": "c7f9b23c88dce65052c5ecab59a6af567cf60d67",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/start_termux.sh",
@@ -374,22 +374,23 @@
     },
     {
       "path": "studio/static/index.html",
-      "git_blob_sha": "164de79d75f1cd65cc0838f1341cf4de0bbf2228",
+      "git_blob_sha": "84e09bfa22fb7d08afbb3716bce544bb429a382a",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/index.html",
       "upstream_blob_sha": "e796337843a4bb5f5c57482c70a5fb6e2743f39c",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/static/production_ui.js",
-      "git_blob_sha": "59c92803cb7822f97f356835d26aeb72db3d26fd",
+      "git_blob_sha": "ebc7139e4fb9c61aeda733814abf2095f380b58e",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/production_ui.js",
-      "upstream_blob_sha": "59c92803cb7822f97f356835d26aeb72db3d26fd"
+      "upstream_blob_sha": "59c92803cb7822f97f356835d26aeb72db3d26fd",
+      "delta": "Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/static/storyboard.js",
@@ -402,12 +403,13 @@
     },
     {
       "path": "studio/static/studio.js",
-      "git_blob_sha": "d000bffa263b422cbed906fd24f51c0bd765cea7",
+      "git_blob_sha": "85cace8d13ef50ddadee1787576cb9ffd525ad3e",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/studio.js",
-      "upstream_blob_sha": "d000bffa263b422cbed906fd24f51c0bd765cea7"
+      "upstream_blob_sha": "d000bffa263b422cbed906fd24f51c0bd765cea7",
+      "delta": "Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/static/styles.css",
@@ -420,12 +422,13 @@
     },
     {
       "path": "studio/static/workflow.css",
-      "git_blob_sha": "de8afd67f92f5374b6fe555f8eaef090431c3951",
+      "git_blob_sha": "f8d630c4e9ad0679ef6d70e0b6c89edb85df8e24",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/workflow.css",
-      "upstream_blob_sha": "de8afd67f92f5374b6fe555f8eaef090431c3951"
+      "upstream_blob_sha": "de8afd67f92f5374b6fe555f8eaef090431c3951",
+      "delta": "Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "studio/static/workflow_ui.js",
@@ -458,13 +461,13 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "be8b22e5acf13fbc54432114e353bdc5cb543f15",
+      "git_blob_sha": "060c9d0de2af4193b657135627ec9a84d0dd0f5b",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/tool_api.py",
       "upstream_blob_sha": "b3977b53803e3159cba668bb1943ae25eedfb95c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
     },
     {
       "path": "upstream/mainv2-lab/current-main/.github/requirements/render-runner.lock.txt",

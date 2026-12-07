@@ -40,8 +40,13 @@ def record_proof(project_id,*,shot_id,proof_asset_id,checks,production_mode="",n
     with base.LOCK:
         asset=base.find_asset(str(proof_asset_id))
         if not asset or asset.get("project")!=project_id:raise ValueError("proof asset is not part of this project")
+        if asset.get("kind")=="runner_workprint":raise ValueError("a full runner workprint cannot be used as a shot proof")
         if asset.get("status")!="ready" or not asset.get("sha256"):raise RuntimeError("proof asset must be ready and hashed")
         if asset.get("creative_status")=="rejected":raise RuntimeError("rejected media cannot be used as a proof")
+        if asset.get("render_shot_id") and (
+            asset["render_shot_id"] != shot_id or asset.get("render_package_sha256") != _sha(pkg_path)
+        ):
+            raise RuntimeError("rendered proof belongs to another shot or an older shot package")
         meta=asset.get("metadata") or {};content=str(asset.get("content_type") or "")
         if not (content.startswith("video/") or meta.get("video_codec")):raise RuntimeError("shot proof must be temporal video media; a still image cannot prove motion behavior")
         duration=float(meta.get("duration_seconds") or 0)

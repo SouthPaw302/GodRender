@@ -44,8 +44,6 @@ def _initialize_runtime():
 def _call_internal(name: str, arguments: dict):
     if name.startswith("harness."):
         return harness_tools.call(name, arguments)
-    if name.startswith("operating."):
-        return operating_tools.call(name, arguments)
     return tool_api.call_tool(
         name,
         arguments,

@@ -47,6 +47,14 @@ def run_technical(pid):
     black_events=[line.strip() for line in (black.stderr or "").splitlines() if "black_start:" in line]
     freeze_events=[line.strip() for line in (freeze.stderr or "").splitlines() if "freeze_start:" in line or "freeze_duration:" in line]
     technical={"schema":"godrender.final-qc.v1","assembly_asset_id":record.get("output_asset_id"),"assembly_sha256":record.get("sha256"),"script_sha256":_sha(project_dir/"SCRIPT.json"),"fx_lock_sha256":_sha(project_dir/"fx.lock.json"),"technical":{"decode_probe":"PASS" if probe.returncode==0 else "FAIL","duration_match":"PASS" if duration_ok else "FAIL","expected_duration_seconds":target,"actual_duration_seconds":round(actual,6),"video_present":bool(video),"audio_present":bool(audio),"black_events":black_events,"freeze_events":freeze_events,"black_check":"PASS" if black.returncode==0 and not black_events else "FAIL","freeze_check":"PASS" if freeze.returncode==0 and not freeze_events else "FAIL","dimensions":[video.get("width"),video.get("height")],"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"fx_lock_live_verified":True},"creative":{"status":"pending_review","verified_shot_ids":[],"mode_aware_checks":{},"acceptance_instruction":None},"technical_pass":bool(duration_ok and video and audio and black.returncode==0 and freeze.returncode==0 and not black_events and not freeze_events),"final_pass":False,"recorded_at":base.now()}
+    try:
+        from general.reusable.tools.export_variety_qc import analyze
+    except ImportError:
+        technical["technical"]["composition_variety"]={"result":"UNAVAILABLE","reason":"OpenCV/NumPy are not installed"}
+    else:
+        variety=analyze(path,max(1.0,actual/60),0.992,3,None)
+        variety.pop("video",None)
+        technical["technical"]["composition_variety"]=variety
     qc_path=project_dir/"FINAL_QC.json";_write(qc_path,technical);state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{});state["final_qc_passed"]=False;state["mode_aware_qc_passed"]=False;_write(state_path,state)
     md=project_dir/"QC.md";md.write_text("# Final QC\n\nTechnical pass: "+("PASS" if technical["technical_pass"] else "FAIL")+"\nCreative review: pending\n",encoding="utf-8")
     commit=production_project._git_commit_paths(engine,[qc_path,state_path,md],"Record technical final QC evidence");production_project._clear_guard_marker(engine)

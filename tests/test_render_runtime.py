@@ -7,7 +7,8 @@ from unittest import mock
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"render"))
-from godrender_runtime import manifest_load, within, sha256, plan, SCHEMA
+from godrender_runtime import manifest_load, within, sha256, plan, godot_scene, SCHEMA
+from render.film_transitions import transition_plan
 
 class RenderManifestTests(unittest.TestCase):
     def setUp(self):
@@ -33,6 +34,24 @@ class RenderManifestTests(unittest.TestCase):
     def test_arbitrary_mode_fails_closed(self):
         self.data["shots"][0]["mode"]="fictional_ai_video"
         with self.assertRaises(ValueError):self.load()
+    def test_transition_assignments_preserve_cut_bounds(self):
+        cuts=[("first",24),("last",24)]
+        walk={"id":"FX2-TRANS-025","joins":[{"shot_id":"first","frames":12}]}
+        self.assertEqual(transition_plan([walk],cuts)["first"]["frames"],12)
+        with self.assertRaises(ValueError):
+            transition_plan([walk,walk],cuts)
+        for shot,frames in [("last",12),("first",25),("first",0)]:
+            with self.subTest(shot=shot,frames=frames), self.assertRaises(ValueError):
+                transition_plan([{"id":"FX2-TRANS-025","joins":[{"shot_id":shot,"frames":frames}]}],cuts)
+    def test_godot_scene_resolves_only_native_project_source(self):
+        project=self.root/"projects"/"native-song"/"godot"
+        project.mkdir(parents=True)
+        (project/"project.godot").touch()
+        scene=project/"shot.tscn"
+        scene.touch()
+        self.assertEqual(godot_scene(scene.relative_to(self.root),self.root),(project,scene))
+        with self.assertRaises(ValueError):
+            godot_scene("upstream/mainv2-lab/lab/godot/scenes/proof_3d.tscn",self.root)
     def test_duplicate_shot_rejected(self):
         self.data["shots"].append(self.data["shots"][0].copy())
         with self.assertRaises(ValueError):self.load()

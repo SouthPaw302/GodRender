@@ -7,6 +7,7 @@
   };
   let activeSurface='media';
   let shotTemplate=null;
+  const assignmentDraft=new Map();
   let lastProject='';
   let lastStage='';
 
@@ -107,7 +108,7 @@
       const shots=shotTemplate.shots||[],assets=shotTemplate.assets||[];
       state.textContent=shots.length?`${shots.length} shots`:'No shots';state.className='state-pill '+(shots.length?'pass':'');
       grid.className='shots-grid';
-      grid.innerHTML=shots.map(s=>`<article class="shot-card" data-shot-card="${safe(s.shot_id)}"><span class="kicker">${safe(s.shot_id)}</span><h4>${safe(s.story_action||'Shot')}</h4><p>${safe(s.visual_media||'')}</p><div class="chip-row"><span class="mini-chip">frames ${safe(s.start_frame)}–${safe(s.end_frame)}</span>${s.current_assignment_count?`<span class="mini-chip">${s.current_assignment_count} assigned</span>`:''}</div><div class="asset-picks">${assets.length?assets.map(a=>`<label class="asset-pick"><input type="checkbox" data-shot-asset="${safe(s.shot_id)}" value="${safe(a.id)}" ${(s.current_asset_ids||[]).includes(a.id)?'checked':''}><span>${safe(a.filename)}<small>${safe(a.origin||'source')} · ${safe(a.creative_status||'ready')}</small></span></label>`).join(''):'<span class="micro">No ready, hashed media is available yet.</span>'}</div></article>`).join('');
+      grid.innerHTML=shots.map(s=>`<article class="shot-card" data-shot-card="${safe(s.shot_id)}"><span class="kicker">${safe(s.shot_id)}</span><h4>${safe(s.story_action||'Shot')}</h4><p>${safe(s.visual_media||'')}</p><div class="chip-row"><span class="mini-chip">frames ${safe(s.start_frame)}–${safe(s.end_frame)}</span>${s.assigned_asset_ids?.length?`<span class="mini-chip">${s.assigned_asset_ids.length} assigned</span>`:''}</div><div class="asset-picks">${assets.length?assets.filter(a=>a.creative_status!=='rejected'&&a.kind!=='runner_workprint').map(a=>`<label class="asset-pick"><input type="checkbox" data-shot-asset="${safe(s.shot_id)}" value="${safe(a.id)}" ${(assignmentDraft.get(s.shot_id) || s.assigned_asset_ids || []).includes(a.id)?'checked':''} ${productionState?.stage==='STORYBOARD_LOCKED'?'':'disabled'}><span>${safe(a.filename)}<small>${safe(a.origin||'source')} · ${safe(a.creative_status||'ready')}</small></span></label>`).join(''):'<span class="micro">No ready, hashed media is available yet.</span>'}</div></article>`).join('');
     }catch(e){state.textContent='Needs attention';state.className='state-pill fail';grid.className='shots-grid empty-surface';grid.textContent=e.message;}
   }
 
@@ -148,10 +149,16 @@
     const body=byId('finishBody'),state=byId('finishState');
     if(!productionState?.initialized)return;
     try{
-      const [qc,archive]=await Promise.allSettled([toolCall('final_qc.status',{project_id:projectId()}),toolCall('archive.status',{project_id:projectId()})]);
-      const q=qc.value||{},a=archive.value||{};
+      const [qc,archive,assembly]=await Promise.allSettled([toolCall('final_qc.status',{project_id:projectId()}),toolCall('archive.status',{project_id:projectId()}),toolCall('assembly.status',{project_id:projectId()})]);
+      const q=qc.value||{},a=archive.value||{},film=assembly.value?.asset;
       state.textContent=a.archive_complete?'Archived':q.final_pass?'Accepted':q.technical_pass?'Creative review':'Waiting for QC';state.className='state-pill '+((a.archive_complete||q.final_pass)?'pass':'');
       body.className='surface-body';body.innerHTML=`<div class="state-list"><div class="state-line"><span>Technical QC</span><strong class="${q.technical_pass?'ok-text':'warn-text'}">${q.technical_pass?'PASS':'Pending'}</strong></div><div class="state-line"><span>Creative review</span><strong class="${q.creative_status==='accepted'?'ok-text':'warn-text'}">${safe(q.creative_status||'pending')}</strong></div><div class="state-line"><span>Archive</span><strong class="${a.archive_complete?'ok-text':'warn-text'}">${a.archive_complete?'Verified':'Not archived'}</strong></div></div>`;
+      const playerHost=byId('finishPlayer');
+      const source=film?.source_url||'';
+      if(playerHost.dataset.source!==source){
+        playerHost.replaceChildren();playerHost.dataset.source=source;
+        if(source){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=source;playerHost.append(video);}
+      }
       byId('runFinalQc').disabled=productionState.stage!=='ASSEMBLED';byId('archiveProject').disabled=productionState.stage!=='FINAL_QC_PASSED';
     }catch(e){body.className='surface-body empty-surface';body.textContent=e.message;}
   }
@@ -164,7 +171,7 @@
   async function refreshCreative(){
     const pid=byId('project')?.value||'';
     if(!pid)return;
-    if(pid!==lastProject){lastProject=pid;shotTemplate=null;lastStage='';}
+    if(pid!==lastProject){lastProject=pid;shotTemplate=null;lastStage='';assignmentDraft.clear();}
     syncContext();
     const surf=activeSurface;
     if(surf==='storyboard')await renderStoryboard();
@@ -179,6 +186,12 @@
   byId('directionChoose').addEventListener('click',()=>byId('selectRoute').click());
   byId('storyboardOpen').addEventListener('click',()=>byId('storyboardEditor').click());
   byId('saveShotPackages').addEventListener('click',buildShotPackages);
+  byId('shotsGrid').addEventListener('change',event=>{
+    const shotId=event.target.dataset.shotAsset;
+    if(!shotId)return;
+    assignmentDraft.set(shotId,[...byId('shotsGrid').querySelectorAll('[data-shot-asset]:checked')]
+      .filter(input=>input.dataset.shotAsset===shotId).map(input=>input.value));
+  });
   byId('refreshShots').addEventListener('click',renderShots);
   byId('runAssembly').addEventListener('click',runAssembly);
   byId('verifyFx').addEventListener('click',verifyFx);
