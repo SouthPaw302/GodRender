@@ -17,7 +17,11 @@
       + '<div class="dialog-actions" data-actions></div><p class="micro" role="status"></p>'
       + '<label data-transcript hidden>Subtitle preview<textarea readonly rows="8" data-preview></textarea></label>'
       + '<img data-image hidden alt="Verified spatial candidate" style="max-width:100%;max-height:50vh">'
-      + '<video data-motion hidden controls style="width:100%;max-height:50vh"></video>';
+      + '<video data-motion hidden controls style="width:100%;max-height:50vh"></video>'
+      + '<audio data-stem hidden controls></audio><div data-audio-cue hidden>'
+      + '<label>Stem start in seconds<input data-start type="number" min="0" step="0.01" value="0"></label>'
+      + '<label>Stem gain in dB<input data-gain type="number" min="-40" max="0" step="0.5" value="-12"></label>'
+      + '<div data-stem-actions class="dialog-actions"></div></div>';
     const at = selector => dialog.querySelector(selector);
     const message = at('[role=status]');
     let availability = null, assets = [];
@@ -32,6 +36,11 @@
       const kind = selected === 'whisper-cpu' ? 'audio/' : 'image/';
       const select = at('[data-source]');
       select.replaceChildren();
+      select.disabled = selected === 'qwen-tts';
+      if (select.disabled) {
+        select.add(new Option('Approved text file in the manifest', ''));
+        return;
+      }
       for (const asset of assets.filter(item => item.status === 'ready' && item.content_type?.startsWith(kind)))
         select.add(new Option(asset.filename, asset.id));
     }
@@ -66,6 +75,10 @@
       at('[data-motion]').pause();
       at('[data-motion]').hidden = true;
       at('[data-motion]').removeAttribute('src');
+      at('[data-stem]').pause();
+      at('[data-stem]').hidden = true;
+      at('[data-stem]').removeAttribute('src');
+      at('[data-audio-cue]').hidden = true;
     }
     at('[data-request]').addEventListener('change', clearResult);
     button('[data-submit]', 'Queue specialist', async () => {
@@ -99,6 +112,10 @@
       if (data.image_base64) {
         at('[data-image]').src = 'data:image/png;base64,' + data.image_base64;
         at('[data-image]').hidden = false;
+      } else if (data.audio_base64) {
+        at('[data-stem]').src = 'data:audio/wav;base64,' + data.audio_base64;
+        at('[data-stem]').hidden = false;
+        at('[data-audio-cue]').hidden = false;
       } else if (data.subtitles) {
         at('[data-preview]').value = data.subtitles;
         at('[data-transcript]').hidden = false;
@@ -108,16 +125,28 @@
     });
     button('[data-actions]', 'Download candidate', async () => {
       if (!verifiedResult) throw new Error('Import a verified candidate first.');
-      if (!verifiedResult.image_base64 && !verifiedResult.subtitles)
+      if (!verifiedResult.image_base64 && !verifiedResult.subtitles && !verifiedResult.audio_base64)
         throw new Error('Register the verified motion in Generated media to play it.');
       const image = verifiedResult.image_base64;
-      const url = image ? 'data:image/png;base64,' + image
+      const stem = verifiedResult.audio_base64;
+      const url = image ? 'data:image/png;base64,' + image : stem ? 'data:audio/wav;base64,' + stem
         : URL.createObjectURL(new Blob([verifiedResult.subtitles], {type:'text/plain;charset=utf-8'}));
       const link = document.createElement('a');
       link.href = url;
-      link.download = image ? verifiedResult.image_name : 'subtitles-' + verifiedResult.receipt.request_id + '.srt';
+      link.download = image ? verifiedResult.image_name : stem ? 'specialist-stem.wav' : 'subtitles-' + verifiedResult.receipt.request_id + '.srt';
       link.click();
-      if (!image) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!image && !stem) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    button('[data-stem-actions]', 'Place accepted stem', async () => {
+      const start = at('[data-start]').valueAsNumber;
+      const gain = at('[data-gain]').valueAsNumber;
+      if (!Number.isFinite(start) || !Number.isFinite(gain)) throw new Error('Enter a valid cue and gain.');
+      await call('specialists.place_audio', {...request(), start, gain});
+      message.textContent = 'Stem placement saved for the next workprint.';
+    });
+    button('[data-stem-actions]', 'Remove from mix', async () => {
+      await call('specialists.place_audio', {...request(), remove:true});
+      message.textContent = 'Stem removed from the workprint mix plan.';
     });
     button('[data-actions]', 'Register motion candidate', async () => {
       const active = request().request_id;
@@ -148,7 +177,7 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion'};
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','qwen-tts':'Qwen narration'};
       for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && item.state === 'runner_candidate'))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;

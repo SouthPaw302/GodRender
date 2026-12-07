@@ -70,6 +70,12 @@ Select the `generated_continuation` media capability, lock the storyboard and cr
 
 The bounded runner produces nine 256 × 256 frames at 8 fps with the benchmarked tiny decoder. In **Finish → Specialist jobs**, import and register the motion candidate, then use **Shots → Generated media** to review and accept it. The native generation record retains the runner and receipt hashes. Placement and timing still follow the locked storyboard and shot proof rules.
 
+### Qwen narration and workprint cues
+
+Opt into `qwen-tts` in the local and published Operating Orders. In the job manifest set `provider` to `qwen-tts`, set `language` to `English` or `Spanish`, and use an approved public text file of up to 240 characters as the hash-pinned source. The pilot uses the benchmarked 0.6B stock narrator.
+
+Import and listen to the WAV in **Finish → Specialist jobs**. After accepting it, give it an explicit start time and gain to include it during the next workprint assembly. GodRender preserves the original source song at unity gain and rejects a mix that exceeds the sample-peak limit. The mix plan and assembly receipt record the exact cues and hashes.
+
 GodRender is the single active project. Keep old song production methods discoverable through the [External Brain](https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit); never treat their footage as automatically approved.
 
 Core bootstrap verifies a pinned **GodRender** checkout and its native production contracts. Studio shows an engine status when the source or attestation needs attention. See `docs/COMPATIBILITY_DEBT.md` for historical project formats.
