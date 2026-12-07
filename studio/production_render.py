@@ -36,6 +36,7 @@ def execute(job):
     package_sha=sha256(package_path)
     record={"id":shot_id,"seconds":float(job.get("seconds") or 3),
             "mode":mode,"fx_ids":job.get("fx_ids") or []}
+    preserve_video_timing=False
     if mode in {"still_fx","video_fx"}:
         with base.LOCK:
             asset=base.find_asset(aid)
@@ -55,6 +56,7 @@ def execute(job):
             raise RuntimeError("source asset changed after ingestion")
         key="image" if mode=="still_fx" else "video"
         record[key]={"path":path.relative_to(root).as_posix(),"sha256":asset["sha256"]}
+        preserve_video_timing=mode=="video_fx" and bool(asset.get("specialist_request_id"))
         input_root=root
     elif mode=="godot":
         record["scene"]=str(job.get("scene") or "")
@@ -77,7 +79,7 @@ def execute(job):
             if mode!="still_fx":
                 raise ValueError("reviewed spatial inputs can only be used on still proofs")
             spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])
-    receipt=render_one(doc,record,input_root,output,spatial=spatial)
+    receipt=render_one(doc,record,input_root,output,spatial=spatial,preserve_video_timing=preserve_video_timing)
     movie=output/(shot_id+".mp4")
     if sha256(package_path)!=package_sha or sha256(movie)!=receipt["video_sha256"]:
         raise RuntimeError("shot package or render changed while rendering")

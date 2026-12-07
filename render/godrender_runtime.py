@@ -103,7 +103,7 @@ def check_fx(effects):
             raise ValueError("transition FX cannot run as per-frame FX: " + e)
     return fx
 
-def render_one(data, shot, input_root, out, *, spatial=None):
+def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timing=False):
     import cv2
     import numpy as np
     from general.reusable.fx_v2.runtime import FXContext
@@ -118,6 +118,7 @@ def render_one(data, shot, input_root, out, *, spatial=None):
     if spatial and mode != "still_fx":
         raise ValueError("spatial inputs require an approved still")
     capture = None
+    source_fps = None
     temp_godot = None
     if mode == "still_fx":
         src = within(input_root, shot["image"]["path"])
@@ -132,6 +133,13 @@ def render_one(data, shot, input_root, out, *, spatial=None):
         capture = cv2.VideoCapture(str(src))
         if not capture.isOpened():
             raise RuntimeError("cannot decode source video")
+        if preserve_video_timing:
+            source_fps = capture.get(cv2.CAP_PROP_FPS)
+            source_frames = capture.get(cv2.CAP_PROP_FRAME_COUNT)
+            if (not math.isfinite(source_fps) or source_fps <= 0
+                    or not math.isfinite(source_frames) or total * source_fps > source_frames * fps):
+                capture.release()
+                raise ValueError("the generated clip is shorter than the locked shot at the delivery frame rate")
         source = None
     else:
         if not shutil.which("godot"):
@@ -157,12 +165,18 @@ def render_one(data, shot, input_root, out, *, spatial=None):
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     nonidentical = 0
     first_frame = None
+    source_index = -1
+    decoded = None
     try:
         for i in range(total):
             if capture:
-                read_ok, frame = capture.read()
-                if not read_ok:
-                    raise RuntimeError(f"missing input frame {i}/{total} from {mode}")
+                required_index = math.floor(i * source_fps / fps) if source_fps else i
+                while source_index < required_index:
+                    read_ok, decoded = capture.read()
+                    if not read_ok:
+                        raise RuntimeError(f"missing input frame {required_index} for frame {i}/{total} from {mode}")
+                    source_index += 1
+                frame = decoded
             else:
                 frame = source.copy()
                 # Bounded camera movement; a user source never gets replaced by a generated scene.
@@ -199,6 +213,7 @@ def render_one(data, shot, input_root, out, *, spatial=None):
         p.wait()
         raise
     finally:
+        p.stderr.close()
         if capture:
             capture.release()
         if temp_godot:
@@ -213,6 +228,8 @@ def render_one(data, shot, input_root, out, *, spatial=None):
                "source_main_sha":current_godrender_commit()}
     if spatial:
         receipt["spatial_inputs"] = [value[1] for value in spatial.values()]
+    if source_fps:
+        receipt["source_video_timing"] = {"fps": source_fps, "decoded_frames": source_index + 1}
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
