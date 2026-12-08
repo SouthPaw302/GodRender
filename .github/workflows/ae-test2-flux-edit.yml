@@ -1,0 +1,65 @@
+name: American Empire — FLUX source-conditioned enhancement
+on:
+  push:
+    branches: [song/american-empire]
+    paths: ['.github/workflows/ae-test2-flux-edit.yml']
+permissions:
+  contents: read
+env:
+  PYTHONPATH: .
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_XET: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  edit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        hero: [H01,H02,H03,H04,H05,H06]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Verify native source and restore authorized plates
+        run: |
+          python tools/verify_consolidation.py
+      - name: Install benchmarked CPU runtime and pinned engine
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir numpy==1.26.4 openvino==2026.2.0 transformers==5.0.0 Pillow==12.3.0 tqdm==4.70.1 huggingface_hub==1.33.0 jinja2==3.1.6 opencv-python-headless==4.11.0.86
+          python -m pip check
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p "$RUNNER_TEMP/godrender-hf"
+          engine="$RUNNER_TEMP/flux3_pipeline.py"
+          curl --fail --location --retry 2 --max-time 90 --max-filesize 2000000 'https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py' -o "$engine"
+          printf '%s  %s\n' 'aaf1f54faabef559fad22849200e0e80ef6895f0045deb7c019043ff250b50c6' "$engine" | sha256sum -c -
+          printf 'FLUX_ENGINE=%s\nHF_HOME=%s\n' "$engine" "$RUNNER_TEMP/godrender-hf" >> "$GITHUB_ENV"
+      - name: Run actual source-conditioned FLUX edit
+        env:
+          HERO: ${{ matrix.hero }}
+        run: |
+          python - <<'PY'
+          import os,runpy,json,subprocess,sys
+          from pathlib import Path
+          m=runpy.run_path("projects/american-empire/test2/preview.py")
+          root=Path(os.environ["RUNNER_TEMP"])
+          m["prepare"](root/"plates",with_audio=False)
+          a=next(v for v in m["PLAN"]["assets"] if v["id"]==os.environ["HERO"])
+          subprocess.run([sys.executable,"projects/american-empire/test2/flux_edit.py","--hero",a["id"],"--source",str(root/"plates"/a["file"]),"--out",str(root/"flux-edit")],check=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-test2-flux-edit-${{ matrix.hero }}
+          path: ${{ runner.temp }}/flux-edit/
+          retention-days: 7
+          if-no-files-found: error
