@@ -16,6 +16,11 @@ IMAGE_LIMIT = 4 * 1024**2
 IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
 MOTION_PROVIDER = "wan-cpu"
 MOTION_OUTPUT = "motion.mp4"
+FLUX_PROVIDER = "flux-cpu"
+FLUX_OUTPUT = "generated.png"
+GENERATION_PROVIDERS = {MOTION_PROVIDER: "generated_continuation", FLUX_PROVIDER: "generated_stills"}
+GENERATION_FIELDS = ("shot_id", "generation_request_id", "prompt", "seed")
+FLUX_MEDIA = {"width": 512, "height": 512, "format": "PNG", "mode": "RGB"}
 STILL_PROVIDERS = {*IMAGE_OUTPUTS, MOTION_PROVIDER}
 AUDIO_PROVIDERS = {"qwen-tts": "narration", "ace-step": "score"}
 AUDIO_FIELDS = {"qwen-tts": ("language",), "ace-step": ("bpm", "keyscale")}
@@ -51,7 +56,7 @@ def project_path(project, path, suffixes):
 
 
 def manifest(data, project, provider_id="whisper-cpu"):
-    if provider_id not in {*STILL_PROVIDERS, *AUDIO_PROVIDERS, "whisper-cpu"}:
+    if provider_id not in {*STILL_PROVIDERS, *AUDIO_PROVIDERS, FLUX_PROVIDER, "whisper-cpu"}:
         raise ValueError("provider has no registered specialist worker")
     if (not isinstance(data, dict) or data.get("schema") != JOB_SCHEMA
             or data.get("project_id") != project or data.get("provider") != provider_id
@@ -68,12 +73,14 @@ def manifest(data, project, provider_id="whisper-cpu"):
         if provider_id == "ace-step" and (type(data.get("bpm")) is not int or not 60<=data["bpm"]<=130
                 or not re.fullmatch(r"[A-G][#b]? (major|minor)", str(data.get("keyscale","")))):
             raise ValueError("ACE-Step requires a tempo of 60–130 BPM and an explicit major or minor key")
-    if provider_id == MOTION_PROVIDER:
+    if provider_id == FLUX_PROVIDER:
+        suffixes = {".txt"}
+    if provider_id in GENERATION_PROVIDERS:
         if (not re.fullmatch(r"[a-f0-9]{12}", str(data.get("generation_request_id", "")))
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(data.get("shot_id", "")))
                 or not isinstance(data.get("prompt"), str) or not 0 < len(data["prompt"].strip()) <= 500
                 or type(data.get("seed")) is not int or not 0 <= data["seed"] <= 2**31-1):
-            raise ValueError("Wan requires a native generation request, shot, prompt and bounded seed")
+            raise ValueError("generated media requires a native generation request, shot, prompt and bounded seed")
     if provider_id == "sam2":
         box = data.get("box_xyxy")
         if (not isinstance(box, list) or len(box) != 4 or any(type(n) is not int or n < 0 for n in box)
@@ -89,6 +96,8 @@ def require_opt_in(order, provider_id="whisper-cpu"):
 
 
 def result_files(provider_id):
+    if provider_id == FLUX_PROVIDER:
+        return {FLUX_OUTPUT: IMAGE_LIMIT}
     if provider_id == MOTION_PROVIDER:
         return {MOTION_OUTPUT:16*1024**2}
     if provider_id in AUDIO_PROVIDERS:
@@ -108,10 +117,17 @@ def verify_receipt(receipt, request, directory):
     }
     if any(receipt.get(key) != value for key, value in expected.items()):
         raise ValueError("specialist receipt does not match this exact request and runner")
-    if request["provider"] == MOTION_PROVIDER:
-        for key in ("shot_id", "generation_request_id", "prompt", "seed"):
+    if request["provider"] in GENERATION_PROVIDERS:
+        for key in GENERATION_FIELDS:
             if receipt.get(key) != request[key]:
-                raise ValueError(f"Wan receipt does not match request field {key}")
+                raise ValueError(f"generation receipt does not match request field {key}")
+    if request["provider"] == FLUX_PROVIDER:
+        locked = provider(FLUX_PROVIDER)
+        if (receipt.get("engine_sha256") != locked["engine_sha256"]
+                or receipt.get("components") != locked["components"]
+                or receipt.get("media") != FLUX_MEDIA
+                or receipt.get("steps") != 4 or receipt.get("device") != "CPU"):
+            raise ValueError("FLUX receipt differs from the verified CPU checkpoint and profile")
     if request["provider"] in AUDIO_PROVIDERS:
         pid=request["provider"]
         if receipt.get("role") != AUDIO_PROVIDERS[pid] or any(receipt.get(key)!=request[key] for key in AUDIO_FIELDS[pid]):

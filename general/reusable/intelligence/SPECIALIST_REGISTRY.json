@@ -19,20 +19,61 @@
         "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
       }
     },
-    {"id": "flux-cpu", "state": "license_review_pending", "benchmark_run": 47751641121,
-     "model": "rupeshs/flux3-image-klein-int4-ov", "revision": "3a667e7e53b2dc2256ff362cb9b32a6f2c460029"},
     {
-      "id": "wan-cpu", "state": "runner_candidate", "capability": "generated_continuation",
-      "benchmark_run": 47757081828, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "id": "flux-cpu",
+      "state": "runner_candidate",
+      "benchmark_run": 47751641121,
+      "model": "rupeshs/flux3-image-klein-int4-ov",
+      "revision": "3a667e7e53b2dc2256ff362cb9b32a6f2c460029",
+      "capability": "generated_stills",
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/cpu-generation/probe.py",
+      "engine_revision": "10ed947f16cd35479a1d202be4e1309e243fd767",
+      "engine_sha256": "aaf1f54faabef559fad22849200e0e80ef6895f0045deb7c019043ff250b50c6",
+      "engine_url": "https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py",
+      "license": "other",
+      "license_url": "https://huggingface.co/rupeshs/flux3-image-klein-int4-ov/blob/3a667e7e53b2dc2256ff362cb9b32a6f2c460029/LICENSE.md",
+      "usage_note": "Noncommercial project evaluation authorized by owner. Checkpoint terms not independently retrieved; no commercial-use permission asserted. Upstream terms still apply.",
+      "components": {
+        "flux3_ov.json": "97e6f1815bc2b269dafb1885c2c3399d45d0206eea1f6e96c841f2a0f9e9b93a",
+        "text_encoder/openvino_model.bin": "560ecfd5e2dccd1ad7514d24a0c0113929afe007595a35b7ff73686056a15717",
+        "text_encoder/openvino_model.xml": "b630069f325484d5b0be255a97b0923460e5b8e46b74916c69709081cef6b077",
+        "tokenizer/chat_template.jinja": "24a1eb036569714fc3efe7908495159c19ac5138f652c9e524475e40ce87d716",
+        "tokenizer/tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+        "tokenizer/tokenizer_config.json": "41b547760c91ef9c9824cb89ad95659747eb904a644f12e5ed473de59620853e",
+        "transformer/openvino_model.bin": "33762f8e976d5bc9eec2ce1bc7bc20d3fb42b2ec41c4453ce1150176e4f0f23c",
+        "transformer/openvino_model.xml": "24d7484a9ccfd2e8ad79afa585b12ce5a9de79a4f4a7b1d92d6b448a919955e9",
+        "vae_decoder/openvino_model.bin": "29300e69d14ec82d439ffdc9464c6b57d5d42dc7d917fb22e2eb4ae7ce220000",
+        "vae_decoder/openvino_model.xml": "cc56f6f219ab3d476eab1a17ebb96663e30adb644b035e2a24ac2b97fb0ec9f9",
+        "vae_encoder/openvino_model.bin": "d882a13c3e71d3227d2a370e1db2a11d8ee8dbdaa0591841760fc5cca4f7b7d8",
+        "vae_encoder/openvino_model.xml": "a276ba71335a0324ead2bb614df92ce053bf58de2d02b12932b14f665e4edca3"
+      },
+      "model_bytes": 5624454447
+    },
+    {
+      "id": "wan-cpu",
+      "state": "runner_candidate",
+      "capability": "generated_continuation",
+      "benchmark_run": 47757081828,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
       "source_path": "experiments/wan-swarm/probe.py",
       "engine_revision": "da1c031c0b1b0d3c4ee1a8fdfaa124be8eb8c723",
-      "model": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF", "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
+      "model": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF",
+      "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
       "license": "Apache-2.0",
       "components": [
-        {"repo": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF", "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
-         "file": "Wan2_2-TI2V-5B-Turbo-Q4_K_S.gguf", "sha256": "fa881481cd7baa116adfdbceb3c6179165d6e26194199f0e22bc36e95fe4510d"},
-        {"repo": "city96/umt5-xxl-encoder-gguf", "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
-         "file": "umt5-xxl-encoder-Q4_K_M.gguf", "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40"}
+        {
+          "repo": "Kiijoku/Wan2.2-TI2V-5B-Turbo-GGUF",
+          "revision": "2a09d9d36f5f0224eda901b750386471eb399fc0",
+          "file": "Wan2_2-TI2V-5B-Turbo-Q4_K_S.gguf",
+          "sha256": "fa881481cd7baa116adfdbceb3c6179165d6e26194199f0e22bc36e95fe4510d"
+        },
+        {
+          "repo": "city96/umt5-xxl-encoder-gguf",
+          "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+          "file": "umt5-xxl-encoder-Q4_K_M.gguf",
+          "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40"
+        }
       ],
       "decoder": {
         "url": "https://raw.githubusercontent.com/madebyollin/taehv/9055eee0391548d1787938d040a161cbe396bf98/safetensors/taew2_2.safetensors",
@@ -40,37 +81,60 @@
       }
     },
     {
-      "id": "depth-anything", "state": "runner_candidate", "capability": "depth_input",
-      "benchmark_run": 47778819563, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "id": "depth-anything",
+      "state": "runner_candidate",
+      "capability": "depth_input",
+      "benchmark_run": 47778819563,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
       "source_path": "experiments/depth-anything/probe.py",
       "model": "depth-anything/Depth-Anything-V2-Small-hf",
-      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99", "license": "Apache-2.0",
-      "components": {"model.safetensors": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"}
-    },
-    {
-      "id": "sam2", "state": "runner_candidate", "capability": "mask_input",
-      "benchmark_run": 47780397621, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
-      "source_path": "experiments/sam2/probe.py", "engine_revision": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
-      "model": "facebook/sam2.1-hiera-tiny", "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
       "license": "Apache-2.0",
-      "components": {"sam2.1_hiera_tiny.pt": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"}
+      "components": {
+        "model.safetensors": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
+      }
     },
     {
-      "id": "qwen-tts", "state": "runner_candidate", "capability": "narration_stem",
-      "benchmark_run": 47768852266, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
-      "source_path": "experiments/qwen-tts/probe.py", "model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
-      "revision": "85e237c12c027371202489a0ec509ded67b5e4b5", "license": "Apache-2.0",
+      "id": "sam2",
+      "state": "runner_candidate",
+      "capability": "mask_input",
+      "benchmark_run": 47780397621,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/sam2/probe.py",
+      "engine_revision": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+      "model": "facebook/sam2.1-hiera-tiny",
+      "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+      "license": "Apache-2.0",
+      "components": {
+        "sam2.1_hiera_tiny.pt": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"
+      }
+    },
+    {
+      "id": "qwen-tts",
+      "state": "runner_candidate",
+      "capability": "narration_stem",
+      "benchmark_run": 47768852266,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/qwen-tts/probe.py",
+      "model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+      "license": "Apache-2.0",
       "components": {
         "model.safetensors": "bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb",
         "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
       }
     },
     {
-      "id": "ace-step", "state": "runner_candidate", "capability": "instrumental_score_stem",
-      "benchmark_run": 47772004215, "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
-      "source_path": "experiments/ace-step/probe.py", "model": "Serveurperso/ACE-Step-1.5-GGUF",
+      "id": "ace-step",
+      "state": "runner_candidate",
+      "capability": "instrumental_score_stem",
+      "benchmark_run": 47772004215,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/ace-step/probe.py",
+      "model": "Serveurperso/ACE-Step-1.5-GGUF",
       "engine_revision": "973517be024ff8b6bbd50e0adc9e308ab2ed71b3",
-      "revision": "666ac70204440867d8c01ba4b119cc79c95b370a", "license": "MIT",
+      "revision": "666ac70204440867d8c01ba4b119cc79c95b370a",
+      "license": "MIT",
       "components": {
         "acestep-5Hz-lm-0.6B-Q8_0.gguf": "bdaf9e292d4470f31c19cafeaca1b74936a114667e3a85e5d33b65247e9908ec",
         "Qwen3-Embedding-0.6B-Q8_0.gguf": "972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
@@ -78,10 +142,31 @@
         "vae-BF16.gguf": "0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8"
       }
     },
-    {"id": "mmaudio", "state": "research_only", "license": "CC-BY-NC-4.0", "benchmark_run": 47775499897},
-    {"id": "rife", "state": "selective_benchmark", "benchmark_run": 47783707148},
-    {"id": "real-esrgan", "state": "selective_benchmark", "benchmark_run": 47783707148},
-    {"id": "ltx-cpu", "state": "creative_review_pending", "benchmark_run": 47785729399},
-    {"id": "fish-s2", "state": "research_only", "benchmark_run": 47785729399}
+    {
+      "id": "mmaudio",
+      "state": "research_only",
+      "license": "CC-BY-NC-4.0",
+      "benchmark_run": 47775499897
+    },
+    {
+      "id": "rife",
+      "state": "selective_benchmark",
+      "benchmark_run": 47783707148
+    },
+    {
+      "id": "real-esrgan",
+      "state": "selective_benchmark",
+      "benchmark_run": 47783707148
+    },
+    {
+      "id": "ltx-cpu",
+      "state": "creative_review_pending",
+      "benchmark_run": 47785729399
+    },
+    {
+      "id": "fish-s2",
+      "state": "research_only",
+      "benchmark_run": 47785729399
+    }
   ]
 }

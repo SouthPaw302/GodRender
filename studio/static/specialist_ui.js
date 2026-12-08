@@ -36,7 +36,7 @@
       const kind = selected === 'whisper-cpu' ? 'audio/' : 'image/';
       const select = at('[data-source]');
       select.replaceChildren();
-      select.disabled = selected === 'qwen-tts' || selected === 'ace-step';
+      select.disabled = ['qwen-tts','ace-step','flux-cpu'].includes(selected);
       if (select.disabled) {
         select.add(new Option('Approved text file in the manifest', ''));
         return;
@@ -157,11 +157,20 @@
       at('[data-motion]').hidden = false;
       message.textContent = 'Motion registered. Open Shots → Generated media to review the candidate.';
     });
+    button('[data-actions]', 'Register generated still', async () => {
+      const active = request().request_id;
+      const data = await call('specialists.register_still', request());
+      if (request().request_id !== active) return;
+      clearResult();
+      at('[data-image]').src = data.asset.source_url;
+      at('[data-image]').hidden = false;
+      message.textContent = 'Still registered. Open Shots → Generated media to review the candidate.';
+    });
     for (const decision of ['accepted', 'rejected']) {
       button('[data-actions]', decision === 'accepted' ? 'Accept candidate' : 'Reject candidate', async () => {
         if (!verifiedResult) throw new Error('Import a verified candidate first.');
-        if (verifiedResult.receipt.provider === 'wan-cpu')
-          throw new Error('Review registered motion through the shot’s Generated media controls.');
+        if (['wan-cpu','flux-cpu'].includes(verifiedResult.receipt.provider))
+          throw new Error('Review registered generation through the shot’s Generated media controls.');
         const instruction = prompt('Record the reason for your review decision.');
         if (!instruction?.trim()) return;
         const result = await call('specialists.review', {...request(), decision, instruction});
@@ -177,7 +186,7 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','qwen-tts':'Qwen narration','ace-step':'ACE-Step instrumental score'};
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','flux-cpu':'FLUX Klein generated still','qwen-tts':'Qwen narration','ace-step':'ACE-Step instrumental score'};
       for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && item.state === 'runner_candidate'))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;
