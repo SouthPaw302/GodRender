@@ -11,11 +11,23 @@
     const dialog = document.createElement('dialog');
     dialog.innerHTML = '<form method="dialog"><div class="panel-head"><h3>Specialist jobs</h3><button class="soft">Close</button></div></form>'
       + '<p data-availability></p><label>Provider<select data-provider></select></label><label>Approved source<select data-source></select></label>'
+      + '<label data-for="text">Approved text<textarea data-text rows="3"></textarea></label>'
+      + '<label data-for="generated">Open shot generation request<select data-generation></select></label>'
+      + '<label data-for="generated">Seed<input data-seed type="number" min="0" value="42"></label>'
+      + '<label data-for="qwen">Language<select data-language><option>English</option><option>Spanish</option></select></label>'
+      + '<label data-for="score">Tempo in BPM<input data-bpm type="number" min="60" max="130" value="90"></label>'
+      + '<label data-for="score">Key<input data-key value="C minor"></label>'
+      + '<label data-for="sam">Subject box (left, top, right, bottom in pixels)<input data-box></label>'
+      + '<label data-for="rife">Output frame rate<select data-target><option>24</option><option>48</option></select></label>'
+      + '<label data-for="mmaudio">Environmental sound prompt<input data-sound></label>'
+      + '<label data-for="mmaudio"><span><input type="checkbox" data-conditioned checked> Use source video for timing</span></label>'
+      + '<label data-for="restricted"><span><input type="checkbox" data-usage> Accept checkpoint terms for the indicated project use</span></label>'
       + '<label>Published project manifest<input data-manifest placeholder="projects/song-name/specialist.json"></label>'
       + '<label><span><input type="checkbox" data-public style="width:auto"> Approve public processing of this input and output</span></label>'
       + '<div class="dialog-actions" data-submit></div><label>Request<select data-request></select></label>'
       + '<div class="dialog-actions" data-actions></div><p class="micro" role="status"></p>'
       + '<label data-transcript hidden>Subtitle preview<textarea readonly rows="8" data-preview></textarea></label>'
+      + '<div data-caption-cue hidden><label>Caption start in seconds<input data-caption-start type="number" min="0" step="0.01" value="0"></label><div data-caption-actions class="dialog-actions"></div></div>'
       + '<img data-image hidden alt="Verified spatial candidate" style="max-width:100%;max-height:50vh">'
       + '<video data-motion hidden controls style="width:100%;max-height:50vh"></video>'
       + '<audio data-stem hidden controls></audio><div data-audio-cue hidden>'
@@ -35,6 +47,21 @@
       const selected = at('[data-provider]').value;
       const kind = selected === 'whisper-cpu' ? 'audio/' : ['rife','mmaudio','mmaudio-44k'].includes(selected) ? 'video/' : 'image/';
       const select = at('[data-source]');
+      const generated = ['flux-cpu','wan-cpu','ltx-cpu'].includes(selected);
+      const restricted = ['flux-cpu','ltx-cpu','fish-s2','mmaudio','mmaudio-44k'].includes(selected);
+      const visible = {text:['qwen-tts','qwen-tts-1.7b','ace-step','fish-s2'].includes(selected), generated,
+        qwen:selected.startsWith('qwen-tts'),score:selected==='ace-step',sam:selected==='sam2',rife:selected==='rife',
+        mmaudio:selected.startsWith('mmaudio'),restricted};
+      dialog.querySelectorAll('[data-for]').forEach(field => field.hidden = !visible[field.dataset.for]);
+      at('[data-usage]').checked=false;
+      const requests = at('[data-generation]');
+      requests.replaceChildren();
+      if (generated) call('generated.status').then(data => {
+        if (at('[data-provider]').value !== selected) return;
+        const capability = selected === 'flux-cpu' ? 'generated_stills' : 'generated_continuation';
+        for (const item of data.requests.filter(x => x.status === 'requested' && x.capability === capability))
+          requests.add(new Option(item.shot_id + ' · ' + item.prompt, item.id));
+      }).catch(error => message.textContent=error.message);
       select.replaceChildren();
       select.disabled = ['qwen-tts','qwen-tts-1.7b','ace-step','flux-cpu','fish-s2'].includes(selected);
       if (select.disabled) {
@@ -79,8 +106,28 @@
       at('[data-stem]').hidden = true;
       at('[data-stem]').removeAttribute('src');
       at('[data-audio-cue]').hidden = true;
+      at('[data-caption-cue]').hidden = true;
     }
     at('[data-request]').addEventListener('change', clearResult);
+    button('[data-submit]', 'Stage approved input', async () => {
+      const id = at('[data-provider]').value;
+      const settings = {};
+      if (['flux-cpu','wan-cpu','ltx-cpu'].includes(id)) settings.seed = at('[data-seed]').valueAsNumber;
+      if (id.startsWith('qwen-tts')) settings.language = at('[data-language]').value;
+      if (id === 'ace-step') Object.assign(settings,{bpm:at('[data-bpm]').valueAsNumber,keyscale:at('[data-key]').value.trim()});
+      if (id === 'sam2') settings.box_xyxy = at('[data-box]').value.split(',').map(value => value.trim() ? Number(value) : null);
+      if (id === 'rife') settings.target_fps = Number(at('[data-target]').value);
+      if (id.startsWith('mmaudio')) Object.assign(settings,{prompt:at('[data-sound]').value.trim(),conditioned:at('[data-conditioned]').checked});
+      const prepared = await call('specialists.prepare',{provider:id,asset_id:at('[data-source]').value,text:at('[data-text]').value,
+        generation_request_id:at('[data-generation]').value,settings,approve_public_run:at('[data-public]').checked,approve_usage:at('[data-usage]').checked});
+      at('[data-manifest]').value=prepared.manifest;
+      message.textContent='Input staged on the song branch. Publish it before queuing.';
+    });
+    button('[data-submit]', 'Publish song branch', async () => {
+      if (!confirm('Publish the staged song branch and its approved assets to GitHub?')) return;
+      await call('native.publish',{approve_push:true});
+      message.textContent='Song branch published. You can queue the selected manifest.';
+    });
     button('[data-submit]', 'Queue specialist', async () => {
       if (!availability?.enabled || !availability?.credentials_ready)
         throw new Error('Specialist jobs need the workstation opt-in and GitHub Actions credentials.');
@@ -122,6 +169,7 @@
       } else if (data.subtitles) {
         at('[data-preview]').value = data.subtitles;
         at('[data-transcript]').hidden = false;
+        at('[data-caption-cue]').hidden = false;
       }
       message.textContent = 'Verified candidate · run ' + data.receipt.run_id
         + ' · ' + (data.review?.status || 'needs review');
@@ -153,6 +201,14 @@
     button('[data-stem-actions]', 'Remove from mix', async () => {
       await call('specialists.place_audio', {...request(), remove:true});
       message.textContent = 'Stem removed from the workprint mix plan.';
+    });
+    button('[data-caption-actions]', 'Place accepted captions', async () => {
+      await call('specialists.place_captions',{...request(),start:at('[data-caption-start]').valueAsNumber});
+      message.textContent='Captions placed on the film timeline.';
+    });
+    button('[data-caption-actions]', 'Remove captions', async () => {
+      await call('specialists.place_captions',{remove:true});
+      message.textContent='Caption track removed from the next export.';
     });
     button('[data-actions]', 'Register motion candidate', async () => {
       const active = request().request_id;

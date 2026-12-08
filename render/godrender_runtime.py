@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT  # GodRender source root is sole executable FX authority
 sys.path.insert(0, str(CANONICAL))
 from render.film_transitions import render_picture, transition_plan
+from render.timeline_inputs import clock, controls, sample
+from render.stem_mix import mix as mix_stems
 SCHEMA = "godrender.production.v1"
 
 def current_godrender_commit():
@@ -62,10 +64,12 @@ def manifest_load(path, input_root):
     if fps < 1 or fps > 60 or w < 32 or h < 32 or w > 1920 or h > 1080:
         raise ValueError("unsupported film dimensions/fps")
     shots = data.get("shots")
+    controls(data.get("audio_controls"))
     if not isinstance(shots, list) or not shots or len(shots) > 150:
         raise ValueError("film requires 1..150 shots")
     seen = set()
     for shot in shots:
+        clock(shot, fps)
         name = str(shot.get("id") or "")
         if not name or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for c in name) or name in seen:
             raise ValueError("unsafe or duplicate shot id")
@@ -90,9 +94,31 @@ def manifest_load(path, input_root):
         path = within(input_root, rec.get("path", ""))
         if not path.is_file() or sha256(path) != rec.get("sha256"):
             raise ValueError("music source hash mismatch")
+    for item in manifest_assets(data):
+        asset=within(input_root,item["path"])
+        if not asset.is_file() or sha256(asset) != item["sha256"]:
+            raise ValueError("render input does not match its approved hash")
+    if data.get("audio_stems") and not data.get("audio"):
+        raise ValueError("stem mix requires the original song")
     transition_plan(data.get("transitions", []),
                     [(shot["id"], round(float(shot["seconds"])*fps)) for shot in shots])
     return data
+
+
+def manifest_assets(data):
+    """Enumerate the same exact media for staging and on-runner validation."""
+    for key in ("audio", "captions"):
+        if data.get(key):
+            yield data[key]
+    for item in data.get("audio_stems", []):
+        if type(item.get("start_ms")) is not int or item["start_ms"] < 0 or type(item.get("gain_db")) not in {int,float} or not -40 <= item["gain_db"] <= 0:
+            raise ValueError("invalid stem cue or gain")
+        yield item
+    for shot in data["shots"]:
+        if shot.get("image") or shot.get("video"):
+            yield shot.get("image") or shot["video"]
+        for record in shot.get("spatial", {}).values():
+            yield record
 
 def check_fx(effects):
     from general.reusable.fx_v2.executor import FXExecutor
@@ -110,6 +136,13 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     fps, width, height = int(data["fps"]), int(data["width"]), int(data["height"])
+    if spatial is None and shot.get("spatial"):
+        spatial={provider:(within(input_root,item["path"]),item["receipt"]) for provider,item in shot["spatial"].items()}
+        if any(row[1].get("provider") != provider or row[1].get("source_sha256") != (shot.get("image") or {}).get("sha256") for provider,row in spatial.items()):
+            raise ValueError("spatial evidence must match its provider and the exact source still")
+    preserve_video_timing = preserve_video_timing or shot.get("preserve_video_timing") is True
+    timeline = controls(data.get("audio_controls"))
+    start = clock(shot, fps)
     total = max(1, round(float(shot["seconds"]) * fps))
     effects = shot.get("fx_ids", [])
     fx = check_fx(effects)
@@ -190,9 +223,16 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                                     [0, zoom, ty - frame.shape[0] * (zoom - 1) / 2]])
                     frame = cv2.warpAffine(frame, M, (frame.shape[1], frame.shape[0]),
                                            flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT101)
-            frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_LINEAR)
-            ctx = FXContext(t=i/fps, duration=total/fps, frame_index=i, fps=fps,
-                            energy=float(shot.get("energy", .45)), transient=float(shot.get("transient", .2)))
+            if shot.get("approved_proof"):
+                scale=min(width/frame.shape[1],height/frame.shape[0])
+                dims=tuple(max(2,round(value*scale/2)*2) for value in (frame.shape[1],frame.shape[0]))
+                resized=cv2.resize(frame,dims,interpolation=cv2.INTER_LINEAR)
+                left,top=(width-dims[0])//2,(height-dims[1])//2
+                frame=cv2.copyMakeBorder(resized,top,height-dims[1]-top,left,width-dims[0]-left,cv2.BORDER_CONSTANT)
+            else:
+                frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_LINEAR)
+            energy, transient = sample(timeline, start+i/fps, (float(shot.get("energy", .45)), float(shot.get("transient", .2))))
+            ctx = FXContext(t=i/fps, duration=total/fps, frame_index=i, fps=fps, energy=energy, transient=transient)
             for effect in effects:
                 frame = fx.apply_frame(effect, frame, ctx)
             if not isinstance(frame, np.ndarray) or frame.shape != (height,width,3):
@@ -230,6 +270,10 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
         receipt["spatial_inputs"] = [value[1] for value in spatial.values()]
     if source_fps:
         receipt["source_video_timing"] = {"fps": source_fps, "decoded_frames": source_index + 1}
+    if timeline:
+        receipt["audio_controls_sha256"] = manifest_digest(data["audio_controls"])
+    if shot.get("approved_proof"):
+        receipt["approved_proof"]=shot["approved_proof"]
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
@@ -268,12 +312,32 @@ def assemble(data, input_root, shards, target):
         executed_transitions=render_picture(clips,transitions,width=data["width"],height=data["height"],
                                             fps=data["fps"],output=picture,seed=data.get("seed",302))
         cmd=cmd[:6]+["-i",str(picture)]
+    mix_evidence=None
     if data.get("audio"):
-        cmd += ["-i",str(within(input_root,data["audio"]["path"])),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-shortest"]
+        audio=within(input_root,data["audio"]["path"])
+        if data.get("audio_stems"):
+            stems=[(within(input_root,row["path"]),row) for row in data["audio_stems"]]
+            from tempfile import TemporaryDirectory
+            with TemporaryDirectory(dir=target) as temp:
+                pcm=Path(temp)/"mix.wav"
+                peak=mix_stems("ffmpeg",audio,stems,sum(r["frames"] for r in checked)/data["fps"],pcm)
+                # The encoded audio is an assembly input, not a published sidecar.
+                audio=target/".mixed-audio.m4a"
+                subprocess.run(["ffmpeg","-v","error","-y","-i",str(pcm),"-c:a","aac",str(audio)],check=True,timeout=120)
+            mix_evidence={"stems":data["audio_stems"],"sample_peak_dbfs":peak}
+        cmd += ["-i",str(audio)]
+        if data.get("captions"):
+            cmd += ["-i",str(within(input_root,data["captions"]["path"]))]
+        cmd += ["-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","copy" if mix_evidence else "aac",
+                "-t",f'{sum(r["frames"] for r in checked)/data["fps"]:.6f}']
+        if data.get("captions"):
+            cmd += ["-map","2:s:0","-c:s","mov_text"]
     else:
         cmd += ["-c:v","copy","-an"]
     cmd += ["-movflags","+faststart",str(output)]
     proc=subprocess.run(cmd,capture_output=True,text=True,timeout=120,check=False)
+    if mix_evidence:
+        audio.unlink(missing_ok=True)
     if proc.returncode or not output.is_file() or output.stat().st_size < 1024:
         raise RuntimeError("film assembly failed: "+proc.stderr[-1200:])
     receipt={"schema":"godrender.film-receipt.v1","status":"TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING",
@@ -283,6 +347,9 @@ def assemble(data, input_root, shards, target):
              "shards":checked,"audio_sha256":(data.get("audio") or {}).get("sha256"),
              "source_commit":current_godrender_commit(),"manifest_sha256":manifest_digest(data),
              "fixture":data.get("fixture", False),"transitions_executed":executed_transitions}
+    if mix_evidence:receipt["specialist_mix"]=mix_evidence
+    if data.get("captions"):receipt["captions"]=data["captions"]
+    if data.get("usage") == "noncommercial_evaluation":receipt["usage"]=data["usage"]
     (target/"render_receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     (target/"BRAIN_OUTBOX.json").write_text(json.dumps({"schema":"godrender.brain-proof.v1","film_receipt":receipt,"publication":"PENDING_VERIFIED_DRIVE_CREDENTIALS"},indent=2)+"\n")
     return receipt

@@ -57,6 +57,10 @@ TOOL_SCHEMAS=[
 {"name":"models.catalog","description":"Show installed ONNX/DSP and real image/video/3D providers; unavailable generation models are explicit.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
 {"name":"specialists.catalog","description":"Show CPU specialist evidence and workstation availability.","input_schema":{"type":"object","properties":{}}},
+{"name":"specialists.prepare","description":"Authorize a specialist and stage a hash-pinned job from selected project media or text. Publishing requires separate approval.","input_schema":{"type":"object","required":["project_id","provider","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"generation_request_id":{"type":"string"},"text":{"type":"string"},"settings":{"type":"object"},"approve_public_run":{"type":"boolean"},"approve_usage":{"type":"boolean"}}}},
+{"name":"specialists.place_captions","description":"Attach accepted Whisper captions to the final film clock, or remove the current caption track.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"},"start":{"type":"number"},"remove":{"type":"boolean"}}}},
+{"name":"github.prepare_cut","description":"Stage the accepted picture, song, captions and cues for the GitHub workprint. Publishing requires separate approval.","input_schema":{"type":"object","required":["project_id","approve_public_run"],"properties":{"project_id":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
+{"name":"final_qc.authorize_release","description":"Verify the human GitHub approval of the exact export, decode it in full and advance to final QC passed.","input_schema":{"type":"object","required":["project_id","approval_comment_id"],"properties":{"project_id":{"type":"string"},"approval_comment_id":{"type":"integer"}}}},
 {"name":"specialists.submit","description":"Explicitly dispatch a public, hash-pinned specialist request for this production.","input_schema":{"type":"object","required":["project_id","provider","manifest","approve_public_run"],"properties":{"project_id":{"type":"string"},"provider":{"type":"string"},"asset_id":{"type":"string"},"manifest":{"type":"string"},"approve_public_run":{"type":"boolean"}}}},
 {"name":"specialists.status","description":"List local requests or fetch one project's GitHub status.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
 {"name":"specialists.cancel","description":"Cancel this project's matched specialist runner job.","input_schema":{"type":"object","required":["project_id","request_id"],"properties":{"project_id":{"type":"string"},"request_id":{"type":"string"}}}},
@@ -166,6 +170,10 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         _project(pid)
         request=a.get("request_id")
         if name=="specialists.submit":return specialist_jobs.submit(pid,a)
+        if name=="specialists.prepare":return specialist_jobs.prepare(pid,a)
+        if name=="specialists.place_captions":
+            import specialist_captions
+            return specialist_captions.place(pid,request,a.get("start"),a.get("remove") is True)
         if name=="specialists.status":return specialist_jobs.status(pid,request)
         if name=="specialists.cancel":return specialist_jobs.cancel(pid,request)
         if name=="specialists.retrieve":return specialist_jobs.retrieve(pid,request)
@@ -176,6 +184,9 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         if name=="specialists.place_audio":return specialist_audio.place(pid,request,a.get("start"),a.get("gain"),a.get("remove") is True)
     if name=="native.status":_project(pid);return native_workspaces.status(pid)
     if name=="native.publish":_project(pid);return native_workspaces.publish(pid,explicit_approval=a.get("approve_push") is True)
+    if name=="github.prepare_cut":
+        from production_render import prepare_cloud
+        _project(pid);return prepare_cloud(pid,approved=a.get("approve_public_run") is True)
     if name=="github.runs":
         if pid:
             _project(pid)
@@ -253,6 +264,7 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
     if name=="assembly.run":
         _project(pid);job=base.add_job("assemble_production",pid,None);job["width"]=int(a.get("width") or 1280);job["height"]=int(a.get("height") or 720);dispatch_job(job);return {"job":job}
     if name=="final_qc.status":_project(pid);return production_final_qc.status(pid)
+    if name=="final_qc.authorize_release":_project(pid);return production_stage.authorize_release(pid,a.get("approval_comment_id"))
     if name=="final_qc.run_technical":_project(pid);return production_final_qc.run_technical(pid)
     if name=="final_qc.accept_creative":_project(pid);return production_final_qc.accept_creative(pid,verified_shot_ids=a.get("verified_shot_ids") if isinstance(a.get("verified_shot_ids"),list) else [],mode_aware_checks=a.get("mode_aware_checks") if isinstance(a.get("mode_aware_checks"),dict) else {},instruction=str(a.get("instruction") or ""))
     if name=="final_qc.reject":_project(pid);return production_final_qc.reject(pid,reason=str(a.get("reason") or ""))
@@ -334,6 +346,10 @@ _CHANGE_TAGS = {
     "github.dispatch": ["GitHub render job dispatch"],
     "github.import_workprint": ["review evidence import"],
     "specialists.submit": ["specialist evidence"],
+    "specialists.prepare": ["operating order", "specialist evidence"],
+    "specialists.place_captions": ["caption placement"],
+    "github.prepare_cut": ["approved workprint preparation"],
+    "final_qc.authorize_release": ["final acceptance", "stage advance"],
     "specialists.cancel": ["specialist evidence"],
     "specialists.retrieve": ["review evidence import"],
     "specialists.review": ["specialist evidence review"],

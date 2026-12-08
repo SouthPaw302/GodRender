@@ -6,7 +6,10 @@ from pathlib import Path
 import server as base
 import production_project
 import production_fx
+import production_proofs
 import specialist_audio
+import specialist_captions
+import specialist_jobs
 from render.film_transitions import render_picture, transition_plan
 from render.stem_mix import mix as mix_stems
 
@@ -35,6 +38,56 @@ def _probe(path):
     p=subprocess.run([ffprobe,"-v","error","-show_format","-show_streams","-of","json",str(path)],capture_output=True,text=True,timeout=120,check=False)
     if p.returncode!=0:raise RuntimeError("FFprobe failed: "+str(p.stderr or p.stdout)[-800:])
     return json.loads(p.stdout)
+
+
+def approved_pictures(pid, project_dir, entries, requirements):
+    required = {item["id"]:set(item.get("shot_ids") or []) for item in requirements.get("effects", [])}
+    seen = set()
+    pictures = []
+    for entry in entries:
+        shot = entry["shot_id"]
+        proof = _read(project_dir/"shot_proofs"/f"{shot}.json", {})
+        if proof.get("creative_status") != "accepted" or not proof.get("technical_and_mode_checks_passed"):
+            raise ValueError(f"accepted proof missing for {shot}")
+        package_path=project_dir/"shot_packages"/shot/"package.json"
+        if not package_path.is_file() or _sha(package_path) != proof.get("package_sha256"):
+            raise ValueError(f"shot package changed after proof acceptance: {shot}")
+        package = _read(package_path,{})
+        binding = proof.get("proof_asset") or {}
+        asset = _asset(binding.get("asset_id"))
+        production_proofs.validate_proof_asset(asset,pid,shot,proof["package_sha256"])
+        source=Path(asset.get("local_path") or "")
+        if not source.is_file() or _sha(source) != binding.get("sha256") or asset["sha256"] != binding.get("sha256"):
+            raise ValueError(f"proof asset hash mismatch for {shot}")
+        evaluation = asset.get("usage") == "noncommercial_evaluation" or (asset.get("generation") or {}).get("provider") == "flux-cpu"
+        for item in package.get("media_evidence", []):
+            assigned = _asset(item.get("asset_id")) or {}
+            generation = assigned.get("generation") or item.get("generation") or {}
+            if assigned.get("creative_status") == "rejected" or (generation and assigned.get("creative_status") != "accepted"):
+                raise ValueError(f"shot source approval is no longer current: {shot}")
+            evaluation |= generation.get("provider") == "flux-cpu" or assigned.get("usage")=="noncommercial_evaluation" or item.get("usage")=="noncommercial_evaluation"
+        receipt = {}
+        if asset.get("render_receipt"):
+            path=Path(asset["render_receipt"])
+            if not path.is_file() or (proof.get("render_receipt_sha256") and _sha(path) != proof["render_receipt_sha256"]):
+                raise ValueError(f"render receipt changed after approval: {shot}")
+            receipt=_read(path,{})
+            if receipt.get("video_sha256") != asset["sha256"] or receipt.get("shot") != shot:
+                raise ValueError(f"render receipt did not produce the approved shot: {shot}")
+            for spatial in receipt.get("spatial_inputs", []):
+                _,live=specialist_jobs.approved_visual(pid,spatial["request_id"],spatial["provider"],receipt["source_sha256"])
+                if live!=spatial:
+                    raise ValueError(f"reviewed spatial inputs changed after rendering {shot}")
+        effects = set(receipt.get("fx_executed", []))
+        if effects - required.keys() or any(shot in targets and effect not in effects for effect, targets in required.items()):
+            raise ValueError(f"rerender and review {shot} with its locked FX requirements")
+        seen.update(effects)
+        pictures.append((source,asset,proof,receipt,evaluation))
+    if required.keys() - seen:
+        raise ValueError("rerender and review shots using the missing locked FX: "+", ".join(sorted(required.keys()-seen)))
+    return pictures
+
+
 def assemble(pid,*,width:int=1280,height:int=720):
     current,engine,project_dir=_project(pid)
     if current.get("stage")!="FX_LOCKED":raise RuntimeError("assembly requires FX_LOCKED stage")
@@ -54,25 +107,20 @@ def assemble(pid,*,width:int=1280,height:int=720):
         raise RuntimeError("assign each locked transition to a cut in Effects for this film")
     frame_counts=[(str(e["shot_id"]),int(e["end_frame"])-int(e["start_frame"])+1) for e in entries]
     joins=transition_plan(transitions,frame_counts)
+    pictures=approved_pictures(pid,project_dir,entries,requirements)
     clips=[];inputs=[];evidence=[]
-    for i,e in enumerate(entries):
-        shot=str(e.get("shot_id") or "");proof=_read(project_dir/"shot_proofs"/f"{shot}.json",{})
-        if proof.get("creative_status")!="accepted" or not proof.get("technical_and_mode_checks_passed"):raise RuntimeError(f"accepted proof missing for {shot}")
-        pa=proof.get("proof_asset") or {};asset=_asset(pa.get("asset_id"))
-        if not asset or asset.get("status")!="ready":raise RuntimeError(f"proof asset unavailable for {shot}")
-        source=Path(asset.get("local_path") or "")
-        if not source.is_file() or _sha(source)!=str(pa.get("sha256") or ""):raise RuntimeError(f"proof asset hash mismatch for {shot}")
-        package=project_dir/"shot_packages"/shot/"package.json"
-        if not package.is_file() or _sha(package)!=proof.get("package_sha256"):raise RuntimeError(f"shot package changed after proof acceptance: {shot}")
+    for i,(e,(source,asset,proof,receipt,evaluation)) in enumerate(zip(entries,pictures)):
+        shot=e["shot_id"]
         frames=int(e.get("end_frame"))-int(e.get("start_frame"))+1;duration=frames/fps
         measured=float((asset.get("metadata") or {}).get("duration_seconds") or 0)
         if measured+0.08<duration:raise RuntimeError(f"proof video for {shot} is too short: {measured:.3f}s < {duration:.3f}s")
         inputs += ["-i",str(source)]
         clips.append((i,duration));evidence.append({"shot_id":shot,"asset_id":asset.get("id"),"sha256":asset.get("sha256"),"duration_used_seconds":round(duration,6),"package_sha256":proof.get("package_sha256")})
+        evidence[-1]["render_receipt"]=receipt
     music=_read(project_dir/"MUSIC_ANALYSIS.json",{});audio_asset=_asset(music.get("source_asset_id"))
-    if not audio_asset:raise RuntimeError("analyzed source audio asset is unavailable")
+    if not audio_asset or audio_asset.get("project")!=pid:raise RuntimeError("analyzed source audio asset is unavailable")
     audio_path=Path(audio_asset.get("local_path") or "")
-    if not audio_path.is_file():raise RuntimeError("analyzed source audio file is missing")
+    if not audio_path.is_file() or _sha(audio_path)!=audio_asset.get("sha256"):raise RuntimeError("analyzed source song is missing or changed")
     audio_index=len(entries);inputs += ["-i",str(audio_path)]
     vf=[]
     for i,duration in clips:
@@ -85,8 +133,11 @@ def assemble(pid,*,width:int=1280,height:int=720):
     mix_evidence=None
     plan=project_dir/specialist_audio.PLAN
     mix_plan_sha=_sha(plan) if plan.is_file() else None
+    captions_plan=project_dir/specialist_captions.PLAN
+    captions_plan_sha=_sha(captions_plan) if captions_plan.is_file() else None
     stems=specialist_audio.inputs(pid,project_dir,total_duration)
-    research = any(row.get("usage") == "noncommercial_evaluation" for _, row in stems)
+    captions=specialist_captions.track(pid,project_dir,total_duration)
+    research = any(row.get("usage") == "noncommercial_evaluation" for _, row in stems) or any(row[-1] for row in pictures)
     filename = "research-workprint.mp4" if research else "assembly.mp4"
     out_id="assembly-"+uuid.uuid4().hex[:10];folder=base.ASSET_ROOT/out_id;folder.mkdir(parents=True,exist_ok=True);output=folder/filename
     with tempfile.TemporaryDirectory(dir=folder) as temp:
@@ -117,22 +168,35 @@ def assemble(pid,*,width:int=1280,height:int=720):
             cmd=[ffmpeg,"-y","-i",str(picture),"-i",str(audio_input),"-map","0:v:0","-map","1:a:0",
                  "-t",f"{total_duration:.6f}","-c:v","copy","-c:a","aac","-b:a","192k",
                  "-movflags","+faststart",str(output)]
+        if captions:
+            sidecar=Path(temp)/"captions.srt"
+            sidecar.write_text(captions[0],encoding="utf-8")
+            first_map=cmd.index("-map")
+            subtitle_index=2 if joins else len(entries)+1
+            cmd[first_map:first_map]=["-i",str(sidecar)]
+            cmd[-1:-1]=["-map",f"{subtitle_index}:s:0","-c:s","mov_text"]
         p=subprocess.run(cmd,capture_output=True,text=True,timeout=7200,check=False)
     if p.returncode!=0 or not output.is_file():raise RuntimeError("assembly render failed: "+str(p.stderr or p.stdout)[-2000:])
     info=_probe(output);fmt=info.get("format",{});streams=info.get("streams",[]);video=next((x for x in streams if x.get("codec_type")=="video"),{});audio=next((x for x in streams if x.get("codec_type")=="audio"),{})
     measured=float(fmt.get("duration") or 0)
     if abs(measured-total_duration)>max(0.15,2.0/fps):raise RuntimeError(f"assembly duration mismatch: {measured:.3f}s vs {total_duration:.3f}s")
     if not video or not audio:raise RuntimeError("assembly must contain both video and audio")
+    if captions and not any(row.get("codec_type")=="subtitle" for row in streams):
+        raise RuntimeError("approved captions are missing from the exported movie")
     if _sha(fx_lock)!=fx_lock_sha:raise RuntimeError("FX lock changed during assembly")
     if (_sha(plan) if plan.is_file() else None)!=mix_plan_sha:
         raise RuntimeError("specialist mix plan changed during assembly")
-    if mix_evidence and _sha(audio_path)!=mix_evidence["source_song_sha256"]:
+    if (_sha(captions_plan) if captions_plan.is_file() else None)!=captions_plan_sha:
+        raise RuntimeError("caption placement changed during assembly")
+    if _sha(audio_path)!=audio_asset["sha256"]:
         raise RuntimeError("original song bytes changed during assembly")
     digest=_sha(output);metadata={"duration_seconds":round(measured,3),"format":fmt.get("format_name"),"size_bytes":output.stat().st_size,"video_codec":video.get("codec_name"),"width":video.get("width"),"height":video.get("height"),"fps":video.get("avg_frame_rate"),"audio_codec":audio.get("codec_name"),"sample_rate":audio.get("sample_rate"),"channels":audio.get("channels")}
     asset={"id":out_id,"project":pid,"filename":filename,"folder":str(folder),"local_path":str(output),"content_type":"video/mp4","size_bytes":output.stat().st_size,"status":"ready","created_at":base.now(),"updated_at":base.now(),"metadata":metadata,"sha256":digest,"source_url":f"/media/{out_id}/{filename}","thumbnail_url":None,"proxy_url":None,"review_frames":[],"qc":{"status":"pass","kind":"assembly_probe"},"origin":"rendered","kind":"research_workprint" if research else "assembly_workprint","role":"noncommercial_evaluation" if research else "production_assembly"}
     assembly={"schema":"godrender.assembly.v1","output_asset_id":out_id,"output_uri":f"godrender://asset/{out_id}","sha256":digest,"duration_seconds":round(measured,6),"target_frames":total_frames,"target_fps":fps,"size":[video.get("width"),video.get("height")],"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"source_audio_asset_id":audio_asset.get("id"),"fx_lock_sha256":_sha(fx_lock),"shot_evidence":evidence,"qc":{"decode_probe":"PASS","duration_match":"PASS","video_present":True,"audio_present":True},"assembled_at":base.now()}
     assembly["transitions_executed"]=transitions_executed
+    assembly["source_audio_sha256"]=audio_asset["sha256"]
     if mix_evidence:assembly["specialist_mix"]=mix_evidence
+    if captions:assembly["captions"]=captions[1]
     if research:
         _write(folder/"research_receipt.json", assembly | {"schema":"godrender.research-workprint.v1",
                                                           "usage":"noncommercial_evaluation"})
@@ -140,6 +204,9 @@ def assemble(pid,*,width:int=1280,height:int=720):
         base.STATE["assets"].append(asset);base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:];base.save_state()
     if research:
         return {**status(pid), "research_workprint":True, "asset":base.public_asset(asset)}
+    from native_workspaces import status as native_status
+    assembly["source_sha"]=native_status(pid).get("head")
+    assembly["engine_sha"]=current.get("main_commit")
     assembly_path=project_dir/"ASSEMBLY.json";_write(assembly_path,assembly);state["assembly_complete"]=True;state["assembly_asset_id"]=out_id;state["assembly_sha256"]=digest;_write(project_dir/"PROJECT_STATE.json",state)
     commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json"],"Record verified production assembly");production_project._clear_guard_marker(engine)
     return {**status(pid),"commit":commit,"asset":base.public_asset(asset)}

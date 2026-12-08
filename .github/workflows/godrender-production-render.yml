@@ -69,7 +69,7 @@ jobs:
           import json,os,shutil,sys
           from pathlib import Path
           sys.path.insert(0,"render")
-          from godrender_runtime import fixture,manifest_load,within,plan
+          from godrender_runtime import fixture,manifest_assets,manifest_load,within,plan
           root=Path.cwd().resolve();out=Path(os.environ["RUNNER_TEMP"])/"godrender-input"
           requested=os.environ.get("MANIFEST_INPUT","")
           fixture_mode=os.environ.get("EVENT_KIND")!="workflow_dispatch" or os.environ.get("FIXTURE_INPUT","true").lower()=="true"
@@ -84,11 +84,25 @@ jobs:
               data=manifest_load(src,root)
               if data.get("fixture"):
                   raise SystemExit("fixture manifest cannot be dispatched as production")
+              if data.get("public_approved_cut"):
+                  from godrender_runtime import sha256
+                  project=root/prefix
+                  if sha256(project/"fx.lock.json") != data.get("fx_lock_sha256"):
+                      raise SystemExit("approved cut no longer matches the published FX lock")
+                  for shot in data["shots"]:
+                      sid=shot["id"]
+                      proof=json.loads((project/"shot_proofs"/(sid+".json")).read_bytes())
+                      if (not shot.get("approved_proof") or proof.get("creative_status")!="accepted"
+                          or proof.get("package_sha256")!=shot["approved_proof"].get("package_sha256")
+                          or (proof.get("proof_asset") or {}).get("sha256")!=shot["video"]["sha256"]):
+                          raise SystemExit("approved picture no longer matches the published shot proof: "+sid)
               if any(s["mode"]=="godot" and not s["scene"].startswith(prefix+"godot/") for s in data["shots"]):
                   raise SystemExit("Godot scenes must belong to the attested song project")
               shutil.copyfile(src,out/"manifest.json")
-              for rec in [data.get("audio")]+[s.get("image") or s.get("video") for s in data["shots"]]:
+              for rec in manifest_assets(data):
                   if rec:
+                      if not rec["path"].startswith(prefix):
+                          raise SystemExit("render input must belong to the authorized song project")
                       p=within(root,rec["path"]);target=within(out,rec["path"])
                       target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,target)
           doc=manifest_load(out/"manifest.json",out)

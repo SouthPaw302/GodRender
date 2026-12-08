@@ -41,20 +41,39 @@ def _validate_next_stage(current,target):
     i=states.index(cur);expected=states[i+1] if i+1<len(states) else None
     if target!=expected:raise ValueError(f"only the next stage may be requested; expected {expected or 'none'}")
 
-def _generic_guarded_advance(project_id,target_stage,*,narrative=False):
+def _generic_guarded_advance(project_id,target_stage,*,narrative=False,release=None):
     current=production_project.status(project_id);_validate_next_stage(current,target_stage)
     engine=Path(current["engine_root"]);project_dir=Path(current["project_dir"]);state_path=project_dir/"PROJECT_STATE.json";status_path=project_dir/"STATUS.md"
     old_state=state_path.read_text(encoding="utf-8");old_status=status_path.read_text(encoding="utf-8") if status_path.is_file() else ""
-    state=_read_json(state_path,{});state["stage"]=target_stage;state["stage_requested_by"]="godrender-workstation";state["stage_requested_at"]=base.now();_write_json(state_path,state)
+    state=_read_json(state_path,{});state["stage"]=target_stage;state["stage_requested_by"]="godrender-workstation";state["stage_requested_at"]=base.now()
+    gate_path=project_dir/"RELEASE_GATE.json"
+    old_gate=gate_path.read_bytes() if release and gate_path.is_file() else None
+    if release:
+        if (production_final_qc._sha(project_dir/"ASSEMBLY.json")!=release["manifest_sha256"]
+                or production_final_qc._sha(project_dir/"fx.lock.json")!=release["fx_lock_sha256"]):
+            raise ValueError("release evidence changed before recording the verified stage")
+        _write_json(gate_path,release)
+        state.update({name:release[key] for name,key in production_final_qc.RELEASE_FIELDS.items()})
+        state.update(release_gate_status="PASS",human_visual_approval=True)
+    _write_json(state_path,state)
     status_path.write_text(f"# Status\n\nStage: {target_stage}\n\nPending canonical guard verification.\n",encoding="utf-8");production_project._clear_guard_marker(engine)
     guard=production_project.run_guard(project_id);ng={"ok":True,"stdout":"","stderr":""}
     if guard.get("guard_pass") and narrative:ng=production_storyboard.run_narrative_guard(project_id)
     if not guard.get("guard_pass") or not ng.get("ok"):
         state_path.write_text(old_state,encoding="utf-8");status_path.write_text(old_status,encoding="utf-8");production_project._clear_guard_marker(engine)
+        if release:
+            if old_gate is None:gate_path.unlink(missing_ok=True)
+            else:gate_path.write_bytes(old_gate)
         return {**production_project.status(project_id),"ok":False,"advanced":False,"requested_stage":target_stage,"guard_stdout":guard.get("stdout",""),"guard_stderr":guard.get("stderr",""),"narrative_stdout":ng.get("stdout",""),"narrative_stderr":ng.get("stderr",""),"error":"canonical guard rejected the requested stage"}
     status_path.write_text(f"# Status\n\nStage: {target_stage}\n\nCanonical production guard: PASS.\nCanonical narrative guard: {'PASS' if narrative else 'not required'}.\n",encoding="utf-8")
-    commit=production_project._git_commit_paths(engine,[state_path,status_path],f"Advance production to {target_stage}");production_project._write_guard_marker(project_id)
+    paths=[state_path,status_path]+([gate_path] if release else [])
+    commit=production_project._git_commit_paths(engine,paths,f"Advance production to {target_stage}");production_project._write_guard_marker(project_id)
     return {**production_project.status(project_id),"ok":True,"advanced":True,"requested_stage":target_stage,"commit":commit,"guard_stdout":guard.get("stdout",""),"narrative_stdout":ng.get("stdout","")}
+
+
+def authorize_release(project_id, comment_id):
+    release=production_final_qc.release_evidence(project_id,comment_id)
+    return _generic_guarded_advance(project_id,"FINAL_QC_PASSED",narrative=True,release=release)
 
 def _validate_approach(project_dir):
     state=_read_json(project_dir/"PROJECT_STATE.json",{});plan=_read_json(project_dir/"MEDIA_PLAN.json",{});refs=_read_json(project_dir/"REFERENCE_MANIFEST.json",{"videos":[],"images":[]});problems=[]

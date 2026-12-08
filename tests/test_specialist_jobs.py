@@ -188,7 +188,8 @@ class SpecialistTests(unittest.TestCase):
                                             "proof_asset":{"asset_id":"video", "sha256":contract.sha(video)}})
         record("MUSIC_ANALYSIS.json", {"source_asset_id":"song"})
         assets = [{"id":"song", "project":"song-a", "status":"ready", "local_path":str(song), "sha256":contract.sha(song)},
-                  {"id":"video", "status":"ready", "local_path":str(video), "metadata":{"duration_seconds":1.0}}]
+                  {"id":"video", "project":"song-a", "status":"ready", "local_path":str(video),
+                   "sha256":contract.sha(video), "metadata":{"duration_seconds":1.0}}]
         with patch.object(assembly,"_project",return_value=({"stage":"FX_LOCKED"},self.root,self.root)), \
              patch.object(assembly.production_fx,"verify",return_value={"ok":True,"lock_sha256":contract.sha(lock)}), \
              patch.object(assembly.specialist_audio,"inputs",return_value=[(song,{"start_ms":0,"gain_db":-15,"usage":"noncommercial_evaluation"})]), \

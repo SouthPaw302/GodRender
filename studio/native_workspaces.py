@@ -133,3 +133,38 @@ def publish(project_id, *, explicit_approval=False):
                  "commit":current["head"],"remote_published":True}
         (path.parent/"native_publish.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
         return receipt
+
+
+def stage_public(project_id, documents, *, explicit_approval=False):
+    """Stage only the explicitly selected public job inputs in the song checkout."""
+    if explicit_approval is not True:
+        raise PermissionError("explicit approval is required before staging public assets")
+    with MIRROR_LOCK:
+        state=status(project_id)
+        if not state["exists"] or state["branch"] != "song/"+_slug(project_id):
+            raise ValueError("initialize the native song checkout before staging inputs")
+        root=Path(state["path"]).resolve()
+        project=root/"projects"/_slug(project_id)
+        paths=[]
+        for name, value in documents.items():
+            destination=(root/name).resolve()
+            if project not in destination.parents:
+                raise ValueError("only files under this song directory may be staged")
+            size=len(value) if isinstance(value,bytes) else value.stat().st_size
+            if not 0 < size <= 95*1024**2:
+                raise ValueError(f"public input exceeds the GitHub file limit: {name}")
+            paths.append((name,destination,value))
+        for _,destination,value in paths:
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            if isinstance(value,bytes):
+                destination.write_bytes(value)
+            else:
+                shutil.copyfile(value,destination)
+        names=[row[0] for row in paths]
+        _git(root,"add","--",*names)
+        changed=subprocess.run(["git","diff","--cached","--quiet","--",*names],cwd=root,check=False).returncode
+        if changed == 1:
+            _git(root,"commit","--only","-m","Stage explicitly approved GodRender job inputs","--",*names)
+        elif changed != 0:
+            raise RuntimeError("could not determine staged specialist inputs")
+        return status(project_id)
