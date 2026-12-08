@@ -4,9 +4,12 @@ from __future__ import annotations
 import json,os,queue,shutil,threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 import server as base
 import storage
+from private_chat import PrivateChat
+import project_consult
+import brain_evidence
 import tool_api
 import operating_tools
 import harness_tools
@@ -146,10 +149,59 @@ def _json_body(handler):
         data=json.loads(raw.decode("utf-8"));return data if isinstance(data,dict) else {}
     except Exception as exc:raise ValueError(f"invalid JSON: {exc}")
 
+CHAT = PrivateChat(base.RUNTIME)
+
+
+def _apply_chat_direction(project, direction):
+    current = _tool_call("operating.status", {"project_id": project})
+    if not current.get("configured") or not current.get("exact_next_action"):
+        raise ValueError("Configure Director Brain for this project before applying a chat direction.")
+    if current.get("current_user_direction") != direction:
+        _tool_call("operating.update_next_action", {"project_id": project,
+                   "current_user_direction": direction, "exact_next_action": current["exact_next_action"]})
+
+
 class StackHandler(base.Handler):
     server_version="GodRenderStudio/1.0"
+
+    def consultation(self, *, agent, query, submitting=False):
+        if agent:
+            project = CHAT.agent_project(self.headers.get("Authorization", ""))
+            if not project:
+                return self.send_json({"error": "Valid project consultation token required"}, 401)
+        else:
+            if not self.require_studio(mutating=submitting):
+                return
+        data = _json_body(self) if submitting else None
+        if not agent:
+            project = data.get("project") if data is not None else query.get("project", [None])[0]
+        if not isinstance(project, str) or not base.find_project(project):
+            return self.send_json({"error": "Studio project not found"}, 404)
+        if data is None:
+            result = CHAT.state(query.get("chat", [None])[0], scope=project)
+            if query.get("evidence") == ["1"]:
+                result["evidence"] = project_consult.evidence(project, shot_id=query.get("shot", [None])[0])
+            return self.send_json({**result, "project": project, "drive_brain": brain_evidence.status(project)})
+        if not agent and data.get("action") in {"grant", "revoke"}:
+            return self.send_json(CHAT.access(project, data["action"] == "grant"))
+        facts = (project_consult.evidence(project, data.get("body"), data.get("shot"))
+                 if data.get("action") == "send" else "")
+        return self.send_json(CHAT.submit(data, scope=project, actor="agent" if agent else "owner", facts=facts,
+                                          apply_direction=None if agent else _apply_chat_direction), 202)
+
     def do_GET(self):
-        path=urlparse(self.path).path
+        url = urlparse(self.path)
+        path = url.path
+        if path in {"/api/project-chat", "/api/project-consult"}:
+            try:
+                return self.consultation(agent=path.endswith("consult"), query=parse_qs(url.query, keep_blank_values=True))
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+        if path == "/api/private-chat":
+            if not self.require_studio(mutating=False):
+                return
+            params = parse_qs(url.query, keep_blank_values=True)
+            return self.send_json(CHAT.state(params.get("chat", [None])[0]))
         if path=="/api/remote/health":
             if not remote_bridge.enabled():
                 return self.send_json({"ok":False,"error":"remote bridge disabled"},404)
@@ -168,6 +220,21 @@ class StackHandler(base.Handler):
         return super().do_GET()
     def do_POST(self):
         path=urlparse(self.path).path
+        if path in {"/api/project-chat", "/api/project-consult"}:
+            try:
+                return self.consultation(agent=path.endswith("consult"), query={}, submitting=True)
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+            except RuntimeError as exc:
+                return self.send_json({"error": str(exc)}, 409)
+        if path == "/api/private-chat":
+            if not self.require_studio(mutating=True):
+                return
+            try:
+                result = CHAT.submit(_json_body(self))
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+            return self.send_json(result, 202)
         if path=="/api/remote/call":
             ok,reason,rid=_remote_auth(self)
             if not ok:return self.send_json({"ok":False,"error":reason,"request_id":rid},401)
@@ -207,4 +274,7 @@ class StackHandler(base.Handler):
 if __name__=="__main__":
     base.load_state();base.dispatch_job=dispatch_job;start_workers();host=os.environ.get("GODRENDER_HOST","127.0.0.1");base.studio_security.validate_bind(host);port=int(os.environ.get("GODRENDER_PORT","8080"));print(f"GodRender Studio: http://127.0.0.1:{port}");print(f"Bind: {host}:{port}");print(f"Workspace: {base.RUNTIME}");print(f"Workers: {WORKER_COUNT}");print(f"Storage: {storage.status()['detail']}");print(f"Canonical core: {'loaded' if CORE.status().get('bootstrapped') else 'not bootstrapped'}");print(f"Tool API: {len(all_tool_schemas())} tools")
     if os.environ.get("GODRENDER_CORE_AUTOBOOT","").strip().lower() in {"1","true","yes"}:threading.Thread(target=CORE.bootstrap,name="godrender-core-bootstrap",daemon=True).start()
-    ThreadingHTTPServer((host,port),StackHandler).serve_forever()
+    with ThreadingHTTPServer((host,port),StackHandler) as server:
+        CHAT.start()
+        brain_evidence.start()
+        server.serve_forever()

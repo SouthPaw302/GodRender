@@ -20,6 +20,7 @@ sys.path.insert(0, str(CANONICAL))
 from render.film_transitions import render_picture, transition_plan
 from render.timeline_inputs import clock, controls, sample
 from render.stem_mix import mix as mix_stems
+from render import shot_framing
 SCHEMA = "godrender.production.v1"
 
 def current_godrender_commit():
@@ -78,6 +79,8 @@ def manifest_load(path, input_root):
             raise ValueError("individual shot must be 0.3..30 seconds")
         if shot.get("mode") not in {"still_fx", "video_fx", "godot"}:
             raise ValueError("unsupported shot mode; never silently substitute renderer")
+        if shot.get("camera_hold", False) is not False and (shot.get("camera_hold") is not True or shot["mode"] != "still_fx"):
+            raise ValueError("camera hold requires an explicitly selected still shot")
         if shot["mode"] in {"still_fx", "video_fx"}:
             key = "image" if shot["mode"] == "still_fx" else "video"
             media = shot.get(key) or {}
@@ -89,6 +92,7 @@ def manifest_load(path, input_root):
         effects = shot.get("fx_ids", [])
         if not isinstance(effects, list) or len(effects) > 12 or not all(isinstance(x, str) for x in effects):
             raise ValueError("invalid FX list")
+        shot_framing.validate(shot)
     if data.get("audio"):
         rec = data["audio"]
         path = within(input_root, rec.get("path", ""))
@@ -147,6 +151,10 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     effects = shot.get("fx_ids", [])
     fx = check_fx(effects)
     mode = shot["mode"]
+    camera_hold = shot.get("camera_hold") is True and mode == "still_fx"
+    move = shot.get("camera_move")
+    regions = shot.get("fx_regions", {})
+    shot_framing.validate(shot)
     spatial_move = None
     if spatial and mode != "still_fx":
         raise ValueError("spatial inputs require an approved still")
@@ -210,6 +218,13 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                         raise RuntimeError(f"missing input frame {required_index} for frame {i}/{total} from {mode}")
                     source_index += 1
                 frame = decoded
+            elif camera_hold:
+                frame = source.copy()
+            elif move:
+                h, w = source.shape[:2]
+                zoom, x, y = shot_framing.camera(move, i, total, w, h)
+                frame = cv2.warpAffine(source, np.float32([[zoom, 0, x], [0, zoom, y]]), (w, h),
+                                       flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             else:
                 frame = source.copy()
                 # Bounded camera movement; a user source never gets replaced by a generated scene.
@@ -234,7 +249,8 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             energy, transient = sample(timeline, start+i/fps, (float(shot.get("energy", .45)), float(shot.get("transient", .2))))
             ctx = FXContext(t=i/fps, duration=total/fps, frame_index=i, fps=fps, energy=energy, transient=transient)
             for effect in effects:
-                frame = fx.apply_frame(effect, frame, ctx)
+                frame = (shot_framing.region_apply(fx, effect, frame, ctx, regions[effect])
+                         if effect in regions else fx.apply_frame(effect, frame, ctx))
             if not isinstance(frame, np.ndarray) or frame.shape != (height,width,3):
                 raise RuntimeError("FX returned invalid picture shape")
             if first_frame is None:
@@ -258,7 +274,7 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             capture.release()
         if temp_godot:
             temp_godot.cleanup()
-    if total > 4 and nonidentical == 0:
+    if total > 4 and nonidentical == 0 and not (camera_hold and not effects):
         raise RuntimeError("shot frames are static: moving-scene requirement failed")
     receipt = {"schema":"godrender.shot-receipt.v1","status":"TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING",
                "human_approval":False,"shot":shot["id"],"mode":mode,"frames":total,
@@ -266,6 +282,12 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                "video":result_path.name,"video_sha256":sha256(result_path),
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
                "source_main_sha":current_godrender_commit()}
+    if camera_hold:
+        receipt["camera"] = "hold"
+    if move:
+        receipt["camera_move"] = move
+    if regions:
+        receipt["fx_regions"] = regions
     if spatial:
         receipt["spatial_inputs"] = [value[1] for value in spatial.values()]
     if source_fps:

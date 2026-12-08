@@ -6,11 +6,13 @@
   <title>GodRender Studio</title>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/workflow.css" />
+  <link rel="stylesheet" href="/private_chat.css" />
 </head>
 <body>
   <main class="studio-shell">
     <header class="appbar">
       <div class="brand"><span class="brand-mark">GR</span><div><strong>GodRender</strong><small>Studio</small></div></div>
+      <button id="openPrivateChat" type="button" class="ghost">Chat</button>
       <a href="https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit" class="ghost" target="_blank" rel="noopener noreferrer" title="External FX and production brain">FX Brain ↗</a>
     <div class="project-switch"><select id="project" aria-label="Current project"></select><button id="newProject" class="ghost">+ Project</button></div>
       <div class="app-status"><span id="stageChip" class="stage-chip">Project</span><span id="health" class="health">Starting…</span><button id="topNextAction" class="primary-action">Next step</button></div>
@@ -103,7 +105,32 @@
   <dialog id="storyboardDialog"><form method="dialog"><h3>Production storyboard</h3><div class="toolbar"><label>FPS<input id="storyboardFps" type="number" min="1" max="240" step="1" value="30"></label><label>Summary<input id="storyboardSummary"></label><button id="addStoryboardRow" type="button" class="soft">+ Shot</button></div><div id="storyboardRows"></div><label>Lock instruction<textarea id="storyboardLockInstruction" rows="3"></textarea></label><div class="dialog-actions"><button value="cancel" class="soft">Cancel</button><button id="saveStoryboard" type="button" class="soft">Save draft</button><button id="lockStoryboard" type="button">Save & lock</button></div></form></dialog>
   <dialog id="directorDialog"><form method="dialog"><h3>Director mode</h3><p>Choose the directing authority and production behavior. This enables Director Brain v3 for the project.</p><label>Direction authority<select id="directionAuthority"><option value="music_led">Music-led</option><option value="reference_led">Reference-led</option><option value="user_directed">User-directed</option></select></label><label>Production mode<select id="productionMode"><option value="cinematic">Cinematic</option><option value="living_scene">Living scene</option><option value="hybrid">Hybrid</option></select></label><label>Mission<textarea id="directorMission" rows="3" placeholder="What this film is trying to accomplish"></textarea></label><label>Current direction<textarea id="directorCurrentDirection" rows="3" placeholder="The current creative instruction"></textarea></label><label>Exact next action<input id="directorNextAction" placeholder="Build the visual direction options"></label><div class="dialog-actions"><button value="cancel" class="soft">Cancel</button><button id="saveDirectorMode" type="button">Enable Director Brain v3</button></div></form></dialog>
 
+  <dialog id="privateChat" aria-labelledby="privateChatTitle">
+    <form method="dialog" class="toolbar chat-header"><h3 id="privateChatTitle">Private chat</h3><button class="soft">Close</button></form>
+    <div class="toolbar"><label for="chatMode">Chat scope</label><select id="chatMode"><option value="private">Private</option><option value="project">Current project</option></select></div>
+    <p id="projectBrainStatus" class="micro" hidden></p>
+    <div class="toolbar"><select id="chatConversations" aria-label="Conversation"></select><button id="newChat" type="button" class="soft">New chat</button></div>
+    <ol id="chatTurns" class="chat-turns" aria-label="Messages" tabindex="0"></ol>
+    <form id="chatCompose" class="chat-compose">
+      <label for="chatMessage">Message</label><textarea id="chatMessage" rows="3" maxlength="3000" required></textarea>
+      <button type="submit" class="primary-action">Send</button><span id="chatStatus" role="status"></span>
+      <button id="applyChatDirection" type="submit" value="direction" class="soft" hidden>Apply as director direction</button>
+    </form>
+    <details id="chatPrivateMemory" class="chat-memory"><summary>Saved memory</summary>
+      <form id="chatMemoryForm"><label for="chatMemory">Notes to remember in future conversations</label>
+        <textarea id="chatMemory" rows="3" maxlength="2000"></textarea>
+        <button type="submit" class="soft">Save memory</button><span id="chatMemoryStatus" role="status"></span>
+      </form>
+    </details>
+    <details id="projectAgentAccess" class="chat-memory" hidden><summary>Production agent access</summary>
+      <button id="grantProjectChat" type="button" class="soft">Create project token</button>
+      <button id="revokeProjectChat" type="button" class="soft">Revoke token</button>
+      <label id="projectChatTokenLabel" hidden>Copy this token before closing chat <input id="projectChatToken" type="password" readonly autocomplete="off" /></label>
+      <span id="projectAccessStatus" role="status"></span>
+    </details>
+  </dialog>
   <script src="/app.js"></script>
+  <script src="/private_chat.js"></script>
   <script src="/storyboard.js"></script>
   <script src="/studio.js"></script>
   <script src="/workflow_ui.js"></script>

@@ -10,6 +10,7 @@ import production_proofs
 import specialist_audio
 import specialist_captions
 import specialist_jobs
+import brain_evidence
 from render.film_transitions import render_picture, transition_plan
 from render.stem_mix import mix as mix_stems
 
@@ -209,7 +210,8 @@ def assemble(pid,*,width:int=1280,height:int=720):
     assembly["engine_sha"]=current.get("main_commit")
     assembly_path=project_dir/"ASSEMBLY.json";_write(assembly_path,assembly);state["assembly_complete"]=True;state["assembly_asset_id"]=out_id;state["assembly_sha256"]=digest;_write(project_dir/"PROJECT_STATE.json",state)
     commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json"],"Record verified production assembly");production_project._clear_guard_marker(engine)
-    return {**status(pid),"commit":commit,"asset":base.public_asset(asset)}
+    brain_status = brain_evidence.assembly(pid, assembly)
+    return {**status(pid),"commit":commit,"asset":base.public_asset(asset),"drive_brain_status":brain_status}
 def status(pid):
     current,_engine,project_dir=_project(pid);assembly=_read(project_dir/"ASSEMBLY.json",{});state=_read(project_dir/"PROJECT_STATE.json",{});asset=_asset(assembly.get("output_asset_id")) if assembly else None
     valid=bool(asset and Path(asset.get("local_path") or "").is_file() and asset.get("sha256")==assembly.get("sha256")) if assembly else False

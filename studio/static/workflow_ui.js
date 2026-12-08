@@ -2,6 +2,7 @@
   const id=x=>document.getElementById(x);
   const safe=v=>typeof esc==='function'?esc(v):String(v??'');
   let operatingState=null;
+  document.addEventListener('godrender:direction-updated', () => refreshOperating());
 
   const capabilityGroup = cap => {
     const x=String(cap?.id||'').toLowerCase();
