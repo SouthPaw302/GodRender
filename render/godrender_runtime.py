@@ -156,11 +156,17 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     regions = shot.get("fx_regions", {})
     shot_framing.validate(shot)
     spatial_move = None
+    if spatial and camera_hold:
+        raise ValueError("a camera hold cannot claim consumption of spatial camera inputs")
     if spatial and mode != "still_fx":
         raise ValueError("spatial inputs require an approved still")
     capture = None
     source_fps = None
     temp_godot = None
+    coverage = (data.get("scene_coverage") or {}).get(shot["id"])
+    if coverage is not None:
+        from general.reusable.tools.scene_coverage import validate
+        validate(coverage,shot,spatial)
     if mode == "still_fx":
         src = within(input_root, shot["image"]["path"])
         source = cv2.imread(str(src), cv2.IMREAD_COLOR)
@@ -183,15 +189,15 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                 raise ValueError("the generated clip is shorter than the locked shot at the delivery frame rate")
         source = None
     else:
-        if not shutil.which("godot"):
-            raise RuntimeError("Godot headless binary is absent; refusing silent still fallback")
+        if not shutil.which("godot") or not shutil.which("xvfb-run"):
+            raise RuntimeError("Godot graphical software renderer is absent; refusing silent still fallback")
         import tempfile
         temp_godot = tempfile.TemporaryDirectory()
         project, scene = godot_scene(shot["scene"])
         target = Path(temp_godot.name) / "godot.avi"
-        cmd = ["godot", "--headless", "--path", str(project), "--write-movie", str(target),
+        cmd = ["xvfb-run","-a","-s","-screen 0 1920x1080x24","godot", "--rendering-method","gl_compatibility","--path", str(project), "--write-movie", str(target),
                "--fixed-fps", str(fps), "--quit-after", str(total), str(scene)]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False, env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"})
         if result.returncode or not target.is_file():
             raise RuntimeError("Godot movie render failed: " + (result.stderr or result.stdout)[-1300:])
         capture = cv2.VideoCapture(str(target))
@@ -223,8 +229,11 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             elif move:
                 h, w = source.shape[:2]
                 zoom, x, y = shot_framing.camera(move, i, total, w, h)
-                frame = cv2.warpAffine(source, np.float32([[zoom, 0, x], [0, zoom, y]]), (w, h),
-                                       flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                if spatial_move:
+                    frame=spatial_move(source,x+w*(zoom-1)/2,y+h*(zoom-1)/2,zoom)
+                else:
+                    frame = cv2.warpAffine(source, np.float32([[zoom, 0, x], [0, zoom, y]]), (w, h),
+                                           flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             else:
                 frame = source.copy()
                 # Bounded camera movement; a user source never gets replaced by a generated scene.
@@ -282,6 +291,8 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                "video":result_path.name,"video_sha256":sha256(result_path),
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
                "source_main_sha":current_godrender_commit()}
+    if mode=="godot":
+        receipt["godot_graphical_output"] = True
     if camera_hold:
         receipt["camera"] = "hold"
     if move:
@@ -296,6 +307,9 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
         receipt["audio_controls_sha256"] = manifest_digest(data["audio_controls"])
     if shot.get("approved_proof"):
         receipt["approved_proof"]=shot["approved_proof"]
+    if coverage is not None:
+        from general.reusable.tools.scene_coverage import receipt as coverage_receipt
+        receipt["scene_coverage"] = coverage_receipt(coverage,shot,receipt,spatial)
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
@@ -320,6 +334,11 @@ def assemble(data, input_root, shards, target):
         rec=json.loads(receipt_path.read_text())
         if rec.get("status")!="TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING" or rec.get("human_approval") is not False or sha256(video)!=rec.get("video_sha256"):
             raise RuntimeError("unverified or creative-claimed shard "+name)
+        coverage=(data.get("scene_coverage") or {}).get(name)
+        if coverage is not None:
+            from general.reusable.tools.scene_coverage import receipt as coverage_receipt
+            if rec.get("scene_coverage")!=coverage_receipt(coverage,shot,rec):
+                raise RuntimeError("scene coverage receipt mismatch: "+name)
         lines.append("file '"+str(video.resolve()).replace("'","'\\''")+"'")
         checked.append(rec)
         clips.append((name, video, rec["frames"]))

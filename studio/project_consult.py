@@ -37,5 +37,9 @@ def evidence(project_id, text="", shot_id=None):
                 break
     registry = (CORE.core_repo / "general/reusable/fx_v2/registry.json"
                 if CORE.status().get("bootstrapped") else brain_reference.REGISTRY)
+    if shot_id and CORE.status().get("bootstrapped"):
+        from general.reusable.tools.scene_coverage import inventory
+        catalog=inventory(CORE.core_repo)
+        lines.append("Full-stack scene planning: evaluate all registered capabilities; do not silently omit Godot, spatial analysis, motion, audio, or canonical FX. Available identities: "+", ".join(sorted(catalog)))
     lines.append(brain_reference.references("\n".join([str(text or ""), *lines]), registry=registry))
     return "\n".join(lines)

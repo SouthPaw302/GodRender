@@ -165,6 +165,7 @@ def regression_scenarios(registry: dict):
         ("cinematic", ["source_video", "conventional_video"], {"WF-REAL-FOOTAGE-RESTORATION", "WF-TRACKING", "WF-STABILIZATION"}),
         ("hybrid", ["accepted_source_library", "canonical_hero_library", "source_derived_coverage", "reactive_plate", "depth_25d", "loop_media"], {"WF-SOURCE-DERIVED-LOOPS", "WF-AUDIO-REACTIVITY", "WF-SCENE-GRAPH-25D"}),
         ("cinematic", ["generated_stills", "generated_support_imagery"], {"WF-SEQUENTIAL-GENERATED-CINEMA"}),
+        ("hybrid", ["godot_scene"], {"WF-GODOT-SCENE"}),
         ("hybrid", ["true_3dgs"], {"WF-GAUSSIAN-SPLAT-PATH"}),
         ("hybrid", ["nerf"], {"WF-NERF-PATH"}),
     ]

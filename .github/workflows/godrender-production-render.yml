@@ -96,6 +96,12 @@ jobs:
                           or proof.get("package_sha256")!=shot["approved_proof"].get("package_sha256")
                           or (proof.get("proof_asset") or {}).get("sha256")!=shot["video"]["sha256"]):
                           raise SystemExit("approved picture no longer matches the published shot proof: "+sid)
+              if not data.get("public_approved_cut"):
+                  from general.reusable.tools.scene_coverage import validate
+                  coverage=data.get("scene_coverage") or {}
+                  if set(coverage)!={s["id"] for s in data["shots"]}:
+                      raise SystemExit("new production render requires full scene coverage for every shot")
+                  for shot in data["shots"]:validate(coverage[shot["id"]],shot)
               if any(s["mode"]=="godot" and not s["scene"].startswith(prefix+"godot/") for s in data["shots"]):
                   raise SystemExit("Godot scenes must belong to the attested song project")
               shutil.copyfile(src,out/"manifest.json")
@@ -144,6 +150,7 @@ jobs:
           GODOT_VERSION: "4.7.2-stable"
           GODOT_SHA256: "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libgl1 libasound2t64
           file="Godot_v${GODOT_VERSION}_linux.x86_64"
           curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/$file.zip" -o "$RUNNER_TEMP/godot.zip"
           printf '%s  %s\n' "$GODOT_SHA256" "$RUNNER_TEMP/godot.zip" | sha256sum -c -

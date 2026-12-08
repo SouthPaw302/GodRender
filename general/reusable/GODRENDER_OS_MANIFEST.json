@@ -240,6 +240,22 @@
     {
       "path": "general/reusable/tools/test_director_scan_gate.py",
       "role": "director_scan_regression_tests"
+    },
+    {
+      "path": "general/reusable/tools/scene_coverage.py",
+      "role": "per_shot_full_stack_coverage_gate"
+    },
+    {
+      "path": "general/reusable/tools/jev_decision.py",
+      "role": "bounded_jev_decision_authority"
+    },
+    {
+      "path": "general/reusable/intelligence/SPECIALIST_REGISTRY.json",
+      "role": "specialist_inventory"
+    },
+    {
+      "path": "general/reusable/intelligence/MODEL_REGISTRY.json",
+      "role": "model_inventory"
     }
   ],
   "purpose": "Critical files whose exact current-main hashes are attested at every agent-session bootstrap. The bootstrap materializes the entire main branch, not only this list.",
