@@ -272,6 +272,8 @@ def _manifest_records(project_id: str) -> tuple[list[dict], dict]:
     asset_records: list[dict] = []
     refs = {"schema": "godrender.reference-manifest.v1", "videos": [], "images": [], "audio": []}
     for asset in assets:
+        if asset.get("kind") == "research_workprint":
+            continue
         meta = asset.get("metadata") or {}
         content_type = str(asset.get("content_type") or "application/octet-stream")
         record = {

@@ -42,6 +42,8 @@ def execute(job):
             asset=base.find_asset(aid)
             if not asset or asset.get("project")!=pid or asset.get("status")!="ready" or asset.get("creative_status")=="rejected":
                 raise ValueError("source must be a ready, authorized project asset")
+            if asset.get("kind") == "research_workprint":
+                raise ValueError("a noncommercial evaluation workprint cannot be used as shot source media")
             if asset.get("specialist_request_id") and asset.get("creative_status")!="accepted":
                 raise ValueError("review and accept the generated motion candidate before using it in a shot proof")
             asset=dict(asset)

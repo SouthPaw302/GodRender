@@ -244,8 +244,7 @@ def retrieve(pid, request):
     if job["provider"]==contract.FLUX_PROVIDER:
         return result | {"image_name":contract.FLUX_OUTPUT,"image_base64":base64.b64encode((results/contract.FLUX_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.AUDIO_RESULTS:
-        return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii"),
-                         "placement_available": job["provider"] in contract.AUDIO_PROVIDERS}
+        return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.DERIVATIVE_OUTPUTS:
         name = contract.DERIVATIVE_OUTPUTS[job["provider"]]
         key = "video" if job["provider"] == "rife" else "image"

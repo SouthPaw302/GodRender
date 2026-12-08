@@ -139,7 +139,7 @@ class SpecialistTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     contract.manifest(spec | {"source":source | {"path":"projects/another/asset.mp4"}},"song-a",provider)
 
-    def test_research_stems_are_reviewable_but_have_no_assembly_route(self):
+    def test_research_stem_cues_require_documented_usage(self):
         import specialist_audio
 
         for provider in contract.RESEARCH_AUDIO:
@@ -148,9 +148,59 @@ class SpecialistTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     contract.require_opt_in(order, provider)
                 contract.require_opt_in(order | {"specialist_usage":{provider:"noncommercial_evaluation"}},provider)
-                with patch.object(specialist_jobs,"_read_job",return_value=(None,self.job | {"provider":provider})):
-                    with self.assertRaisesRegex(ValueError,"does not produce a mix stem"):
-                        specialist_audio._reviewed("song-a", self.job["request_id"])
+        provider = "fish-s2"
+        order = {"optional_specialists":[provider], "specialist_usage":{provider:"noncommercial_evaluation"}}
+        (self.root/"OPERATING_ORDER.json").write_text(json.dumps(order), encoding="utf-8")
+        receipt = {"provider":provider, "role":contract.RESEARCH_AUDIO[provider], "media":{"duration_seconds":1.0},
+                   "outputs":{"stem.wav":"e"*64}}
+        cue = {"request_id":self.job["request_id"], "role":receipt["role"], "receipt_sha256":"d"*64,
+               "source_sha256":"e"*64, "start_ms":500, "gain_db":-15}
+        with patch.object(specialist_audio, "_reviewed", return_value=(self.root/"stem.wav", receipt, "d"*64)):
+            with patch.object(specialist_audio, "_plan", return_value={"stems":[cue]}), self.assertRaises(ValueError):
+                specialist_audio.inputs("song-a", self.root, 2.0)
+            scoped = cue | {"usage":"noncommercial_evaluation"}
+            with patch.object(specialist_audio, "_plan", return_value={"stems":[scoped]}):
+                self.assertEqual(specialist_audio.inputs("song-a", self.root, 2.0)[0][1], scoped)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe are required")
+    def test_research_workprint_does_not_become_the_final_assembly(self):
+        import production_assembly as assembly
+
+        def record(name, fields):
+            path = self.root/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(fields), encoding="utf-8")
+            return path
+
+        video, song = self.root/"shot.mp4", self.root/"song.wav"
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=64x64:r=24:d=1",
+                        "-c:v","libx264",str(video)], check=True)
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=150:duration=1",
+                        "-c:a","pcm_s16le",str(song)], check=True)
+        state_file = record("PROJECT_STATE.json", {"fx_lock_verified":True})
+        before = state_file.read_bytes()
+        lock = record("fx.lock.json", {})
+        record("SCRIPT.json", {"locked":True, "target_fps":24, "total_frames":24,
+                               "entries":[{"shot_id":"shot-001", "start_frame":0, "end_frame":23}]})
+        package = record("shot_packages/shot-001/package.json", {})
+        record("shot_proofs/shot-001.json", {"creative_status":"accepted", "technical_and_mode_checks_passed":True,
+                                            "package_sha256":contract.sha(package),
+                                            "proof_asset":{"asset_id":"video", "sha256":contract.sha(video)}})
+        record("MUSIC_ANALYSIS.json", {"source_asset_id":"song"})
+        assets = [{"id":"song", "project":"song-a", "status":"ready", "local_path":str(song), "sha256":contract.sha(song)},
+                  {"id":"video", "status":"ready", "local_path":str(video), "metadata":{"duration_seconds":1.0}}]
+        with patch.object(assembly,"_project",return_value=({"stage":"FX_LOCKED"},self.root,self.root)), \
+             patch.object(assembly.production_fx,"verify",return_value={"ok":True,"lock_sha256":contract.sha(lock)}), \
+             patch.object(assembly.specialist_audio,"inputs",return_value=[(song,{"start_ms":0,"gain_db":-15,"usage":"noncommercial_evaluation"})]), \
+             patch.object(assembly.base,"STATE",{"assets":assets}), patch.object(assembly.base,"ASSET_ROOT",self.root/"assets"), \
+             patch.object(assembly.base,"save_state"):
+            result = assembly.assemble("song-a", width=64, height=64)
+        self.assertTrue(result["research_workprint"])
+        self.assertEqual(result["asset"]["kind"], "research_workprint")
+        self.assertFalse(result["assembly_complete"])
+        self.assertFalse((self.root/"ASSEMBLY.json").exists())
+        self.assertEqual(state_file.read_bytes(), before)
+        self.assertTrue((self.root/"assets"/result["asset"]["id"]/"research_receipt.json").is_file())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe are required")
     def test_rife_output_uses_source_duration_and_requested_frame_count(self):

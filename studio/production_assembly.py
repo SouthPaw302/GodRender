@@ -79,7 +79,6 @@ def assemble(pid,*,width:int=1280,height:int=720):
         vf.append(f"[{i}:v]trim=duration={duration:.6f},setpts=PTS-STARTPTS,fps={fps:.6f},scale={int(width)}:{int(height)}:force_original_aspect_ratio=decrease,pad={int(width)}:{int(height)}:(ow-iw)/2:(oh-ih)/2,format=yuv420p[v{i}]")
     vf.append("".join(f"[v{i}]" for i,_ in clips)+f"concat=n={len(clips)}:v=1:a=0[vout]")
     total_duration=total_frames/fps
-    out_id="assembly-"+uuid.uuid4().hex[:10];folder=base.ASSET_ROOT/out_id;folder.mkdir(parents=True,exist_ok=True);output=folder/"assembly.mp4"
     ffmpeg=shutil.which("ffmpeg")
     if not ffmpeg:raise RuntimeError("FFmpeg is required for assembly")
     transitions_executed=[]
@@ -87,6 +86,9 @@ def assemble(pid,*,width:int=1280,height:int=720):
     plan=project_dir/specialist_audio.PLAN
     mix_plan_sha=_sha(plan) if plan.is_file() else None
     stems=specialist_audio.inputs(pid,project_dir,total_duration)
+    research = any(row.get("usage") == "noncommercial_evaluation" for _, row in stems)
+    filename = "research-workprint.mp4" if research else "assembly.mp4"
+    out_id="assembly-"+uuid.uuid4().hex[:10];folder=base.ASSET_ROOT/out_id;folder.mkdir(parents=True,exist_ok=True);output=folder/filename
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         audio_input=audio_path
         if stems:
@@ -127,12 +129,17 @@ def assemble(pid,*,width:int=1280,height:int=720):
     if mix_evidence and _sha(audio_path)!=mix_evidence["source_song_sha256"]:
         raise RuntimeError("original song bytes changed during assembly")
     digest=_sha(output);metadata={"duration_seconds":round(measured,3),"format":fmt.get("format_name"),"size_bytes":output.stat().st_size,"video_codec":video.get("codec_name"),"width":video.get("width"),"height":video.get("height"),"fps":video.get("avg_frame_rate"),"audio_codec":audio.get("codec_name"),"sample_rate":audio.get("sample_rate"),"channels":audio.get("channels")}
-    asset={"id":out_id,"project":pid,"filename":"assembly.mp4","folder":str(folder),"local_path":str(output),"content_type":"video/mp4","size_bytes":output.stat().st_size,"status":"ready","created_at":base.now(),"updated_at":base.now(),"metadata":metadata,"sha256":digest,"source_url":f"/media/{out_id}/assembly.mp4","thumbnail_url":None,"proxy_url":None,"review_frames":[],"qc":{"status":"pass","kind":"assembly_probe"},"origin":"rendered","kind":"assembly_workprint","role":"production_assembly"}
-    with base.LOCK:
-        base.STATE["assets"].append(asset);base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:];base.save_state()
+    asset={"id":out_id,"project":pid,"filename":filename,"folder":str(folder),"local_path":str(output),"content_type":"video/mp4","size_bytes":output.stat().st_size,"status":"ready","created_at":base.now(),"updated_at":base.now(),"metadata":metadata,"sha256":digest,"source_url":f"/media/{out_id}/{filename}","thumbnail_url":None,"proxy_url":None,"review_frames":[],"qc":{"status":"pass","kind":"assembly_probe"},"origin":"rendered","kind":"research_workprint" if research else "assembly_workprint","role":"noncommercial_evaluation" if research else "production_assembly"}
     assembly={"schema":"godrender.assembly.v1","output_asset_id":out_id,"output_uri":f"godrender://asset/{out_id}","sha256":digest,"duration_seconds":round(measured,6),"target_frames":total_frames,"target_fps":fps,"size":[video.get("width"),video.get("height")],"video_codec":video.get("codec_name"),"audio_codec":audio.get("codec_name"),"source_audio_asset_id":audio_asset.get("id"),"fx_lock_sha256":_sha(fx_lock),"shot_evidence":evidence,"qc":{"decode_probe":"PASS","duration_match":"PASS","video_present":True,"audio_present":True},"assembled_at":base.now()}
     assembly["transitions_executed"]=transitions_executed
     if mix_evidence:assembly["specialist_mix"]=mix_evidence
+    if research:
+        _write(folder/"research_receipt.json", assembly | {"schema":"godrender.research-workprint.v1",
+                                                          "usage":"noncommercial_evaluation"})
+    with base.LOCK:
+        base.STATE["assets"].append(asset);base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:];base.save_state()
+    if research:
+        return {**status(pid), "research_workprint":True, "asset":base.public_asset(asset)}
     assembly_path=project_dir/"ASSEMBLY.json";_write(assembly_path,assembly);state["assembly_complete"]=True;state["assembly_asset_id"]=out_id;state["assembly_sha256"]=digest;_write(project_dir/"PROJECT_STATE.json",state)
     commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json"],"Record verified production assembly");production_project._clear_guard_marker(engine)
     return {**status(pid),"commit":commit,"asset":base.public_asset(asset)}

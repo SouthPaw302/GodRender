@@ -113,4 +113,6 @@ Use the existing public specialist manifest, matching Studio asset, published so
 | `rife` | Select a silent 8 fps MP4 with 2–25 frames and even dimensions from 64 to 512 pixels. Set `target_fps` to `24` or `48`. The result keeps the original dimensions and duration. |
 | `real-esrgan` | Select a PNG or JPEG from 64 to 512 pixels per side. The tiled x4plus profile outputs a separate 4× PNG. |
 
-For RIFE and Real-ESRGAN, import and accept the candidate, then select **Add accepted derivative to Media** while the storyboard is locked. Assign the new asset when building shot packages. The package records the source hash and receipt. Fish S2 and MMAudio have research review controls and cannot be placed in the native assembly mix.
+For RIFE and Real-ESRGAN, import and accept the candidate, then select **Add accepted derivative to Media** while the storyboard is locked. Assign the new asset when building shot packages. The package records the source hash and receipt.
+
+You can place accepted Fish S2 and MMAudio stems as cues for noncommercial evaluation. Assembling with one of these cues adds a separate `research-workprint.mp4` to **Media**, along with its local render receipt. Remove the research cues before assembling a cut for final QC or release.

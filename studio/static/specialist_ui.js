@@ -118,7 +118,7 @@
       } else if (data.audio_base64) {
         at('[data-stem]').src = 'data:audio/wav;base64,' + data.audio_base64;
         at('[data-stem]').hidden = false;
-        at('[data-audio-cue]').hidden = !data.placement_available;
+        at('[data-audio-cue]').hidden = false;
       } else if (data.subtitles) {
         at('[data-preview]').value = data.subtitles;
         at('[data-transcript]').hidden = false;
@@ -146,7 +146,9 @@
       const gain = at('[data-gain]').valueAsNumber;
       if (!Number.isFinite(start) || !Number.isFinite(gain)) throw new Error('Enter a valid cue and gain.');
       await call('specialists.place_audio', {...request(), start, gain});
-      message.textContent = 'Stem placement saved for the next workprint.';
+      message.textContent = verifiedResult?.receipt.usage === 'noncommercial_evaluation'
+        ? 'Stem placed for a noncommercial workprint in Media.'
+        : 'Stem placement saved for the next workprint.';
     });
     button('[data-stem-actions]', 'Remove from mix', async () => {
       await call('specialists.place_audio', {...request(), remove:true});
