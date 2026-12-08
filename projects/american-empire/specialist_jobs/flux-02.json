@@ -1,0 +1,14 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire",
+  "provider": "flux-cpu",
+  "public_input_and_outputs_approved": true,
+  "shot_id": "S02",
+  "generation_request_id": "f96600dbec05",
+  "seed": 270546,
+  "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Same Haussmann residential district, pre-dawn rain, no foreground people. Closer view of same Paris facades, wet zinc foreground, isolated warm apartment windows, Eiffel Tower and subdued skyline in rain.",
+  "source": {
+    "path": "projects/american-empire/specialist_jobs/flux-02.txt",
+    "sha256": "5e60dba54a8e52f40f5302d43e31f843fc834e49648134eaecca9438e948ae41"
+  }
+}

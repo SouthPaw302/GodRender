@@ -1,0 +1,103 @@
+name: American Empire Scene 01 — FLUX production candidates
+run-name: AE Scene 01 — ten new FLUX candidates
+on:
+  push:
+    branches: [song/american-empire]
+    paths:
+      - 'projects/american-empire/specialist_jobs/**'
+      - '.github/workflows/ae-scene01-flux.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ae-scene01-flux-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_XET: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  flux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: [{"candidate":"01","request_id":"bf297644f074b4bed21d6e7e7ecf1bbc","manifest":"projects/american-empire/specialist_jobs/flux-01.json"},{"candidate":"02","request_id":"f96600dbec05c398aff83a85bc719f9b","manifest":"projects/american-empire/specialist_jobs/flux-02.json"},{"candidate":"03","request_id":"08439b3b7b188d249813f4a41f28f54d","manifest":"projects/american-empire/specialist_jobs/flux-03.json"},{"candidate":"04","request_id":"2c20e52d2c278a56e5e6175a8d434693","manifest":"projects/american-empire/specialist_jobs/flux-04.json"},{"candidate":"05","request_id":"b47684c3e592216dd8ea56db18ddd9ba","manifest":"projects/american-empire/specialist_jobs/flux-05.json"},{"candidate":"06","request_id":"aad15cd82e1df3b43e1255fe9f1dae03","manifest":"projects/american-empire/specialist_jobs/flux-06.json"},{"candidate":"07","request_id":"517ce68dfd057ff96c04600639aaefa6","manifest":"projects/american-empire/specialist_jobs/flux-07.json"},{"candidate":"08","request_id":"141939d6fa2428bb5b55d40fd64fe6c0","manifest":"projects/american-empire/specialist_jobs/flux-08.json"},{"candidate":"09","request_id":"dcfb9230795cac20da19783df3cc20a7","manifest":"projects/american-empire/specialist_jobs/flux-09.json"},{"candidate":"10","request_id":"cbf0bdd63774ec31fb9ef7e224cd3698","manifest":"projects/american-empire/specialist_jobs/flux-10.json"}]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Attest authorized production request
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          MANIFEST: ${{ matrix.manifest }}
+          REQUEST: ${{ matrix.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          [[ "$REQUEST" =~ ^[a-f0-9]{32}$ ]]
+          export PROJECT="${GITHUB_REF_NAME#song/}"
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/$PROJECT"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import manifest,project_path,require_opt_in
+          project=os.environ["PROJECT"]
+          folder=Path("projects",project)
+          def load(name):return json.loads((folder/name).read_bytes())
+          require_opt_in(load("OPERATING_ORDER.json"),"flux-cpu")
+          if load("PROJECT_STATE.json").get("stage") not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"}:
+              raise SystemExit("FLUX requires a locked storyboard or shot packages")
+          if "generated_stills" not in load("MEDIA_PLAN.json").get("selected_capabilities",[]):
+              raise SystemExit("FLUX requires selected generated_stills capability")
+          path=project_path(project,os.environ["MANIFEST"],{".json"})
+          spec=json.loads(Path(path).read_bytes())
+          source,_=manifest(spec,project,"flux-cpu")
+          if spec["shot_id"] not in {row["shot_id"] for row in load("SCRIPT.json").get("entries",[])}:
+              raise SystemExit("FLUX request must identify a locked storyboard shot")
+          for name in (path,source):
+              if subprocess.check_output(["git","cat-file","-t","HEAD:"+name],text=True).strip()!="blob":
+                  raise SystemExit("FLUX inputs must be tracked")
+          PY
+          printf 'PROJECT=%s\nMANIFEST=%s\nREQUEST=%s\n' "$PROJECT" "$MANIFEST" "$REQUEST" >> "$GITHUB_ENV"
+      - name: Install benchmarked CPU runtime and pinned engine
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir numpy==1.26.4 openvino==2026.2.0 transformers==5.0.0 Pillow==12.3.0 tqdm==4.70.1 huggingface_hub==1.33.0 jinja2==3.1.6 opencv-python-headless==4.11.0.86
+          python -m pip check
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p "$RUNNER_TEMP/godrender-hf"
+          engine="$RUNNER_TEMP/flux3_pipeline.py"
+          curl --fail --location --retry 2 --max-time 90 --max-filesize 2000000 'https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py' -o "$engine"
+          printf '%s  %s\n' 'aaf1f54faabef559fad22849200e0e80ef6895f0045deb7c019043ff250b50c6' "$engine" | sha256sum -c -
+          printf 'FLUX_ENGINE=%s\nHF_HOME=%s\n' "$engine" "$RUNNER_TEMP/godrender-hf" >> "$GITHUB_ENV"
+      - name: Generate real candidate and verify receipt
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v timeout 18m python scripts/run_image_specialist.py --project "$PROJECT" --manifest "$MANIFEST" --request "$REQUEST" --out "$RUNNER_TEMP/flux-output"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt
+          root=Path(os.environ["RUNNER_TEMP"])/"flux-output"
+          receipt=json.loads((root/"receipt.json").read_bytes())
+          verify_receipt(receipt,receipt,root)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-flux-${{ matrix.candidate }}-${{ matrix.request_id }}
+          path: ${{ runner.temp }}/flux-output/
+          if-no-files-found: error
+          retention-days: 7

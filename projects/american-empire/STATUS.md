@@ -1,2 +1,2 @@
-# INITIALIZED
-Native branch prepared. Ten-image director request pack attached. No source ingestion, specialist dispatch, render, or creative approval claimed.
+# Scene 01 — native candidate generation
+Original locked scene planning records imported with explicit provenance; media-byte transfer is pending. Ten text-only FLUX requests staged on the authorized production branch; check actual runner IDs and receipts before claiming inference. Existing private source media and old films not staged. No generated images approved, no shot packages or master claimed.

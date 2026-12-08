@@ -1,1 +1,103 @@
-{}
+{
+  "schema": "godrender.music-analysis.v1",
+  "analysis_complete": true,
+  "project_context": "instrumental cinematic narrative score for Scene 01",
+  "audio_source": {
+    "filename": "Pre-dawn in Paris.wav",
+    "sha256": "a3046606c8a12b9f8790e7e0d189d48392e73701c47c0b7ec2277b73d02777b1",
+    "duration_seconds": 84.36,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "scene_use_seconds": [
+      0,
+      80
+    ],
+    "working_master_sha256": "ef49e810e844059c79dabf7fc957506dc2ef8dda354f2f0a28d892cdbaa6f0cb"
+  },
+  "lyrics": {
+    "status": "instrumental",
+    "source": "audio_analysis",
+    "text_file": null,
+    "directing_use": "required"
+  },
+  "genre": {
+    "status": "confident",
+    "label": "cinematic French-noir suspense score",
+    "source": "audio_analysis_and_current_user_score_selection",
+    "confidence": 0.95
+  },
+  "rhythm": {
+    "tempo_status": "measured",
+    "tempo_bpm": 67.9996,
+    "pulse_description": "slow measured cinematic pulse with restrained tension and a late revelation turn",
+    "meter_or_groove": "4/4-feeling slow suspense pulse"
+  },
+  "tonality": {
+    "estimated_key": "C minor",
+    "status": "estimated_from_chroma_profile"
+  },
+  "sections": [
+    {
+      "id": "A",
+      "start_seconds": 0,
+      "end_seconds": 6.04,
+      "energy": "quiet / establishing",
+      "musical_cues": [
+        "opening noir texture",
+        "first restrained motif"
+      ],
+      "narrative_function": "establish rain-soaked pre-dawn Paris"
+    },
+    {
+      "id": "B",
+      "start_seconds": 6.04,
+      "end_seconds": 34.25,
+      "energy": "controlled / rising",
+      "musical_cues": [
+        "measured 68 BPM pulse",
+        "subtle harmonic pressure"
+      ],
+      "narrative_function": "move from exterior isolation into the phone call and Claire waking"
+    },
+    {
+      "id": "C",
+      "start_seconds": 34.25,
+      "end_seconds": 58.35,
+      "energy": "tense / revelation build",
+      "musical_cues": [
+        "deeper harmonic tension",
+        "revelation build toward structural turn at 58.35s"
+      ],
+      "narrative_function": "carry the continuity-government warning into the lightning reveal"
+    },
+    {
+      "id": "D",
+      "start_seconds": 58.35,
+      "end_seconds": 79.74,
+      "energy": "cold / aftermath",
+      "musical_cues": [
+        "post-revelation harmonic turn",
+        "restrained aftermath bed"
+      ],
+      "narrative_function": "support the implication settling and Claire's final isolation"
+    },
+    {
+      "id": "E",
+      "start_seconds": 79.74,
+      "end_seconds": 84.36,
+      "energy": "tail / unresolved",
+      "musical_cues": [
+        "unresolved source tail",
+        "continuation-ready ending"
+      ],
+      "narrative_function": "source tail beyond the current 80-second picture; omitted from Scene 01 master"
+    }
+  ],
+  "score_policy": "Score is now active production media. Use the first 80.0 seconds for Scene 01, fade from 77.5s to 80.0s, and synchronize the lightning/revelation light event near 58.35s while keeping captions readable.",
+  "inherited_analysis": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "source_stage": "STORYBOARD_LOCKED",
+    "scope": "Previously analyzed same Scene 01 screenplay, storyboard, hero identity references and score cue map; inherited as production planning authority. Raw private source media have not been copied to the public repository; exact bytes must be reverified before any pixel/audio reuse."
+  }
+}

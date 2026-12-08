@@ -1,16 +1,16 @@
 {
   "schema": "godrender.project-state.v1",
   "branch": "song/american-empire",
-  "stage": "INITIALIZED",
+  "stage": "STORYBOARD_LOCKED",
   "director_brain_version": 4,
-  "source_ingest_complete": false,
-  "reference_analysis_complete": false,
-  "music_analysis_complete": false,
-  "lyrics_status_resolved": false,
-  "genre_authority_resolved": false,
-  "visual_approach_established": false,
-  "storyboard_locked": false,
-  "script_locked": false,
+  "source_ingest_complete": true,
+  "reference_analysis_complete": true,
+  "music_analysis_complete": true,
+  "lyrics_status_resolved": true,
+  "genre_authority_resolved": true,
+  "visual_approach_established": true,
+  "storyboard_locked": true,
+  "script_locked": true,
   "shot_packages_built": false,
   "shot_proofs_accepted": false,
   "fx_lock_verified": false,
@@ -19,5 +19,12 @@
   "archive_complete": false,
   "production_complete": false,
   "human_visual_approval": false,
-  "notes": "New native cinematic production, initialized from current main. Historical world and film masters unchanged. Source records are not proof of ingestion or stage completion."
+  "notes": "Retained locked same-scene directing records; no new review or raw media transfer asserted. This stage permits new text-generated review candidates only. Do not consume original still/score bytes before independent hash verification.",
+  "source_planning_record_inheritance": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "source_stage": "STORYBOARD_LOCKED",
+    "scope": "Previously analyzed same Scene 01 screenplay, storyboard, hero identity references and score cue map; inherited as production planning authority. Raw private source media have not been copied to the public repository; exact bytes must be reverified before any pixel/audio reuse."
+  },
+  "private_media_bytes_reverified": false
 }

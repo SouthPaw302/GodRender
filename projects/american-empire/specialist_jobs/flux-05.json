@@ -1,0 +1,14 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire",
+  "provider": "flux-cpu",
+  "public_input_and_outputs_approved": true,
+  "shot_id": "S06",
+  "generation_request_id": "b47684c3e592",
+  "seed": 270547,
+  "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Side profile of Claire with phone at ear, foreground curtain edge, midground face, distant Paris through rain-streaked glass.",
+  "source": {
+    "path": "projects/american-empire/specialist_jobs/flux-05.txt",
+    "sha256": "11d9d4609f1270f935f3825e47ae795c33a0c06e3f5117858f561ec06bc0b04d"
+  }
+}
