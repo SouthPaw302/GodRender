@@ -1,0 +1,83 @@
+name: AE Test 2 — complete remaining four shots
+run-name: AE Test 2 — remaining shots S05 S06 S07 S12
+on:
+  push:
+    branches: [song/american-empire]
+    paths: ['.github/workflows/ae-test2-complete-shots.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+jobs:
+  remaining:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        hero: [H03,H04,H06]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native boot and existing FX dependencies
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/american-empire
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-test2-director-${{ matrix.hero }}
+          run-id: 47999590294
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous
+      - name: Reuse verified spatial maps and execute missing shot directions
+        env:
+          HERO: ${{ matrix.hero }}
+        run: |
+          python - <<'PY'
+          import os, types, json
+          from pathlib import Path
+          p=Path('projects/american-empire/test2/preview.py')
+          code=p.read_text()
+          changes={
+              '("S01","S02","S03","S04","S08")':'("S01","S02","S03","S04","S08","S06")',
+              '"S08":2}':'"S08":2,"S06":5}',
+              'elif sid=="S08":':'elif sid=="S05":zoom=1.025+.025*ease(max(0,min(1,(t-25.3966)/5.5)))\n            elif sid=="S06":zoom=1.055;tx=(q-.5)*.035*W\n            elif sid=="S07":zoom=1.025;tx=(q-.5)*.010*W\n            elif sid=="S12":zoom=1.018;f=np.clip(f.astype(np.float32)*max(0,min(1,(80-t)/2.5)),0,255).astype(np.uint8)\n            elif sid=="S08":',
+          }
+          for old,new in changes.items():
+              assert code.count(old)==1,old
+              code=code.replace(old,new)
+          m=types.ModuleType('remaining_preview')
+          exec(compile(code,str(p),'exec'),m.__dict__)
+          m.PLAN['preview_shots']=['S05','S06','S07','S12']
+          root=Path(os.environ['RUNNER_TEMP'])
+          a=next(x for x in m.PLAN['assets'] if x['id']==os.environ['HERO'])
+          m.prepare(root/'plates',with_audio=False)
+          d=root/'previous'/'analysis'
+          receipt=json.loads((d/'analysis.json').read_text())
+          assert receipt['source_sha256']==a['sha256']
+          assert receipt['models']['depth-anything']['sha256']==m.sha(d/'depth.png')
+          assert receipt['models']['sam2']['sha256']==m.sha(d/'subject.png')
+          m.render(root/'plates'/a['file'],a,d,root/'remaining')
+          result=json.loads((root/'remaining'/'shots.json').read_text())
+          expected={s['id'] for s in m.PLAN['shots'] if s['hero']==a['id'] and s['id'] in m.PLAN['preview_shots']}
+          assert {r['shot'] for r in result}==expected
+          for r in result:
+              assert r['moving_frames']>0 and r['source_sha256']==a['sha256']
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-test2-remaining-${{ matrix.hero }}
+          path: ${{ runner.temp }}/remaining
+          if-no-files-found: error
+          retention-days: 7
