@@ -218,6 +218,7 @@ def mmaudio(config, source, request, output):
     import soundfile as sf
     import torch
     from huggingface_hub import constants, hf_hub_download
+    from huggingface_hub.utils import reset_sessions
     from mmaudio.eval_utils import all_model_cfg, generate, load_video
     from mmaudio.model.flow_matching import FlowMatching
     from mmaudio.model.networks import get_my_mmaudio
@@ -248,6 +249,7 @@ def mmaudio(config, source, request, output):
             download(item["source"], item["sha256"], target, item["bytes"])
     constants.HF_HUB_OFFLINE = True
     os.environ["HF_HUB_OFFLINE"] = "1"
+    reset_sessions()
     os.chdir(root)
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)

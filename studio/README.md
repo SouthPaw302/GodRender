@@ -116,3 +116,5 @@ Use the existing public specialist manifest, matching Studio asset, published so
 For RIFE and Real-ESRGAN, import and accept the candidate, then select **Add accepted derivative to Media** while the storyboard is locked. Assign the new asset when building shot packages. The package records the source hash and receipt.
 
 You can place accepted Fish S2 and MMAudio stems as cues for noncommercial evaluation. Assembling with one of these cues adds a separate `research-workprint.mp4` to **Media**, along with its local render receipt. Remove the research cues before assembling a cut for final QC or release.
+
+Built with Fish Audio. [Fish Audio Research License](https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md) · [MMAudio checkpoint terms](https://huggingface.co/hkchengrex/MMAudio)
