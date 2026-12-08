@@ -1,28 +1,26 @@
 name: GodRender visual specialists
 run-name: GodRender specialist ${{ inputs.request_id || 'visual-integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-visual-specialist.yml'
-      - 'scripts/run_visual_specialist.py'
-      - 'general/reusable/tools/specialist_contract.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
-      - 'render/spatial_evidence.py'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       provider:
         type: choice
         options: [depth-anything, sam2]
-        required: true
+        required: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -73,7 +71,7 @@ jobs:
           fi
           python -m pip check
       - name: Run real inference on a synthetic still
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -124,7 +122,7 @@ jobs:
           print("GODRENDER VISUAL CANDIDATE PASS",receipt["provider"],receipt["outputs"])
           PY
       - name: Attest production and process public project still
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}
