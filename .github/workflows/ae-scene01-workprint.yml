@@ -1,0 +1,204 @@
+name: AE Scene 01 full cinematic workprint
+run-name: AE Scene 01 — twelve animated shots and sound
+on:
+  push:
+    branches: [song/american-empire]
+    paths:
+      - 'projects/american-empire/SCENE01_WORKPRINT_PLAN.json'
+      - 'projects/american-empire/scene01_workprint.py'
+      - '.github/workflows/ae-scene01-workprint.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ae-scene01-workprint-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Boot and validate exact scene authority
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = song/american-empire
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/american-empire
+          python .godrender/os/general/reusable/tools/narrative_guard.py --branch "$GITHUB_REF_NAME"
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-scene01-flux-*
+          run-id: 47977658249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source/flux
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-scene01-spatial-*
+          run-id: 47979844534
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source/spatial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-scene01-dialogue-*
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source/dialogue
+      - name: Verify all image, depth, mask and dialogue bytes
+        run: python projects/american-empire/scene01_workprint.py prepare --source "$RUNNER_TEMP/source" --out "$RUNNER_TEMP/prepared"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-reviewed-inputs
+          path: ${{ runner.temp }}/prepared
+          retention-days: 7
+  render-shot:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shot: ["S01","S02","S03","S04","S05","S06","S07","S08","S09","S10","S11","S12"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-reviewed-inputs
+          path: ${{ runner.temp }}/input
+      - name: Native FX dependencies
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Render new shot with native spatial engine and localized Director FX
+        run: python projects/american-empire/scene01_workprint.py animate --source "$RUNNER_TEMP/input" --shot "${{ matrix.shot }}" --out "$RUNNER_TEMP/shot"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-shot-${{ matrix.shot }}
+          path: ${{ runner.temp }}/shot
+          if-no-files-found: error
+          retention-days: 14
+  sound:
+    needs: render-shot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: [{"id":"rain-exterior","shot":"S01","prompt":"Continuous realistic rain falling onto wet Paris zinc rooftops, distant subdued urban night traffic, no voices or music.","conditioned":true},{"id":"rain-interior","shot":"S03","prompt":"Soft rain heard through closed French apartment windows, quiet bedroom room tone, distant muted city ambience, no speech or music.","conditioned":true},{"id":"phone","shot":"S03","prompt":"A close mobile phone buzzing softly on a wooden bedside table in a quiet bedroom, short realistic vibration pulses, no speech or music.","conditioned":true},{"id":"thunder","shot":"S09","prompt":"A sudden distant thunder crack followed by low natural rolling thunder outside a closed apartment window, no speech or music.","conditioned":false}]
+    env:
+      PROVIDER: mmaudio
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-shot-${{ matrix.shot }}
+          path: ${{ runner.temp }}/shot
+      - name: Verify rendered input and prepare authorized environmental sound request
+        env:
+          SHOT: ${{ matrix.shot }}
+          CUE: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,shutil
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import require_opt_in,sha,JOB_SCHEMA
+          p=Path("projects/american-empire")
+          require_opt_in(json.loads((p/"OPERATING_ORDER.json").read_text()),"mmaudio")
+          cue=next(x for x in json.loads((p/"SCENE01_WORKPRINT_PLAN.json").read_text())["sound_cues"] if x["id"]==os.environ["CUE"])
+          shot=Path(os.environ["RUNNER_TEMP"])/"shot"
+          r=json.loads((shot/(cue["shot"]+".receipt.json")).read_text())
+          src=shot/(cue["shot"]+".mp4");assert sha(src)==r["video_sha256"] and r["frames"]>=62
+          work=p/"sfx_input";work.mkdir(exist_ok=True)
+          dst=work/"shot.mp4";shutil.copyfile(src,dst)
+          (work/"request.json").write_text(json.dumps({"schema":JOB_SCHEMA,"project_id":"american-empire","provider":"mmaudio","public_input_and_outputs_approved":True,"source":{"path":dst.as_posix(),"sha256":sha(dst)},"prompt":cue["prompt"],"conditioned":cue["conditioned"]}))
+          PY
+          request="$(printf '%s' "$GITHUB_SHA-${{ matrix.id }}" | sha256sum | cut -c1-32)"
+          echo "REQUEST=$request" >> "$GITHUB_ENV"
+          echo "HF_HOME=$RUNNER_TEMP/model-cache" >> "$GITHUB_ENV"
+      - name: Install pinned CPU MMAudio environment
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install numpy==1.26.4 huggingface-hub==0.36.0 Pillow==11.3.0
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1
+          printf '%s\n' 'torch==2.9.1+cpu' 'torchvision==0.24.1+cpu' 'torchaudio==2.9.1+cpu' > "$RUNNER_TEMP/cpu-constraints.txt"
+          revision="$(python -c 'from general.reusable.tools.specialist_contract import provider; print(provider("mmaudio")["engine_revision"])')"
+          engine="$RUNNER_TEMP/MMAudio"
+          git init "$engine"
+          git -C "$engine" fetch --depth=1 https://github.com/hkchengrex/MMAudio.git "$revision"
+          git -C "$engine" checkout --detach FETCH_HEAD
+          test "$(git -C "$engine" rev-parse HEAD)" = "$revision"
+          echo "EXTRA_ENGINE_REVISION=$revision" >> "$GITHUB_ENV"
+          python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" "$engine" open_clip_torch==2.29.0 soundfile==0.13.1 torchcodec==0.8.1 tensordict==0.10.0 timm==1.0.22
+          python -m pip check
+      - name: Generate actual environmental sound
+        run: timeout 28m python scripts/run_extra_specialist.py --provider mmaudio --project american-empire --manifest projects/american-empire/sfx_input/request.json --request "$REQUEST" --out "$RUNNER_TEMP/sound"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-sfx-${{ matrix.id }}
+          path: ${{ runner.temp }}/sound
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: [prepare, render-shot, sound]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-reviewed-inputs
+          path: ${{ runner.temp }}/input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-scene01-shot-*
+          path: ${{ runner.temp }}/shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-scene01-sfx-*
+          path: ${{ runner.temp }}/sound
+      - name: Native complete workprint assembly with dialogue and new environmental stems
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          for d in "$RUNNER_TEMP"/shards/ae-scene01-shot-*; do mv "$d" "$(dirname "$d")/${d##*shot-}"; done
+          python projects/american-empire/scene01_workprint.py finish --source "$RUNNER_TEMP/input" --shards "$RUNNER_TEMP/shards" --sound "$RUNNER_TEMP/sound" --out "$RUNNER_TEMP/final"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-new-cinematic-workprint
+          path: ${{ runner.temp }}/final/
+          retention-days: 30
+          if-no-files-found: error

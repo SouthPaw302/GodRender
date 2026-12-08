@@ -41,7 +41,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Create a native song production branch. Run ten FLUX candidates on CPU runners in locked timeline order. Existing approved stills may be copied and animated; prior finished movie footage is reference only. Preserve story, identity and score. No engine coding.",
-  "exact_next_action": "Generate and inspect source-hash-bound spatial candidates from actual FLUX artifacts. Keep shot packages unlocked until director selects suitable stills and verifies source media.",
+  "exact_next_action": "Run full 12-shot native spatial/FX workprint with seven dialogue cues and four MMAudio environmental sound candidates; inspect and correct continuity before private score mix and final review.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
@@ -63,10 +63,12 @@
     "qwen-tts-1.7b",
     "fish-s2",
     "depth-anything",
-    "sam2"
+    "sam2",
+    "mmaudio"
   ],
   "specialist_usage": {
     "flux-cpu": "noncommercial_evaluation",
-    "fish-s2": "noncommercial_evaluation"
+    "fish-s2": "noncommercial_evaluation",
+    "mmaudio": "noncommercial_evaluation"
   }
 }
