@@ -8,7 +8,7 @@ def prepare(shot,root,directory):
     root=Path(root).resolve();directory=Path(directory)
     records=shot.get("godot_inputs",{})
     if not isinstance(records,dict) or "source" not in records:raise ValueError("bound Godot shot needs source")
-    allowed={"source","depth","subject","analysis","window","lamp","phone","foreground","clean","bolt"}
+    allowed={"source","depth","subject","analysis","window","lamp","phone","foreground","clean","bolt","variant"}
     if set(records)-allowed:raise ValueError("unknown Godot input role")
     paths={}
     for role,row in records.items():
@@ -35,13 +35,19 @@ def prepare(shot,root,directory):
                 spatial.append(original)
             else:
                 spatial.append({"provider":ident,"source_sha256":source,"model_revision":row["model_revision"],"output_sha256":row["sha256"],"analysis_sha256":records["analysis"]["sha256"]})
+    variant=shot.get("reference_variant")
+    if ("variant" in paths)!=(variant is not None):raise ValueError("reference variant requires matching lineage")
+    if variant:
+        receipt=variant["receipt"];profile=provider("flux-edit-cpu")
+        expected={"schema":"godrender.flux-reference-edit.v1","provider":"flux-cpu","operation":"image_reference_edit","source_sha256":source,"output_sha256":records["variant"]["sha256"],"model_revision":profile["revision"],"engine_sha256":profile["engine_sha256"],"usage":"noncommercial_evaluation","original_preserved":True}
+        if any(receipt.get(k)!=v for k,v in expected.items()) or variant.get("review")!="environment_only" or not 0<shot.get("godot_parameters",{}).get("variant_weight",0)<=.5:raise ValueError("reference-conditioned asset lineage or treatment mismatch")
     params=shot.get("godot_parameters",{})
     if not isinstance(params,dict):raise ValueError("Godot parameters must be an object")
-    config={"paths":paths,"hashes":{k:v["sha256"] for k,v in records.items()},"parameters":params}
+    config={"paths":paths,"hashes":{k:v["sha256"] for k,v in records.items()},"parameters":params,"reference_variant":variant}
     path=directory/"bound_inputs.json";path.write_text(json.dumps(config,sort_keys=True))
     return path,config,spatial
 def verify(config,receipt_path):
     data=json.loads(Path(receipt_path).read_text())
     expected={k:v for k,v in config["hashes"].items() if k!="analysis"}
     if data.get("loaded_textures")!=expected or data.get("parameters")!=config["parameters"]:raise ValueError("native scene did not consume the exact bound inputs/parameters")
-    return {"loaded_textures":expected,"parameters":data["parameters"],"receipt_sha256":sha(receipt_path)}
+    return {"loaded_textures":expected,"parameters":data["parameters"],"receipt_sha256":sha(receipt_path),"reference_variant":config.get("reference_variant")}

@@ -1,0 +1,146 @@
+{
+  "schema": "godrender.caption-timing.v1",
+  "scene": "scene-01",
+  "timebase": "seconds",
+  "items": [
+    {
+      "id": "C01",
+      "start": 0.8,
+      "end": 3.6,
+      "speaker": null,
+      "text": "PARIS — 5:47 A.M.",
+      "shots": [
+        "S01"
+      ]
+    },
+    {
+      "id": "C02",
+      "start": 24.7,
+      "end": 27,
+      "speaker": "CLAIRE",
+      "text": "Daniel?",
+      "shots": [
+        "S05"
+      ],
+      "candidate": {
+        "provider": "fish-s2",
+        "request_id": "933f6e267a255dccb77570b9337c68d8",
+        "manifest": "projects/american-empire/dialogue_jobs/c02.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Unverified preset voice; reject if identity/gender/performance fails."
+      }
+    },
+    {
+      "id": "C03",
+      "start": 38.3,
+      "end": 42.8,
+      "speaker": "DANIEL",
+      "text": "You remember what I told you about continuity government?",
+      "shots": [
+        "S07"
+      ],
+      "candidate": {
+        "provider": "qwen-tts-1.7b",
+        "request_id": "799c033257c463c92b7128dde927c6dd",
+        "manifest": "projects/american-empire/dialogue_jobs/c03.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Ryan preset; verify duration and character performance."
+      }
+    },
+    {
+      "id": "C04",
+      "start": 45.1,
+      "end": 47.3,
+      "speaker": "CLAIRE",
+      "text": "That conspiracy theory?",
+      "shots": [
+        "S08"
+      ],
+      "candidate": {
+        "provider": "fish-s2",
+        "request_id": "afcb672f0fae220650922f32703170ab",
+        "manifest": "projects/american-empire/dialogue_jobs/c04.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Unverified preset voice; reject if identity/gender/performance fails."
+      }
+    },
+    {
+      "id": "C05",
+      "start": 48.2,
+      "end": 49.6,
+      "speaker": "DANIEL",
+      "text": "I was wrong.",
+      "shots": [
+        "S08"
+      ],
+      "candidate": {
+        "provider": "qwen-tts-1.7b",
+        "request_id": "212e61d1911c36e5863112aa9bf6815a",
+        "manifest": "projects/american-empire/dialogue_jobs/c05.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Ryan preset; verify duration and character performance."
+      }
+    },
+    {
+      "id": "C06",
+      "start": 50.5,
+      "end": 51.9,
+      "speaker": "CLAIRE",
+      "text": "About what?",
+      "shots": [
+        "S08"
+      ],
+      "candidate": {
+        "provider": "fish-s2",
+        "request_id": "6711085ed44e2aceffd72f6069ac7811",
+        "manifest": "projects/american-empire/dialogue_jobs/c06.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Unverified preset voice; reject if identity/gender/performance fails."
+      }
+    },
+    {
+      "id": "C07",
+      "start": 52.6,
+      "end": 57.7,
+      "speaker": "DANIEL",
+      "text": "It's not the government that survives the collapse.",
+      "shots": [
+        "S09"
+      ],
+      "candidate": {
+        "provider": "qwen-tts-1.7b",
+        "request_id": "504ead4d0c0805fd478bed124a7501cb",
+        "manifest": "projects/american-empire/dialogue_jobs/c07.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Ryan preset; verify duration and character performance."
+      }
+    },
+    {
+      "id": "C08",
+      "start": 66.2,
+      "end": 71.8,
+      "speaker": "DANIEL",
+      "text": "It's the government that was waiting for it.",
+      "shots": [
+        "S11"
+      ],
+      "candidate": {
+        "provider": "qwen-tts-1.7b",
+        "request_id": "d18e9cc46c04a0d311e3bd99591a67e8",
+        "manifest": "projects/american-empire/dialogue_jobs/c08.json",
+        "status": "candidate_needs_listening_review",
+        "voice_note": "Ryan preset; verify duration and character performance."
+      }
+    }
+  ],
+  "protected_event": {
+    "time": 58.35,
+    "rule": "No caption entrance or exit on the lightning/score structural turn."
+  },
+  "status": "working_locked_for_fx_proof",
+  "inherited_source": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "path": "projects/american-empire-act1/CAPTION_TIMING.json"
+  }
+}

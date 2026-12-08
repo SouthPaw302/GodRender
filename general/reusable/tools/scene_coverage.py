@@ -37,6 +37,9 @@ def required(shot,spatial=None):
         result.update({"media:source_images","media:authorized_source_images"})
         if "depth" in bound:result.update({"specialist:depth-anything","media:depth_25d"})
         if "subject" in bound:result.add("specialist:sam2")
+    if shot.get("reference_variant"):
+        if "variant" not in bound:raise ValueError("reference variant texture missing")
+        result.update({"specialist:flux-edit-cpu","media:generated_stills"})
     if shot.get("source_specialist"):
         provider=shot["source_specialist"]["request"]["provider"]
         from .specialist_contract import GENERATION_PROVIDERS,DERIVATIVE_OUTPUTS
@@ -98,6 +101,9 @@ def receipt(plan,shot,render_receipt,spatial=None,root=ROOT):
             if bound.get("loaded_textures")!=expected or bound.get("parameters")!=shot.get("godot_parameters",{}):raise ValueError("bound scene texture/parameter consumption missing")
             if render_receipt.get("source_sha256")!=expected["source"]:raise ValueError("native source binding mismatch")
             proven.update({"media:source_images","media:authorized_source_images"})
+            if shot.get("reference_variant"):
+                if bound.get("reference_variant")!=shot["reference_variant"] or not 0<bound["parameters"].get("variant_weight",0)<=.5:raise ValueError("FLUX reference derivative not consumed")
+                proven.update({"specialist:flux-edit-cpu","media:generated_stills"})
     if shot.get("model_choice") is not None:
         from .scene_planner import verify_choice
         if not verify_choice(shot) or render_receipt.get("model_choice")!=shot["model_choice"] or not render_receipt.get("godot_input_consumption"):raise ValueError("model plan was not consumed")

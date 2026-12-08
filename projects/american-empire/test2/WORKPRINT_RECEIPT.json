@@ -1,0 +1,62 @@
+{
+  "schema": "godrender.test2.workprint.receipt.v1",
+  "status": "full_workprint_technical_pass_full_scene_creative_review_pending",
+  "preview_acceptance": {
+    "scope": "previous two excerpts only",
+    "user_statement": "That is a really good edit. Move on."
+  },
+  "source_runs": [
+    47999590294,
+    48001341983
+  ],
+  "assembly_recovery_run": 48000940142,
+  "shots": 12,
+  "frames": 1920,
+  "duration_seconds": 80,
+  "fps": 24,
+  "resolution": [
+    1280,
+    720
+  ],
+  "audio": {
+    "mix": "existing verified preview mix, no music replacement",
+    "tracks": [
+      "score",
+      "claire",
+      "daniel",
+      "rain",
+      "phone_buzz",
+      "thunder"
+    ],
+    "peak_dbfs": -1.5,
+    "mean_dbfs": -22.5,
+    "caption_cues": 8
+  },
+  "outputs": [
+    {
+      "name": "GodRender_Test2_Scene01_WORKPRINT.mp4",
+      "drive_url": "https://drive.google.com/file/d/13cvnY-hMzY-cgr_RfY1aJrzSyhFXFJWv/view?usp=drivesdk",
+      "sha256": "3f303a00eb429a2a6c53e2def7031a2160720bc06c6b67bff4f635d52a51dd58",
+      "drive_hash_verified": true,
+      "size": "25302504"
+    },
+    {
+      "name": "GodRender_Test2_Scene01_MULTITRACK.mkv",
+      "drive_url": "https://drive.google.com/file/d/1xJ2nKB-32qb1qBh9wXlMWUt40z_uEtFy/view?usp=drivesdk",
+      "sha256": "7788180ad760d1aadc39ce5b52f2d6f1c691143421016ee54dd9787568a98917",
+      "drive_hash_verified": true,
+      "size": "54463285"
+    },
+    {
+      "name": "GodRender_Test2_Scene01_CONTACT.jpg",
+      "drive_url": "https://drive.google.com/file/d/1Jdxd_nQw000q9smxt5Jt3j6Fo-H9HI_5/view?usp=drivesdk",
+      "sha256": "dd0214e1e38a366467c114a645159aaa59ab00c9d9cce3dbe2cb2a3ee4e50bab",
+      "drive_hash_verified": true,
+      "size": "242561"
+    }
+  ],
+  "review": {
+    "sampled_frames": "one frame per shot inspected; original artwork identity consistent",
+    "limitations": "Full motion and listening review and final Director FX acceptance pending. No global FX added to approved shots. Not final master."
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "schema": "godrender.test2.preview.v1",
+  "scope": "User explicitly authorized public staging of verified six original PNGs. Two moving excerpt proofs only; no final assembly or FX lock. Keep original Drive archive unchanged; score and prepared separate audio remain private for local preview mux.",
+  "source_commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+  "archive_sha256": "c61b33e809b3fdb9ce4a668d66ac99c77ef65cd99e2c911ff167bff56e9c2a40",
+  "accepted_movie_sha256": "599e21039c303e287d8e729af46209132b5273bbf9ef2f760925563d931eb71e",
+  "plates_sha256": "11eec6498b9ff50a06150a38a72fcbb42edab64bd172232c539608034f439c85",
+  "audio_sha256": "94aedb8de27984b53cac29bb8b22c1d02f1dc805437b388ce9cbdaf8c72ee4c4",
+  "assets": [
+    {
+      "id": "H01",
+      "file": "hero01_paris.png",
+      "sha256": "53873926e63b6142dc0e2f668b45fd9aa081428561fd43c8e1de1766893dc438",
+      "archive_member": "canonical_hero_aliases/hero01_paris.png",
+      "sift_inliers": [
+        687,
+        577
+      ],
+      "subject_box": null,
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "H02",
+      "file": "hero02_phone.png",
+      "sha256": "a3b7ed6f8049afa11386385c14ebf3a096dccdc6965fe55d2d4e5689b9111947",
+      "archive_member": "canonical_hero_aliases/hero02_phone.png",
+      "sift_inliers": [
+        990,
+        855
+      ],
+      "subject_box": [
+        0.1,
+        0.14,
+        0.68,
+        0.83
+      ],
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "H03",
+      "file": "hero03_answer.png",
+      "sha256": "71b3067cf818805c6f2ea2d0525f6f46a69094c5aa3f690465f985284288aa12",
+      "archive_member": "loose_assets/noir_dawn_claire_s_rainy_paris_call.png",
+      "sift_inliers": [
+        909,
+        988
+      ],
+      "subject_box": [
+        0.13,
+        0.01,
+        0.63,
+        0.86
+      ],
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "H04",
+      "file": "hero04_warning.png",
+      "sha256": "d36133fd75d3cdc4e2c3df726de5a824eb0c51f24760963a2bd7b959db41931d",
+      "archive_member": "canonical_hero_aliases/hero04_warning.png",
+      "sift_inliers": [
+        840,
+        897
+      ],
+      "subject_box": [
+        0.18,
+        0,
+        0.67,
+        1
+      ],
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "H05",
+      "file": "hero05_lightning.png",
+      "sha256": "9b7f7d45fd95bd472797c412b5cf8d26a421777d31bb0642eb0efec4a95d7197",
+      "archive_member": "canonical_hero_aliases/hero05_lightning.png",
+      "sift_inliers": [
+        747,
+        866
+      ],
+      "subject_box": [
+        0.27,
+        0.01,
+        0.56,
+        0.93
+      ],
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "id": "H06",
+      "file": "hero06_isolation.png",
+      "sha256": "867d85899c6953834ed7659550b02b836fb7a146bb38b20b080612c4d185c8e6",
+      "archive_member": "loose_assets/rainy_paris_reflections_at_dawn.png",
+      "sift_inliers": [
+        669,
+        1061
+      ],
+      "subject_box": [
+        0.12,
+        0.04,
+        0.63,
+        1
+      ],
+      "dimensions": [
+        1672,
+        941
+      ]
+    }
+  ],
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "id": "S01",
+      "hero": "H01",
+      "start": 0,
+      "end": 6,
+      "direction": "full exterior, lateral near architecture 4% maximum, near and far rain and skyline haze",
+      "frames": 144
+    },
+    {
+      "id": "S02",
+      "hero": "H01",
+      "start": 6,
+      "end": 12,
+      "direction": "warm windows push 4–5%, depth separation, rain crossfade",
+      "frames": 144
+    },
+    {
+      "id": "S03",
+      "hero": "H02",
+      "start": 12,
+      "end": 18,
+      "direction": "phone foreground, push toward phone at 12.50s, protect bed and Claire",
+      "frames": 144
+    },
+    {
+      "id": "S04",
+      "hero": "H02",
+      "start": 18,
+      "end": 24,
+      "direction": "room reveal toward practical, restrained amber variation",
+      "frames": 144
+    },
+    {
+      "id": "S05",
+      "hero": "H03",
+      "start": 24,
+      "end": 31,
+      "direction": "phone-to-ear hold, 2–3% push after line",
+      "frames": 168
+    },
+    {
+      "id": "S06",
+      "hero": "H03",
+      "start": 31,
+      "end": 38,
+      "direction": "3–4% lateral profile separation, settle before warning",
+      "frames": 168
+    },
+    {
+      "id": "S07",
+      "hero": "H04",
+      "start": 38,
+      "end": 45,
+      "direction": "warning profile held, reflection and city motion",
+      "frames": 168
+    },
+    {
+      "id": "S08",
+      "hero": "H04",
+      "start": 45,
+      "end": 52,
+      "direction": "listening detail; push after 48.2s line ends; settle before 50.5s",
+      "frames": 168
+    },
+    {
+      "id": "S09",
+      "hero": "H05",
+      "start": 52,
+      "end": 59,
+      "direction": "locked silhouette, reveal baked bolt at 58.35s; localized falloff",
+      "frames": 168
+    },
+    {
+      "id": "S10",
+      "hero": "H05",
+      "start": 59,
+      "end": 66,
+      "direction": "aftermath, window and room decay, optional 2% pullback",
+      "frames": 168
+    },
+    {
+      "id": "S11",
+      "hero": "H06",
+      "start": 66,
+      "end": 73,
+      "direction": "hold original reflection, gentle dawn lift",
+      "frames": 168
+    },
+    {
+      "id": "S12",
+      "hero": "H06",
+      "start": 73,
+      "end": 80,
+      "direction": "final hold, fade 77.50–80.00",
+      "frames": 168
+    }
+  ],
+  "preview_shots": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S08",
+    "S09",
+    "S10",
+    "S11"
+  ],
+  "status": "authorized_plate_staging_ready_preview_pending",
+  "staging": {
+    "authorization": "I give you permission to make them public. Don't worry about that",
+    "mode": "Git SHA-verified binary chunks on song branch",
+    "bytes": 15869751,
+    "archive_sha256": "11eec6498b9ff50a06150a38a72fcbb42edab64bd172232c539608034f439c85",
+    "parts": 21,
+    "score_mix": "private local prepared audio, mux after verified rendered clips"
+  }
+}

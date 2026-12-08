@@ -1,0 +1,335 @@
+{
+  "schema": "godrender.video-script.v1",
+  "locked": true,
+  "based_on_storyboard": true,
+  "target_fps": 24,
+  "duration_seconds": 80,
+  "total_frames": 1920,
+  "basis": [
+    "storyboard",
+    "music_analysis",
+    "current_user_direction"
+  ],
+  "entries": [
+    {
+      "shot_id": "S01",
+      "start_frame": 0,
+      "end_frame": 143,
+      "production_mode": "living_scene",
+      "story_action": "Establish rain-soaked pre-dawn Paris.",
+      "visual_media": "H01 canonical hero, wide exterior.",
+      "animation_behavior": "Visible restrained multi-plane 2.5D with independent exterior rain, wet-surface response and distant haze.",
+      "motion_regions": [
+        "foreground roof/architectural edge",
+        "exterior rain",
+        "wet roof highlights",
+        "distant haze"
+      ],
+      "protected_regions": [
+        "architectural ink linework",
+        "major skyline silhouettes"
+      ],
+      "music_cues": [
+        "opening noir texture",
+        "first restrained motif"
+      ],
+      "lyric_cue": null,
+      "transition": "hard cut"
+    },
+    {
+      "shot_id": "S02",
+      "start_frame": 144,
+      "end_frame": 287,
+      "production_mode": "living_scene",
+      "story_action": "Move attention from city scale toward isolated warm windows.",
+      "visual_media": "H01 canonical hero, source-derived tighter crop/reframe.",
+      "animation_behavior": "Depth-aware push with relative foreground/background displacement; local wet reflection shimmer only on plausible surfaces.",
+      "motion_regions": [
+        "foreground architecture",
+        "midground facades",
+        "distant skyline",
+        "wet surfaces"
+      ],
+      "protected_regions": [
+        "building edges",
+        "window geometry"
+      ],
+      "music_cues": [
+        "68 BPM pulse establishes",
+        "subtle harmonic pressure"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S03",
+      "start_frame": 288,
+      "end_frame": 431,
+      "production_mode": "living_scene",
+      "story_action": "The ringing phone intrudes into Claire's room.",
+      "visual_media": "H02 canonical hero with phone foreground, Claire midground and window background.",
+      "animation_behavior": "Three-plane parallax; rain constrained to window/outside; localized phone/lamp glow breathing.",
+      "motion_regions": [
+        "phone foreground",
+        "window glass",
+        "outside rain",
+        "practical light spill"
+      ],
+      "protected_regions": [
+        "Claire face/body",
+        "phone silhouette",
+        "bedroom linework"
+      ],
+      "music_cues": [
+        "measured pulse continues under phone foreground",
+        "controlled tension"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S04",
+      "start_frame": 432,
+      "end_frame": 575,
+      "production_mode": "living_scene",
+      "story_action": "Reveal the room and Claire waking into alertness.",
+      "visual_media": "H02 canonical hero, source-derived room reveal.",
+      "animation_behavior": "Restrained depth move plus subtle curtain/foreground motion; rain remains outside/window-bound.",
+      "motion_regions": [
+        "foreground furnishing/curtain",
+        "window glass",
+        "outside rain",
+        "practical light spill"
+      ],
+      "protected_regions": [
+        "Claire face",
+        "Claire hands",
+        "phone",
+        "room architecture"
+      ],
+      "music_cues": [
+        "slow suspense pulse",
+        "harmonic pressure remains restrained"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S05",
+      "start_frame": 576,
+      "end_frame": 743,
+      "production_mode": "living_scene",
+      "story_action": "Claire answers the call: Daniel?",
+      "visual_media": "H03 canonical hero.",
+      "animation_behavior": "Window-only rain/glass motion, minimal hair/curtain movement outside the face mask, local warm/cool light response.",
+      "motion_regions": [
+        "window glass",
+        "outside rain",
+        "loose hair edges",
+        "curtain edge",
+        "practical light"
+      ],
+      "protected_regions": [
+        "Claire face",
+        "Claire hands",
+        "phone",
+        "core body silhouette"
+      ],
+      "music_cues": [
+        "pulse under first captioned line",
+        "score remains subordinate to dialogue text"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S06",
+      "start_frame": 744,
+      "end_frame": 911,
+      "production_mode": "living_scene",
+      "story_action": "Hold on Claire as the warning begins.",
+      "visual_media": "H03 canonical hero, source-derived profile/window crop.",
+      "animation_behavior": "Foreground/midground/background parallax made visually legible; reflection behavior limited to glass.",
+      "motion_regions": [
+        "foreground hair/curtain",
+        "window reflection",
+        "outside city haze"
+      ],
+      "protected_regions": [
+        "Claire facial features",
+        "phone",
+        "ink contour lines"
+      ],
+      "music_cues": [
+        "harmonic tension deepens near 34.25s section turn",
+        "pulse remains steady"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S07",
+      "start_frame": 912,
+      "end_frame": 1079,
+      "production_mode": "living_scene",
+      "story_action": "Daniel asks whether Claire remembers his continuity-government warning.",
+      "visual_media": "H04 canonical hero.",
+      "animation_behavior": "Foreground obstruction moves independently; Claire stays rigid; background city and haze move on deeper planes.",
+      "motion_regions": [
+        "foreground obstruction/curtain",
+        "window/glass",
+        "background haze",
+        "practical light"
+      ],
+      "protected_regions": [
+        "Claire face",
+        "Claire hands",
+        "phone",
+        "core silhouette"
+      ],
+      "music_cues": [
+        "revelation build begins",
+        "deeper harmonic tension"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S08",
+      "start_frame": 1080,
+      "end_frame": 1247,
+      "production_mode": "living_scene",
+      "story_action": "Claire dismisses it as conspiracy; Daniel says he was wrong.",
+      "visual_media": "H04 canonical hero, source-derived listening/detail crop.",
+      "animation_behavior": "Tension driven by foreground, glass/reflection and localized light rather than camera shake.",
+      "motion_regions": [
+        "foreground obstruction",
+        "glass reflection",
+        "light spill",
+        "distant city"
+      ],
+      "protected_regions": [
+        "Claire face",
+        "phone",
+        "architectural linework"
+      ],
+      "music_cues": [
+        "tension continues rising",
+        "hold space for rapid caption exchange"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S09",
+      "start_frame": 1248,
+      "end_frame": 1415,
+      "production_mode": "living_scene",
+      "story_action": "Lightning reveals Claire and Paris as Daniel says the government does not merely survive collapse.",
+      "visual_media": "H05 canonical hero.",
+      "animation_behavior": "Readable depth layers plus a motivated light event that brightens room/glass coherently; exterior rain remains outside.",
+      "motion_regions": [
+        "foreground room edge",
+        "window glass",
+        "outside rain",
+        "city haze",
+        "lightning-driven illumination"
+      ],
+      "protected_regions": [
+        "Claire silhouette",
+        "face/anatomy",
+        "window geometry",
+        "ink linework"
+      ],
+      "music_cues": [
+        "build toward structural turn at 58.35s",
+        "synchronize lightning/revelation near 58.35s"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S10",
+      "start_frame": 1416,
+      "end_frame": 1583,
+      "production_mode": "living_scene",
+      "story_action": "The flash decays and the implication settles.",
+      "visual_media": "H05 canonical hero, source-derived closer aftermath crop.",
+      "animation_behavior": "Local light decay, residual window rain and depth haze; no shake or full-frame wobble.",
+      "motion_regions": [
+        "window rain",
+        "light decay",
+        "background haze"
+      ],
+      "protected_regions": [
+        "Claire silhouette",
+        "room linework",
+        "window frame"
+      ],
+      "music_cues": [
+        "post-revelation harmonic turn",
+        "controlled light-event decay"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S11",
+      "start_frame": 1584,
+      "end_frame": 1751,
+      "production_mode": "living_scene",
+      "story_action": "Claire stands isolated as Daniel reveals that another government was waiting to replace the system.",
+      "visual_media": "H06 canonical hero.",
+      "animation_behavior": "Glass reflection, rain and distant haze move independently with near-locked camera and restrained light breathing.",
+      "motion_regions": [
+        "glass reflection",
+        "window rain",
+        "distant haze",
+        "practical light"
+      ],
+      "protected_regions": [
+        "Claire face/body",
+        "primary reflection identity",
+        "window geometry"
+      ],
+      "music_cues": [
+        "cold aftermath bed",
+        "final revelation held without musical overstatement"
+      ],
+      "lyric_cue": null,
+      "transition": "cut"
+    },
+    {
+      "shot_id": "S12",
+      "start_frame": 1752,
+      "end_frame": 1919,
+      "production_mode": "living_scene",
+      "story_action": "Hold on the aftermath and fade toward black.",
+      "visual_media": "H06 canonical hero, source-derived final hold.",
+      "animation_behavior": "Minimal glass/rain/haze motion and source-local light breathing; controlled fade only at the end.",
+      "motion_regions": [
+        "glass reflection",
+        "window rain",
+        "distant haze",
+        "practical light"
+      ],
+      "protected_regions": [
+        "Claire identity",
+        "ink linework",
+        "window architecture"
+      ],
+      "music_cues": [
+        "aftermath thins toward 79.74s",
+        "score fades from 77.5s to picture end"
+      ],
+      "lyric_cue": null,
+      "transition": "fade_to_black"
+    }
+  ],
+  "inherited_storyboard": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "source_stage": "STORYBOARD_LOCKED",
+    "scope": "Previously analyzed same Scene 01 screenplay, storyboard, hero identity references and score cue map; inherited as production planning authority. Raw private source media have not been copied to the public repository; exact bytes must be reverified before any pixel/audio reuse."
+  }
+}

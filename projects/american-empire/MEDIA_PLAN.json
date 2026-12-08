@@ -1,0 +1,17 @@
+{
+  "schema": "godrender.media-plan.v1",
+  "selected_capabilities": [
+    "generated_stills"
+  ],
+  "user_approach_established": true,
+  "production_mode": "hybrid",
+  "production_mode_authority": "current_user_direction_and_inherited_same_scene_storyboard",
+  "production_mode_locked": true,
+  "bootstrap_note": "FLUX generation selected by user; native media readiness and review are not yet attested.",
+  "inherited_planning": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "source_stage": "STORYBOARD_LOCKED",
+    "scope": "Previously analyzed same Scene 01 screenplay, storyboard, hero identity references and score cue map; inherited as production planning authority. Raw private source media have not been copied to the public repository; exact bytes must be reverified before any pixel/audio reuse."
+  }
+}

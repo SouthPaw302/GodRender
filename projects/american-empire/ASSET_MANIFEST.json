@@ -1,0 +1,183 @@
+{
+  "schema": "godrender.asset-manifest.v1",
+  "assets": [
+    {
+      "id": "ae-flux-01",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "e678201f5ae984c10ab8814f73ac239dfb2333767417396aa7b8429b54147dae",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16131046671",
+      "shot_ids": [
+        "S01"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "bf297644f074b4bed21d6e7e7ecf1bbc",
+        "runner_artifact": "ae-scene01-flux-01-bf297644f074b4bed21d6e7e7ecf1bbc"
+      },
+      "director_review": "usable exterior candidate"
+    },
+    {
+      "id": "ae-flux-02",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "0117337f05d4f056f4dcd3d3e7c97fe671aefe02d6823a55f407dba852f263a6",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16130942465",
+      "shot_ids": [
+        "S02"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "f96600dbec05c398aff83a85bc719f9b",
+        "runner_artifact": "ae-scene01-flux-02-f96600dbec05c398aff83a85bc719f9b"
+      },
+      "director_review": "usable exterior detail candidate"
+    },
+    {
+      "id": "ae-flux-03",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "8529c7e938b37fa91a0c7977d2d6a22ea0f0ee886155fb3c59bdc0c0626baa94",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16131812364",
+      "shot_ids": [
+        "S03",
+        "S04"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "08439b3b7b188d249813f4a41f28f54d",
+        "runner_artifact": "ae-scene01-flux-03-08439b3b7b188d249813f4a41f28f54d"
+      },
+      "director_review": "usable phone foreground/sleep candidate"
+    },
+    {
+      "id": "ae-flux-04",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "fa6240b913161c05fdcae3931741ef36647f12c871be996adfdd8ced23c75c26",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16130988986",
+      "shot_ids": [
+        "S05"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "2c20e52d2c278a56e5e6175a8d434693",
+        "runner_artifact": "ae-scene01-flux-04-2c20e52d2c278a56e5e6175a8d434693"
+      },
+      "director_review": "usable answer candidate"
+    },
+    {
+      "id": "ae-flux-05",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "80a671463f3fc3da5422d8dafcff27ee793bfd7d45fb42fca27c4efd60222c54",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16131016607",
+      "shot_ids": [
+        "S06"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "b47684c3e592216dd8ea56db18ddd9ba",
+        "runner_artifact": "ae-scene01-flux-05-b47684c3e592216dd8ea56db18ddd9ba"
+      },
+      "director_review": "usable closer angle; face turned toward camera"
+    },
+    {
+      "id": "ae-flux-06",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "4c40e425cf63ac797920dc0a28a2540cd93ff2e400c3a825f4ebef3aed56fe19",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16130642827",
+      "shot_ids": [
+        "S07"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "aad15cd82e1df3b43e1255fe9f1dae03",
+        "runner_artifact": "ae-scene01-flux-06-aad15cd82e1df3b43e1255fe9f1dae03"
+      },
+      "director_review": "phone lowered; review action mismatch"
+    },
+    {
+      "id": "ae-flux-07",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "8e5b61cada08a15c6211db2fd4059b8cdc5c5cc37a5b6b6e6c700c4e0005e286",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16130283472",
+      "shot_ids": [
+        "S08"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "517ce68dfd057ff96c04600639aaefa6",
+        "runner_artifact": "ae-scene01-flux-07-517ce68dfd057ff96c04600639aaefa6"
+      },
+      "director_review": "phone at ear; usable listening candidate"
+    },
+    {
+      "id": "ae-flux-08",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "2f68e5fcdea49aab5b3c841485cd5a2328b302b7edad0ee2b2941018b0704e24",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16131836813",
+      "shot_ids": [
+        "S09"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "141939d6fa2428bb5b55d40fd64fe6c0",
+        "runner_artifact": "ae-scene01-flux-08-141939d6fa2428bb5b55d40fd64fe6c0"
+      },
+      "director_review": "seated instead of standing; lightning baked into plate"
+    },
+    {
+      "id": "ae-flux-09",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "53c10fe572eb9e0a155a378bc2fb4ad2ef734ef890aebe0696277a2dd751fb94",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16130103926",
+      "shot_ids": [
+        "S10"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "dcfb9230795cac20da19783df3cc20a7",
+        "runner_artifact": "ae-scene01-flux-09-dcfb9230795cac20da19783df3cc20a7"
+      },
+      "director_review": "lightning still visible; aftermath mismatch"
+    },
+    {
+      "id": "ae-flux-10",
+      "origin": "generated",
+      "kind": "generated_still",
+      "lifecycle_status": "candidate",
+      "sha256": "046d8bf673769ba8359793c8fb868d5c1011d93e775ce8243e0f8b680fa018f8",
+      "uri": "https://github.com/SouthPaw302/GodRender/actions/runs/47977658249/artifacts/16129979427",
+      "shot_ids": [
+        "S11",
+        "S12"
+      ],
+      "provenance": {
+        "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+        "request_id": "cbf0bdd63774ec31fb9ef7e224cd3698",
+        "runner_artifact": "ae-scene01-flux-10-cbf0bdd63774ec31fb9ef7e224cd3698"
+      },
+      "director_review": "seated with no clear ghosted reflection; final isolation mismatch"
+    }
+  ],
+  "source_catalog": {
+    "repo": "SouthPaw302/GodRender",
+    "commit": "84a543ad715169ccd6cdba39ac124b1229b4d536",
+    "path": "worlds/american-empire/MEDIA_INVENTORY.json"
+  },
+  "media_copy_status": "not_ingested_by_native_project"
+}

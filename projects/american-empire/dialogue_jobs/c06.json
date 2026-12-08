@@ -1,0 +1,10 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire",
+  "provider": "fish-s2",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire/dialogue_jobs/c06.txt",
+    "sha256": "c98e2453125d38ed8c3696b99fa661ed9801ad9399b4447a63dc6f32af965a92"
+  }
+}
