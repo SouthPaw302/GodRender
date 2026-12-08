@@ -141,9 +141,10 @@ def execute(job):
         if evidence:record["source_specialist"]=evidence
         input_root=root
     elif mode=="godot":
-        record["scene"]=str(job.get("scene") or "")
-        if Path(record["scene"]).parts[:3]!=("projects",pid,"godot"):
-            raise ValueError("the Godot scene must belong to the selected production")
+        from render.illustration_stage import SCENE
+        record["scene"]=str(job.get("scene") or SCENE)
+        if record["scene"]!=SCENE and Path(record["scene"]).parts[:3]!=("projects",pid,"godot"):
+            raise ValueError("select the reusable illustration stage or a project-scoped Godot scene")
         input_root=ROOT
     else:
         raise ValueError("unknown shot renderer")
@@ -157,12 +158,17 @@ def execute(job):
             doc["audio_controls"]=audio_controls
     output=base.PROJECT_ROOT/pid/"rendered_shots"/shot_id/jid
     output.mkdir(parents=True,exist_ok=False)
+    if mode=="godot" and aid:
+        import godot_stage
+        input_root,usage=godot_stage.bind(pid,job,record,package,output,fps=fps)
+    elif mode=="godot" and (record["scene"].startswith("worlds/illustration-stage/") or job.get("depth_request") or job.get("mask_request") or job.get("model_options")):
+        raise ValueError("native source-conditioned rendering requires a locked source asset")
     manifest=output/"source_manifest.json"
     manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
     manifest_load(manifest,input_root,scene_root=Path(current["engine_root"]))
     spatial={}
     for field, provider in (("depth_request","depth-anything"), ("mask_request","sam2")):
-        if job.get(field):
+        if job.get(field) and mode!="godot":
             if mode!="still_fx":
                 raise ValueError("reviewed spatial inputs can only be used on still proofs")
             spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])

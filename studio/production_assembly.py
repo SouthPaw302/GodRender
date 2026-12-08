@@ -75,6 +75,13 @@ def approved_pictures(pid, project_dir, entries, requirements):
             receipt=_read(path,{})
             if receipt.get("video_sha256") != asset["sha256"] or receipt.get("shot") != shot:
                 raise ValueError(f"render receipt did not produce the approved shot: {shot}")
+            consumption=receipt.get("source_specialist_consumption")
+            if consumption:
+                from render.specialist_consumption import expected_source
+                matching=[_asset(row.get("asset_id")) for row in package.get("media_evidence",[]) if row.get("sha256")==consumption.get("output_sha256")]
+                if len(matching)!=1 or not matching[0]:raise ValueError("consumed specialist source no longer in shot package")
+                source_binding=specialist_jobs.approved_source(pid,matching[0])
+                if expected_source({"source_specialist":source_binding})!=consumption:raise ValueError("specialist source provenance changed")
             for spatial in receipt.get("spatial_inputs", []):
                 _,live=specialist_jobs.approved_visual(pid,spatial["request_id"],spatial["provider"],receipt["source_sha256"])
                 if live!=spatial:

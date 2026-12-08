@@ -25,7 +25,16 @@ def prepare(shot,root,directory):
             if role not in paths:continue
             row=evidence.get("models",{}).get(ident,{})
             if row.get("sha256")!=records[role]["sha256"] or row.get("model_revision")!=provider(ident)["revision"]:raise ValueError("spatial model or artifact binding mismatch: "+ident)
-            spatial.append({"provider":ident,"source_sha256":source,"model_revision":row["model_revision"],"output_sha256":row["sha256"],"analysis_sha256":records["analysis"]["sha256"]})
+            original=row.get("receipt")
+            if original is not None:
+                from general.reusable.tools.specialist_contract import IMAGE_OUTPUTS,verify_receipt
+                import tempfile
+                if original.get("provider")!=ident or original.get("source_sha256")!=source or original.get("outputs",{}).get(IMAGE_OUTPUTS[ident])!=row["sha256"]:raise ValueError("reviewed sidecar provenance mismatch")
+                with tempfile.TemporaryDirectory() as tmp:
+                    shutil.copyfile(paths[role],Path(tmp)/IMAGE_OUTPUTS[ident]);verify_receipt(original,original,Path(tmp))
+                spatial.append(original)
+            else:
+                spatial.append({"provider":ident,"source_sha256":source,"model_revision":row["model_revision"],"output_sha256":row["sha256"],"analysis_sha256":records["analysis"]["sha256"]})
     params=shot.get("godot_parameters",{})
     if not isinstance(params,dict):raise ValueError("Godot parameters must be an object")
     config={"paths":paths,"hashes":{k:v["sha256"] for k,v in records.items()},"parameters":params}
