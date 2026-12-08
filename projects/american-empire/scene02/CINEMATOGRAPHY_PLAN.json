@@ -1,0 +1,131 @@
+{
+  "schema": "godrender.scene02.cinematography.v1",
+  "authority": "Director requested stronger camera choreography and FX before Scene 03",
+  "purpose": "Native background/camera and FX candidates; not character-motion acceptance",
+  "source_run": 48039243143,
+  "stock_motion_run": 48175539661,
+  "locked_audio": true,
+  "locked_frames": 2304,
+  "shots": [
+    {
+      "id": "S01",
+      "zoom_from": 1.1,
+      "zoom_to": 1.17,
+      "cx0": 0.48,
+      "cy0": 0.5,
+      "cx1": 0.535,
+      "cy1": 0.49,
+      "depth_shift": 0.038
+    },
+    {
+      "id": "S02",
+      "zoom_from": 1.12,
+      "zoom_to": 1.2,
+      "cx0": 0.455,
+      "cy0": 0.49,
+      "cx1": 0.505,
+      "cy1": 0.5,
+      "depth_shift": 0.036
+    },
+    {
+      "id": "S03",
+      "zoom_from": 1.12,
+      "zoom_to": 1.23,
+      "cx0": 0.49,
+      "cy0": 0.48,
+      "cx1": 0.545,
+      "cy1": 0.54,
+      "depth_shift": 0.028
+    },
+    {
+      "id": "S04",
+      "zoom_from": 1.08,
+      "zoom_to": 1.19,
+      "cx0": 0.5,
+      "cy0": 0.49,
+      "cx1": 0.535,
+      "cy1": 0.52,
+      "depth_shift": 0.042
+    },
+    {
+      "id": "S05",
+      "zoom_from": 1.1,
+      "zoom_to": 1.27,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.592,
+      "cy1": 0.48,
+      "depth_shift": 0.064
+    },
+    {
+      "id": "S06",
+      "zoom_from": 1.36,
+      "zoom_to": 1.55,
+      "cx0": 0.58,
+      "cy0": 0.5,
+      "cx1": 0.66,
+      "cy1": 0.48,
+      "depth_shift": 0.072
+    },
+    {
+      "id": "S07",
+      "zoom_from": 1.11,
+      "zoom_to": 1.23,
+      "cx0": 0.48,
+      "cy0": 0.49,
+      "cx1": 0.462,
+      "cy1": 0.47,
+      "depth_shift": 0.028
+    },
+    {
+      "id": "S08",
+      "zoom_from": 1.05,
+      "zoom_to": 1.065,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.506,
+      "cy1": 0.5,
+      "depth_shift": 0.01
+    },
+    {
+      "id": "S09",
+      "zoom_from": 1.11,
+      "zoom_to": 1.22,
+      "cx0": 0.5,
+      "cy0": 0.49,
+      "cx1": 0.572,
+      "cy1": 0.5,
+      "depth_shift": 0.044
+    },
+    {
+      "id": "S10",
+      "zoom_from": 1.08,
+      "zoom_to": 1.16,
+      "cx0": 0.47,
+      "cy0": 0.49,
+      "cx1": 0.51,
+      "cy1": 0.52,
+      "depth_shift": 0.03
+    },
+    {
+      "id": "S11",
+      "zoom_from": 1.09,
+      "zoom_to": 1.17,
+      "cx0": 0.49,
+      "cy0": 0.5,
+      "cx1": 0.52,
+      "cy1": 0.53,
+      "depth_shift": 0.032
+    },
+    {
+      "id": "S12",
+      "zoom_from": 1.1,
+      "zoom_to": 1.16,
+      "cx0": 0.48,
+      "cy0": 0.5,
+      "cx1": 0.535,
+      "cy1": 0.5,
+      "depth_shift": 0.038
+    }
+  ]
+}
