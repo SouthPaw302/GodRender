@@ -75,6 +75,13 @@ def approved_pictures(pid, project_dir, entries, requirements):
             receipt=_read(path,{})
             if receipt.get("video_sha256") != asset["sha256"] or receipt.get("shot") != shot:
                 raise ValueError(f"render receipt did not produce the approved shot: {shot}")
+            consumption=receipt.get("source_specialist_consumption")
+            if consumption:
+                from render.specialist_consumption import expected_source
+                matching=[_asset(row.get("asset_id")) for row in package.get("media_evidence",[]) if row.get("sha256")==consumption.get("output_sha256")]
+                if len(matching)!=1 or not matching[0]:raise ValueError("consumed specialist source no longer in shot package")
+                source_binding=specialist_jobs.approved_source(pid,matching[0])
+                if expected_source({"source_specialist":source_binding})!=consumption:raise ValueError("specialist source provenance changed")
             for spatial in receipt.get("spatial_inputs", []):
                 _,live=specialist_jobs.approved_visual(pid,spatial["request_id"],spatial["provider"],receipt["source_sha256"])
                 if live!=spatial:
@@ -198,18 +205,28 @@ def assemble(pid,*,width:int=1280,height:int=720):
     assembly["source_audio_sha256"]=audio_asset["sha256"]
     if mix_evidence:assembly["specialist_mix"]=mix_evidence
     if captions:assembly["captions"]=captions[1]
+    from render.film_consumption import reconcile
+    from general.reusable.tools.execution_ledger import record_film_consumption
+    assembly["film_consumption"]=reconcile(video=output,shots=[row[3] for row in pictures],stems=[row for _,row in stems],captions=captions[1] if captions else None,audio_present=bool(audio),subtitle_present=bool(captions))
+    import scene_orchestration
+    assembly["orchestration_consumption"]=scene_orchestration.verify_film(pid,assembly["film_consumption"])
+    ledger_path=project_dir/"PRODUCTION_EXECUTION_LEDGER.json"
+    with base.LOCK:
+        record_film_consumption(ledger_path,assembly["film_consumption"],output,project=pid)
     if research:
         _write(folder/"research_receipt.json", assembly | {"schema":"godrender.research-workprint.v1",
                                                           "usage":"noncommercial_evaluation"})
     with base.LOCK:
         base.STATE["assets"].append(asset);base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:];base.save_state()
     if research:
+        production_project._git_commit_paths(engine,[ledger_path],"Record research assembly consumption evidence")
+        production_project._clear_guard_marker(engine)
         return {**status(pid), "research_workprint":True, "asset":base.public_asset(asset)}
     from native_workspaces import status as native_status
     assembly["source_sha"]=native_status(pid).get("head")
     assembly["engine_sha"]=current.get("main_commit")
     assembly_path=project_dir/"ASSEMBLY.json";_write(assembly_path,assembly);state["assembly_complete"]=True;state["assembly_asset_id"]=out_id;state["assembly_sha256"]=digest;_write(project_dir/"PROJECT_STATE.json",state)
-    commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json"],"Record verified production assembly");production_project._clear_guard_marker(engine)
+    commit=production_project._git_commit_paths(engine,[assembly_path,project_dir/"PROJECT_STATE.json",ledger_path],"Record verified production assembly");production_project._clear_guard_marker(engine)
     brain_status = brain_evidence.assembly(pid, assembly)
     return {**status(pid),"commit":commit,"asset":base.public_asset(asset),"drive_brain_status":brain_status}
 def status(pid):

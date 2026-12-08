@@ -57,6 +57,51 @@ def summary(path):
     data=load(path);out={}
     for (comp,subject),events in _groups(data).items():out[f"{comp}:{subject}"]=[e.get("stage") for e in events]
     return {"schema":data.get("schema"),"project":data.get("project"),"subjects":out,"verification_errors":verify_ledger(path)}
+def record_coverage(path,*,plan,shot,receipt,video,spatial=None,project=None):
+    """Record an exact shot revision only after actual output and coverage reconciliation."""
+    from .scene_coverage import receipt as reconcile,digest,validate
+    proven=reconcile(plan,shot,receipt,spatial)
+    if proven!=receipt.get("scene_coverage") or sha256_file(video)!=proven["video_sha256"]:
+        raise ValueError("cannot record coverage without matching rendered bytes")
+    selected=validate(plan,shot,spatial)
+    data=load(path,project)
+    scope=shot["id"]+"@"+proven["plan_sha256"]+"@"+proven["video_sha256"]
+    evidence={"shot_id":shot["id"],"plan_sha256":proven["plan_sha256"],"inventory_sha256":proven["inventory_sha256"],"video_sha256":proven["video_sha256"],"coverage_sha256":digest(proven)}
+    current={(e.get("subject"),e.get("stage")) for e in data["events"] if e.get("component")=="scene_coverage"}
+    for key in sorted(selected):
+        subject=scope+"@"+key
+        for stage in ("selected","executed","consumed"):
+            if (subject,stage) not in current:
+                data["events"].append({"component":"scene_coverage","subject":subject,"stage":stage,"at":_now(),"actor":"verified_native_render","consumer":shot["id"],"evidence":evidence,"metadata":{"capability":key},"required_execution":True,"required_consumption":True,"reason":None})
+    save(path,data)
+    verify_coverage(path,proven)
+    return proven
+
+def verify_coverage(path,coverage):
+    data=load(path)
+    prefix=coverage["shot"]+"@"+coverage["plan_sha256"]+"@"+coverage["video_sha256"]+"@"
+    from .scene_coverage import digest
+    groups={}
+    for row in data["events"]:
+        if row.get("component")=="scene_coverage" and row.get("subject","").startswith(prefix):
+            if row.get("evidence",{}).get("coverage_sha256")!=digest(coverage):raise ValueError("scene ledger evidence mismatch")
+            groups.setdefault(row["subject"][len(prefix):],set()).add(row["stage"])
+    if set(groups)!=set(coverage["executed_and_consumed"]) or not groups or any(stages!={"selected","executed","consumed"} for stages in groups.values()):
+        raise ValueError("scene ledger incomplete for exact shot revision")
+    return True
+
+def record_film_consumption(path,film,video,*,project=None):
+    if sha256_file(video)!=film["film_sha256"]:raise ValueError("film ledger output bytes changed")
+    data=load(path,project)
+    current={(e.get("subject"),e.get("stage")) for e in data["events"] if e.get("component")=="film_specialist"}
+    for item in film["specialist_consumption"]:
+        subject=film["film_sha256"]+"@"+item["provider"]+"@"+item["request_id"]+"@"+item["role"]
+        for stage in ("selected","executed","consumed"):
+            if (subject,stage) not in current:
+                data["events"].append({"component":"film_specialist","subject":subject,"stage":stage,"at":_now(),"actor":"verified_film_assembly","consumer":"film","evidence":item|{"film_sha256":film["film_sha256"]},"metadata":{},"required_execution":True,"required_consumption":True,"reason":None})
+    save(path,data)
+    return film
+
 def main():
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("init");p.add_argument("--ledger",required=True);p.add_argument("--project")

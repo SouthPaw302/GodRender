@@ -256,6 +256,14 @@
     {
       "path": "general/reusable/intelligence/MODEL_REGISTRY.json",
       "role": "model_inventory"
+    },
+    {
+      "path": "general/reusable/tools/scene_planner.py",
+      "role": "scene_orchestration"
+    },
+    {
+      "path": "general/reusable/intelligence/SCENE_PLANNER_PROFILE.json",
+      "role": "scene_orchestration"
     }
   ],
   "purpose": "Critical files whose exact current-main hashes are attested at every agent-session bootstrap. The bootstrap materializes the entire main branch, not only this list.",

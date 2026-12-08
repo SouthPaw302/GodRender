@@ -358,6 +358,45 @@
       "engine_revision": "dd3417bdc5072487e8d3b2e2e631de29eefd3c23",
       "license": "Fish Audio Research License",
       "license_url": "https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md"
+    },
+    {
+      "id": "flux-edit-cpu",
+      "state": "runner_candidate",
+      "benchmark_run": null,
+      "model": "rupeshs/flux3-image-klein-int4-ov",
+      "revision": "3a667e7e53b2dc2256ff362cb9b32a6f2c460029",
+      "capability": "generated_stills",
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/cpu-generation/probe.py",
+      "engine_revision": "10ed947f16cd35479a1d202be4e1309e243fd767",
+      "engine_sha256": "aaf1f54faabef559fad22849200e0e80ef6895f0045deb7c019043ff250b50c6",
+      "engine_url": "https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py",
+      "license": "FLUX Kommunity License",
+      "license_url": "https://huggingface.co/rupeshs/flux3-image-klein-int4-ov/blob/3a667e7e53b2dc2256ff362cb9b32a6f2c460029/LICENSE.md",
+      "usage_note": "Noncommercial evaluation only. Reference-conditioned inference proven on original Paris source assets; reusable worker requires validation. Preserve originals and review each candidate.",
+      "components": {
+        "flux3_ov.json": "97e6f1815bc2b269dafb1885c2c3399d45d0206eea1f6e96c841f2a0f9e9b93a",
+        "text_encoder/openvino_model.bin": "560ecfd5e2dccd1ad7514d24a0c0113929afe007595a35b7ff73686056a15717",
+        "text_encoder/openvino_model.xml": "b630069f325484d5b0be255a97b0923460e5b8e46b74916c69709081cef6b077",
+        "tokenizer/chat_template.jinja": "24a1eb036569714fc3efe7908495159c19ac5138f652c9e524475e40ce87d716",
+        "tokenizer/tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+        "tokenizer/tokenizer_config.json": "41b547760c91ef9c9824cb89ad95659747eb904a644f12e5ed473de59620853e",
+        "transformer/openvino_model.bin": "33762f8e976d5bc9eec2ce1bc7bc20d3fb42b2ec41c4453ce1150176e4f0f23c",
+        "transformer/openvino_model.xml": "24d7484a9ccfd2e8ad79afa585b12ce5a9de79a4f4a7b1d92d6b448a919955e9",
+        "vae_decoder/openvino_model.bin": "29300e69d14ec82d439ffdc9464c6b57d5d42dc7d917fb22e2eb4ae7ce220000",
+        "vae_decoder/openvino_model.xml": "cc56f6f219ab3d476eab1a17ebb96663e30adb644b035e2a24ac2b97fb0ec9f9",
+        "vae_encoder/openvino_model.bin": "d882a13c3e71d3227d2a370e1db2a11d8ee8dbdaa0591841760fc5cca4f7b7d8",
+        "vae_encoder/openvino_model.xml": "a276ba71335a0324ead2bb614df92ce053bf58de2d02b12932b14f665e4edca3"
+      },
+      "model_bytes": 5624454447,
+      "operation": "reference_image_edit",
+      "edit_profile": {
+        "max_pixels": 1048576,
+        "min_side": 256,
+        "max_side": 1536,
+        "multiple": 16,
+        "default_long_side": 1024
+      }
     }
   ]
 }

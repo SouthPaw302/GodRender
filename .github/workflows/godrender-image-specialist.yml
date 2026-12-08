@@ -84,14 +84,16 @@ jobs:
           project=os.environ["PROJECT"]
           folder=Path("projects",project)
           def load(name):return json.loads((folder/name).read_bytes())
-          require_opt_in(load("OPERATING_ORDER.json"),"flux-cpu")
+          path=project_path(project,os.environ["MANIFEST"],{".json"})
+          spec=json.loads(Path(path).read_bytes())
+          provider_id=spec.get("provider")
+          if provider_id not in {"flux-cpu","flux-edit-cpu"}:raise SystemExit("not a registered FLUX operation")
+          require_opt_in(load("OPERATING_ORDER.json"),provider_id)
           if load("PROJECT_STATE.json").get("stage") not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"}:
               raise SystemExit("FLUX requires a locked storyboard or shot packages")
           if "generated_stills" not in load("MEDIA_PLAN.json").get("selected_capabilities",[]):
               raise SystemExit("FLUX requires selected generated_stills capability")
-          path=project_path(project,os.environ["MANIFEST"],{".json"})
-          spec=json.loads(Path(path).read_bytes())
-          source,_=manifest(spec,project,"flux-cpu")
+          source,_=manifest(spec,project,provider_id)
           if spec["shot_id"] not in {row["shot_id"] for row in load("SCRIPT.json").get("entries",[])}:
               raise SystemExit("FLUX request must identify a locked storyboard shot")
           for name in (path,source):

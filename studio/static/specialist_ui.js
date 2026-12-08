@@ -47,8 +47,8 @@
       const selected = at('[data-provider]').value;
       const kind = selected === 'whisper-cpu' ? 'audio/' : ['rife','mmaudio','mmaudio-44k'].includes(selected) ? 'video/' : 'image/';
       const select = at('[data-source]');
-      const generated = ['flux-cpu','wan-cpu','ltx-cpu'].includes(selected);
-      const restricted = ['flux-cpu','ltx-cpu','fish-s2','mmaudio','mmaudio-44k'].includes(selected);
+      const generated = ['flux-cpu','flux-edit-cpu','wan-cpu','ltx-cpu'].includes(selected);
+      const restricted = ['flux-cpu','flux-edit-cpu','ltx-cpu','fish-s2','mmaudio','mmaudio-44k'].includes(selected);
       const visible = {text:['qwen-tts','qwen-tts-1.7b','ace-step','fish-s2'].includes(selected), generated,
         qwen:selected.startsWith('qwen-tts'),score:selected==='ace-step',sam:selected==='sam2',rife:selected==='rife',
         mmaudio:selected.startsWith('mmaudio'),restricted};
@@ -58,7 +58,7 @@
       requests.replaceChildren();
       if (generated) call('generated.status').then(data => {
         if (at('[data-provider]').value !== selected) return;
-        const capability = selected === 'flux-cpu' ? 'generated_stills' : 'generated_continuation';
+        const capability = ['flux-cpu','flux-edit-cpu'].includes(selected) ? 'generated_stills' : 'generated_continuation';
         for (const item of data.requests.filter(x => x.status === 'requested' && x.capability === capability))
           requests.add(new Option(item.shot_id + ' · ' + item.prompt, item.id));
       }).catch(error => message.textContent=error.message);
@@ -112,7 +112,7 @@
     button('[data-submit]', 'Stage approved input', async () => {
       const id = at('[data-provider]').value;
       const settings = {};
-      if (['flux-cpu','wan-cpu','ltx-cpu'].includes(id)) settings.seed = at('[data-seed]').valueAsNumber;
+      if (['flux-cpu','flux-edit-cpu','wan-cpu','ltx-cpu'].includes(id)) settings.seed = at('[data-seed]').valueAsNumber;
       if (id.startsWith('qwen-tts')) settings.language = at('[data-language]').value;
       if (id === 'ace-step') Object.assign(settings,{bpm:at('[data-bpm]').valueAsNumber,keyscale:at('[data-key]').value.trim()});
       if (id === 'sam2') settings.box_xyxy = at('[data-box]').value.split(',').map(value => value.trim() ? Number(value) : null);
@@ -235,7 +235,7 @@
     for (const decision of ['accepted', 'rejected']) {
       button('[data-actions]', decision === 'accepted' ? 'Accept candidate' : 'Reject candidate', async () => {
         if (!verifiedResult) throw new Error('Import a verified candidate first.');
-        if (['wan-cpu','ltx-cpu','flux-cpu'].includes(verifiedResult.receipt.provider))
+        if (['wan-cpu','ltx-cpu','flux-cpu','flux-edit-cpu'].includes(verifiedResult.receipt.provider))
           throw new Error('Review registered generation through the shot’s Generated media controls.');
         const instruction = prompt('Record the reason for your review decision.');
         if (!instruction?.trim()) return;
@@ -252,7 +252,7 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','ltx-cpu':'LTX short motion','flux-cpu':'FLUX Klein generated still','qwen-tts':'Qwen narration (0.6B)','qwen-tts-1.7b':'Qwen narration (1.7B)','ace-step':'ACE-Step instrumental score','fish-s2':'Fish S2 dialogue (research)','mmaudio':'MMAudio 16 kHz (research)','mmaudio-44k':'MMAudio 44.1 kHz (research)','rife':'RIFE frame interpolation','real-esrgan':'Real-ESRGAN 4× upscaling'};
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','ltx-cpu':'LTX short motion','flux-cpu':'FLUX Klein generated still','flux-edit-cpu':'FLUX Klein reference image variation','qwen-tts':'Qwen narration (0.6B)','qwen-tts-1.7b':'Qwen narration (1.7B)','ace-step':'ACE-Step instrumental score','fish-s2':'Fish S2 dialogue (research)','mmaudio':'MMAudio 16 kHz (research)','mmaudio-44k':'MMAudio 44.1 kHz (research)','rife':'RIFE frame interpolation','real-esrgan':'Real-ESRGAN 4× upscaling'};
       for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && ['runner_candidate','research_runner'].includes(item.state)))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;

@@ -27,7 +27,7 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 def _prefix(provider_id):
     if provider_id in contract.EXTRA_PROVIDERS:
         return actions.ROOT + "/actions/workflows/godrender-extra-specialists.yml"
-    if provider_id == contract.FLUX_PROVIDER:
+    if provider_id in contract.FLUX_PROVIDERS:
         return actions.ROOT + "/actions/workflows/godrender-image-specialist.yml"
     if provider_id == "ace-step":
         return actions.ROOT + "/actions/workflows/godrender-score-specialist.yml"
@@ -139,6 +139,12 @@ def prepare(pid, args):
         if digest!=asset.get("sha256"):
             raise ValueError("selected asset bytes no longer match its approved hash")
         suffix=source.suffix.lower()
+        if provider_id==contract.FLUX_EDIT_PROVIDER:
+            if asset.get("origin")=="generated" and asset.get("creative_status")!="accepted":raise ValueError("review the generated reference before deriving variants")
+            from scripts.run_image_specialist import reference_size,source_dimensions
+            fields["edit_size"]=fields.get("edit_size") or reference_size(source)
+            target=contract.edit_media(fields["edit_size"]);w,h=source_dimensions(source)
+            if abs((target["width"]/target["height"])/(w/h)-1)>.04:raise ValueError("reference edit must preserve source aspect ratio")
     prefix=f"projects/{pid}/specialists"
     source_path=f"{prefix}/inputs/{digest}{suffix}"
     spec=fields | {"schema":contract.JOB_SCHEMA,"project_id":pid,"provider":provider_id,
@@ -223,6 +229,7 @@ def submit(pid, args):
         job["source_usage"]=source_usage
     if generation_provider:
         job.update({key:spec[key] for key in contract.GENERATION_FIELDS})
+    if provider_id==contract.FLUX_EDIT_PROVIDER:job["edit_size"]=spec["edit_size"]
     if provider_id in contract.AUDIO_RESULTS:
         job.update({key:spec[key] for key in contract.AUDIO_FIELDS[provider_id]})
     if provider_id == "rife":
@@ -312,7 +319,7 @@ def retrieve(pid, request):
     result = {"receipt":receipt, "review":json.loads(review_path.read_bytes()) if review_path.is_file() else None}
     if job["provider"] in contract.MOTION_PROVIDERS:
         return result
-    if job["provider"]==contract.FLUX_PROVIDER:
+    if job["provider"] in contract.FLUX_PROVIDERS:
         return result | {"image_name":contract.FLUX_OUTPUT,"image_base64":base64.b64encode((results/contract.FLUX_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.AUDIO_RESULTS:
         return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii")}
@@ -373,7 +380,9 @@ def register_motion(pid, request_id):
 
 
 def register_still(pid, request_id):
-    return _register_generation(pid, request_id, contract.FLUX_PROVIDER)
+    _,job=_read_job(pid,request_id)
+    if job["provider"] not in contract.FLUX_PROVIDERS:raise ValueError("select a verified FLUX image candidate")
+    return _register_generation(pid,request_id,job["provider"])
 
 
 def _register_generation(pid, request_id, provider_id):
@@ -397,7 +406,7 @@ def _register_generation(pid, request_id, provider_id):
         media = motion_metadata(source)
     else:
         from scripts.run_image_specialist import image_metadata
-        media = image_metadata(source)
+        media = image_metadata(source,contract.edit_media(job["edit_size"])) if provider_id==contract.FLUX_EDIT_PROVIDER else image_metadata(source)
     if media!=receipt.get("media"):
         raise ValueError("local media decode differs from the GitHub receipt")
     digest=receipt["outputs"][output_name]
@@ -425,7 +434,7 @@ def _register_generation(pid, request_id, provider_id):
                    "created_at":base.now(),"updated_at":base.now(),"metadata":metadata,
                    "sha256":digest,"kind":"runner_workprint","creative_status":"needs_review",
                    "specialist_request_id":request_id,"specialist_receipt_sha256":receipt_hash}
-            if provider_id==contract.FLUX_PROVIDER or job.get("source_usage")=="noncommercial_evaluation":
+            if provider_id in contract.FLUX_PROVIDERS or job.get("source_usage")=="noncommercial_evaluation":
                 asset["usage"]="noncommercial_evaluation"
             base.STATE["assets"].append(asset)
             base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
@@ -492,3 +501,22 @@ def register_derivative(pid, request_id):
         base.STATE["assets"] = base.STATE["assets"][-base.MAX_ASSETS:]
         base.save_state()
     return {"asset":base.public_asset(asset), "receipt":receipt}
+
+
+def approved_source(pid,asset):
+    """Bind an accepted generated/derived asset to the already imported specialist receipt."""
+    request=asset.get("specialist_request_id")
+    if not request:return None
+    if asset.get("project")!=pid or asset.get("creative_status")!="accepted":raise PermissionError("specialist source needs current creative acceptance")
+    _,job=_read_job(pid,request)
+    provider_id=job["provider"]
+    if provider_id not in {*contract.GENERATION_PROVIDERS,*contract.DERIVATIVE_OUTPUTS}:raise ValueError("not a reusable specialist asset")
+    directory=_directory(pid)/request
+    receipt_path=directory/"receipt.json";receipt=json.loads(receipt_path.read_bytes())
+    if contract.sha(receipt_path)!=asset.get("specialist_receipt_sha256"):raise ValueError("asset receipt changed")
+    job=job|{"run_id":receipt["run_id"]}
+    contract.verify_receipt(receipt,job,directory)
+    name=next(iter(contract.result_files(provider_id)))
+    if receipt["outputs"][name]!=asset["sha256"] or contract.sha(Path(asset["local_path"]))!=asset["sha256"]:raise ValueError("specialist source bytes changed")
+    from general.reusable.tools.scene_coverage import digest
+    return {"request":job,"receipt":receipt,"receipt_document_sha256":digest(receipt),"receipt_file_sha256":contract.sha(receipt_path),"asset_sha256":asset["sha256"],"creative_status":"accepted","usage":asset.get("usage")}

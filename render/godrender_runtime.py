@@ -57,7 +57,7 @@ def godot_scene(scene, source_root=ROOT):
         raise ValueError("native Godot project or scene is missing")
     return project, path
 
-def manifest_load(path, input_root):
+def manifest_load(path, input_root, *, scene_root=ROOT):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("schema") != SCHEMA:
         raise ValueError("unknown manifest schema")
@@ -88,7 +88,7 @@ def manifest_load(path, input_root):
             if not path.is_file() or len(str(media.get("sha256", ""))) != 64 or sha256(path) != media["sha256"]:
                 raise ValueError("missing or hash-mismatched source for " + name)
         if shot["mode"] == "godot":
-            godot_scene(shot.get("scene", ""))
+            godot_scene(shot.get("scene", ""),scene_root)
         effects = shot.get("fx_ids", [])
         if not isinstance(effects, list) or len(effects) > 12 or not all(isinstance(x, str) for x in effects):
             raise ValueError("invalid FX list")
@@ -123,6 +123,8 @@ def manifest_assets(data):
             yield shot.get("image") or shot["video"]
         for record in shot.get("spatial", {}).values():
             yield record
+        for record in shot.get("godot_inputs",{}).values():
+            yield record
 
 def check_fx(effects):
     from general.reusable.fx_v2.executor import FXExecutor
@@ -133,7 +135,7 @@ def check_fx(effects):
             raise ValueError("transition FX cannot run as per-frame FX: " + e)
     return fx
 
-def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timing=False):
+def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timing=False, scene_root=ROOT):
     import cv2
     import numpy as np
     from general.reusable.fx_v2.runtime import FXContext
@@ -163,10 +165,13 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     capture = None
     source_fps = None
     temp_godot = None
+    bound_receipt=None;bound_spatial=[];native_changed=0;native_first=None
     coverage = (data.get("scene_coverage") or {}).get(shot["id"])
     if coverage is not None:
         from general.reusable.tools.scene_coverage import validate
         validate(coverage,shot,spatial)
+    from render.specialist_consumption import verify_source
+    source_evidence=verify_source(shot,input_root)
     if mode == "still_fx":
         src = within(input_root, shot["image"]["path"])
         source = cv2.imread(str(src), cv2.IMREAD_COLOR)
@@ -193,13 +198,21 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             raise RuntimeError("Godot graphical software renderer is absent; refusing silent still fallback")
         import tempfile
         temp_godot = tempfile.TemporaryDirectory()
-        project, scene = godot_scene(shot["scene"])
+        project, scene = godot_scene(shot["scene"],scene_root)
         target = Path(temp_godot.name) / "godot.avi"
+        env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"}
+        if shot.get("godot_inputs"):
+            from render.native_scene_inputs import prepare,verify
+            config_path,bound_config,bound_spatial=prepare(shot,input_root,target.parent)
+            consumed=target.parent/"scene_consumption.json"
+            env.update(GODRENDER_SCENE_CONFIG=str(config_path),GODRENDER_SCENE_RECEIPT=str(consumed))
         cmd = ["xvfb-run","-a","-s","-screen 0 1920x1080x24","godot", "--rendering-method","gl_compatibility","--path", str(project), "--write-movie", str(target),
                "--fixed-fps", str(fps), "--quit-after", str(total), str(scene)]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False, env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"})
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False, env=env)
         if result.returncode or not target.is_file():
             raise RuntimeError("Godot movie render failed: " + (result.stderr or result.stdout)[-1300:])
+        if shot.get("godot_inputs"):
+            bound_receipt=verify(bound_config,consumed)
         capture = cv2.VideoCapture(str(target))
         if not capture.isOpened():
             raise RuntimeError("Godot produced unreadable movie")
@@ -223,7 +236,10 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                     if not read_ok:
                         raise RuntimeError(f"missing input frame {required_index} for frame {i}/{total} from {mode}")
                     source_index += 1
-                frame = decoded
+                frame = decoded.copy()
+                if mode=="godot":
+                    if native_first is None:native_first=frame.copy()
+                    elif np.mean(cv2.absdiff(native_first,frame))>.25:native_changed+=1
             elif camera_hold:
                 frame = source.copy()
             elif move:
@@ -292,7 +308,17 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
                "source_main_sha":current_godrender_commit()}
     if mode=="godot":
+        if native_changed==0:raise RuntimeError("Godot supplied no independent graphical motion before post FX")
         receipt["godot_graphical_output"] = True
+        receipt["godot_pre_fx_moving_frames"]=native_changed
+        if bound_receipt:
+            receipt["godot_input_consumption"]=bound_receipt
+            receipt["source_sha256"]=bound_receipt["loaded_textures"]["source"]
+            receipt["spatial_inputs"]=bound_spatial
+            if shot.get("model_choice") is not None:receipt["model_choice"]=shot["model_choice"]
+    if source_evidence:
+        receipt["source_specialist_consumption"]=source_evidence
+        if source_evidence.get("usage"):receipt["usage"]=source_evidence["usage"]
     if camera_hold:
         receipt["camera"] = "hold"
     if move:
@@ -310,6 +336,9 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     if coverage is not None:
         from general.reusable.tools.scene_coverage import receipt as coverage_receipt
         receipt["scene_coverage"] = coverage_receipt(coverage,shot,receipt,spatial)
+    if coverage is not None:
+        from general.reusable.tools.execution_ledger import record_coverage
+        record_coverage(out/"PRODUCTION_EXECUTION_LEDGER.json",plan=coverage,shot=shot,receipt=receipt,video=result_path,spatial=spatial)
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
@@ -390,6 +419,12 @@ def assemble(data, input_root, shards, target):
              "fixture":data.get("fixture", False),"transitions_executed":executed_transitions}
     if mix_evidence:receipt["specialist_mix"]=mix_evidence
     if data.get("captions"):receipt["captions"]=data["captions"]
+    from render.film_consumption import reconcile
+    from general.reusable.tools.execution_ledger import record_film_consumption
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(output)],timeout=30))
+    kinds={s.get("codec_type") for s in probe.get("streams",[])}
+    receipt["film_consumption"]=reconcile(video=output,shots=checked,stems=data.get("audio_stems"),captions=data.get("captions"),audio_present="audio" in kinds,subtitle_present="subtitle" in kinds)
+    record_film_consumption(target/"PRODUCTION_EXECUTION_LEDGER.json",receipt["film_consumption"],output)
     if data.get("usage") == "noncommercial_evaluation":receipt["usage"]=data["usage"]
     (target/"render_receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     (target/"BRAIN_OUTBOX.json").write_text(json.dumps({"schema":"godrender.brain-proof.v1","film_receipt":receipt,"publication":"PENDING_VERIFIED_DRIVE_CREDENTIALS"},indent=2)+"\n")
