@@ -1,0 +1,678 @@
+{
+  "schema": "godrender.scene02.production.v1",
+  "source_commit": "7bd6bc3ffe771b66939ed4edcf4de0afec16ad6d",
+  "source_authority": "Drive Act I / Generated Images; AE_SANDBOX_ARCHIVE_MANIFEST.csv",
+  "duration": 96,
+  "fps": 24,
+  "frames": 2304,
+  "width": 1600,
+  "height": 900,
+  "score": {
+    "name": "Synchronized Silence.wav",
+    "sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+    "range": [
+      0,
+      96
+    ],
+    "private": true
+  },
+  "assets": [
+    {
+      "id": "A01",
+      "file": "claire_s_rainy_paris_vigil.png",
+      "sha256": "7ee96ebe5ea4ab06ad6afe6c2e701188b943d06bccee4182aa59b8ee1978aac7",
+      "bytes": 2186675,
+      "subject_box": [
+        0.1,
+        0.02,
+        0.65,
+        0.99
+      ],
+      "windows": [
+        [
+          0.52,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.76,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [
+        [
+          0,
+          0.13,
+          0.12,
+          0.59
+        ]
+      ],
+      "system": 0,
+      "parts": 3,
+      "flux": true
+    },
+    {
+      "id": "A02",
+      "file": "rainy_paris_apartment_with_a_cyan_signal.png",
+      "sha256": "84c6c263bf8539498b136e3a4d72a1e4c4b247195e7bd47582c95965fffd6d06",
+      "bytes": 2261193,
+      "subject_box": [
+        0.15,
+        0.02,
+        0.63,
+        0.99
+      ],
+      "windows": [
+        [
+          0.53,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.76,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [
+        [
+          0.045,
+          0.38,
+          0.13,
+          0.49
+        ]
+      ],
+      "system": 1,
+      "parts": 4,
+      "flux": true
+    },
+    {
+      "id": "A03",
+      "file": "rainy_paris_night_claire_and_the_glowing_device.png",
+      "sha256": "88bbef40381b3abab1bb3e7190ebca8e74490d1f3ff9a06632fc5a86f42f6bc4",
+      "bytes": 1978679,
+      "subject_box": [
+        0.14,
+        0.02,
+        0.72,
+        0.99
+      ],
+      "windows": [
+        [
+          0.54,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.76,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [
+        [
+          0.71,
+          0.84,
+          0.87,
+          0.97
+        ]
+      ],
+      "system": 1,
+      "parts": 3,
+      "flux": false
+    },
+    {
+      "id": "A04",
+      "file": "synchronized_cyan_in_rainy_paris.png",
+      "sha256": "87067c5b99fb271949dec508ef89ef741d6e2cb1bbac4aad9f94dc4a5f79d073",
+      "bytes": 2093050,
+      "subject_box": [
+        0.15,
+        0.02,
+        0.58,
+        0.81
+      ],
+      "windows": [
+        [
+          0.5,
+          0.01,
+          0.69,
+          0.77
+        ],
+        [
+          0.72,
+          0.01,
+          0.9,
+          0.77
+        ]
+      ],
+      "devices": [
+        [
+          0,
+          0.38,
+          0.19,
+          0.82
+        ],
+        [
+          0.94,
+          0.24,
+          0.999,
+          0.57
+        ],
+        [
+          0.85,
+          0.43,
+          0.91,
+          0.58
+        ],
+        [
+          0.16,
+          0.8,
+          0.34,
+          0.91
+        ]
+      ],
+      "system": 2,
+      "parts": 3,
+      "flux": true
+    },
+    {
+      "id": "A05",
+      "file": "rainy_paris_lightsynchronized.png",
+      "sha256": "6093438b85524259b17ef44a564a61a4e49fa43024bb1beadf17b14a1ec84f60",
+      "bytes": 2408773,
+      "subject_box": [
+        0.1,
+        0.02,
+        0.6,
+        0.99
+      ],
+      "windows": [
+        [
+          0.51,
+          0.01,
+          0.74,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 3,
+      "parts": 4,
+      "flux": true
+    },
+    {
+      "id": "A06",
+      "file": "rainy_paris_reverie.png",
+      "sha256": "28b8537f02c0679defee43b19715b843134183bef4f39c55bc60c6ec9588c845",
+      "bytes": 2364317,
+      "subject_box": [
+        0.04,
+        0.14,
+        0.49,
+        0.99
+      ],
+      "windows": [
+        [
+          0.41,
+          0.01,
+          0.56,
+          0.98
+        ],
+        [
+          0.6,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 3,
+      "parts": 4,
+      "flux": true
+    },
+    {
+      "id": "A07",
+      "file": "rainy_paris_phone_call.png",
+      "sha256": "19b28598935ae8f1dd254a1204ce0df1873d5dd9149c35707ce962aa5792a35a",
+      "bytes": 2109038,
+      "subject_box": [
+        0.1,
+        0.02,
+        0.65,
+        0.99
+      ],
+      "windows": [
+        [
+          0.54,
+          0.01,
+          0.73,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 0,
+      "parts": 3,
+      "flux": true
+    },
+    {
+      "id": "A08",
+      "file": "rainy_paris_silent_signal.png",
+      "sha256": "a24e409b89d65ff4f5bdcad3fea51dfa076a8c0ea67d31aa53cf3a5d6b5b2e3b",
+      "bytes": 1981612,
+      "subject_box": [
+        0.12,
+        0.02,
+        0.65,
+        0.99
+      ],
+      "windows": [
+        [
+          0.51,
+          0.01,
+          0.74,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.95,
+          0.98
+        ]
+      ],
+      "devices": [
+        [
+          0.87,
+          0.57,
+          0.96,
+          0.72
+        ]
+      ],
+      "system": 1,
+      "parts": 3,
+      "flux": false
+    },
+    {
+      "id": "A09",
+      "file": "paris_apartment_ae_synchronization.png",
+      "sha256": "68a91034d7b391a02facbb8941195cf21073e798feb4009836f5bf62c6362f6d",
+      "bytes": 2307812,
+      "subject_box": [
+        0.03,
+        0.04,
+        0.34,
+        0.77
+      ],
+      "windows": [
+        [
+          0.31,
+          0.01,
+          0.47,
+          0.78
+        ],
+        [
+          0.5,
+          0.01,
+          0.63,
+          0.78
+        ]
+      ],
+      "devices": [
+        [
+          0.73,
+          0.08,
+          0.98,
+          0.62
+        ],
+        [
+          0.34,
+          0.57,
+          0.51,
+          0.81
+        ],
+        [
+          0.66,
+          0.47,
+          0.72,
+          0.6
+        ],
+        [
+          0.84,
+          0.63,
+          0.98,
+          0.69
+        ]
+      ],
+      "system": 2,
+      "parts": 4,
+      "flux": true
+    },
+    {
+      "id": "A10",
+      "file": "claire_reaches_into_the_night_bag.png",
+      "sha256": "9f1d04ac53502fa07b63d45899dcaaada7d548e9412578a6cc8ca3459a0cdd03",
+      "bytes": 2170570,
+      "subject_box": [
+        0.03,
+        0.01,
+        0.66,
+        0.99
+      ],
+      "windows": [
+        [
+          0.54,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 0,
+      "parts": 3,
+      "flux": false
+    },
+    {
+      "id": "A11",
+      "file": "rainy_paris_packing_scene.png",
+      "sha256": "b8ddbdc8e25db3e9dc0ee377abd69d4fc5710c8c34acfe788c68afbbe5bc7ca8",
+      "bytes": 2023608,
+      "subject_box": [
+        0.05,
+        0.01,
+        0.67,
+        0.99
+      ],
+      "windows": [
+        [
+          0.53,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 0,
+      "parts": 3,
+      "flux": false
+    },
+    {
+      "id": "A12",
+      "file": "rainy_paris_noir_a_tense_departure.png",
+      "sha256": "3aaa3f95bba6b2fda6520a485da469378052fb4ac255a7d13086b695ad038753",
+      "bytes": 2231238,
+      "subject_box": [
+        0.08,
+        0.01,
+        0.62,
+        0.99
+      ],
+      "windows": [
+        [
+          0.53,
+          0.01,
+          0.72,
+          0.98
+        ],
+        [
+          0.78,
+          0.01,
+          0.99,
+          0.98
+        ]
+      ],
+      "devices": [],
+      "system": 0,
+      "parts": 3,
+      "flux": true
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "hero": "A01",
+      "script_shot": "S2-01",
+      "start": 0,
+      "end": 8,
+      "frames": 192,
+      "direction": "Immediate aftermath from Scene 01. Claire remains at the window with phone lowered slightly; disbelief has become alert fear. Near-locked camera; coherent storm system continues through exterior rain, moving cloud mass, glass reflection, wet response and practical-light interaction. No new system behavior yet.",
+      "zoom_from": 1.025,
+      "zoom_to": 1.037,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S02",
+      "hero": "A02",
+      "script_shot": "S2-02",
+      "start": 8,
+      "end": 16,
+      "frames": 192,
+      "direction": "An ordinary apartment device changes state without Claire touching it. Device light changes locally first; room remains physically still; source-local cyan spill only. Storm remains exterior/window coupled.",
+      "zoom_from": 1.1,
+      "zoom_to": 1.13,
+      "cx0": 0.48,
+      "cy0": 0.5,
+      "cx1": 0.48,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S03",
+      "hero": "A03",
+      "script_shot": "S2-03",
+      "start": 16,
+      "end": 24,
+      "frames": 192,
+      "direction": "Claire notices the unexplained state change and turns her attention toward it. Use bounded temporal continuation for a real attention shift: eyes/head/upper-body move naturally while face identity, hands, phone, wardrobe and apartment geometry remain locked. No invented props or camera move.",
+      "zoom_from": 1.04,
+      "zoom_to": 1.04,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S04",
+      "hero": "A04",
+      "script_shot": "S2-04",
+      "start": 24,
+      "end": 33,
+      "frames": 216,
+      "direction": "Multiple ordinary indicators/screens begin changing in synchronized sequence. Independent device sources change in a controlled sequence; local light responses only; no global pulse. Storm/window behavior remains coherent and subordinate.",
+      "zoom_from": 1.02,
+      "zoom_to": 1.04,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S05",
+      "hero": "A05",
+      "script_shot": "S2-05",
+      "start": 33,
+      "end": 43,
+      "frames": 240,
+      "direction": "Claire looks through the established window orientation as nearby Paris buildings change in coordinated bands. Practical multiplane depth; selected building lights/screens change together; coherent storm adds depth-layered rain, moving clouds, wet-surface response and wind-readable direction. Rain remains exterior.",
+      "zoom_from": 1.08,
+      "zoom_to": 1.13,
+      "cx0": 0.55,
+      "cy0": 0.5,
+      "cx1": 0.55,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.038
+    },
+    {
+      "id": "S06",
+      "hero": "A06",
+      "script_shot": "S2-06",
+      "start": 43,
+      "end": 56.5,
+      "frames": 324,
+      "direction": "The city-scale pattern becomes unmistakable: systems remain powered but change state in organized waves. Readable layer differential plus controlled bands of infrastructure state change; coherent storm operates as one force system across clouds, rain, haze, wet response and distant lightning. Avoid random blackout/cyberpunk spectacle.",
+      "zoom_from": 1.48,
+      "zoom_to": 1.52,
+      "cx0": 0.65,
+      "cy0": 0.5,
+      "cx1": 0.65,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.038
+    },
+    {
+      "id": "S07",
+      "hero": "A07",
+      "script_shot": "S2-07",
+      "start": 56.5,
+      "end": 67.5,
+      "frames": 264,
+      "direction": "Claire returns to the phone as Daniel explains that the systems are not failing; they are transferring authority. Bounded temporal continuation may provide natural breathing, listening, mouth/eye response and small phone-hand adjustment. Score ducks; storm and device behavior continue behind her without geometry drift.",
+      "zoom_from": 1.12,
+      "zoom_to": 1.12,
+      "cx0": 0.46,
+      "cy0": 0.5,
+      "cx1": 0.46,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S08",
+      "hero": "A08",
+      "script_shot": "S2-08",
+      "start": 67.5,
+      "end": 72,
+      "frames": 108,
+      "direction": "A brief breath of near-silence while Claire processes the statement and looks back toward the city. Very small real temporal turn/reorientation is allowed; otherwise keep near stillness. Minimal glass/rain motion; no camera shake; permit 0.5-1.5s editorial score attenuation.",
+      "zoom_from": 1.02,
+      "zoom_to": 1.02,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S09",
+      "hero": "A09",
+      "script_shot": "S2-09",
+      "start": 72,
+      "end": 84,
+      "frames": 288,
+      "direction": "Proof: an ordinary public/civil screen or coordinated government channel displays a prepared transition status that could only have existed beforehand. Source-local display change, restrained room response, controlled city synchronization; score returns with weight. Typography/UI remains physically contained to the diegetic screen.",
+      "zoom_from": 1.12,
+      "zoom_to": 1.18,
+      "cx0": 0.55,
+      "cy0": 0.49,
+      "cx1": 0.55,
+      "cy1": 0.49,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S10",
+      "hero": "A10",
+      "script_shot": "S2-10",
+      "start": 84,
+      "end": 88,
+      "frames": 96,
+      "direction": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Reach for essentials.",
+      "zoom_from": 1.025,
+      "zoom_to": 1.04,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S11",
+      "hero": "A11",
+      "script_shot": "S2-10",
+      "start": 88,
+      "end": 92,
+      "frames": 96,
+      "direction": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Gather and secure the bag.",
+      "zoom_from": 1.025,
+      "zoom_to": 1.03,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    },
+    {
+      "id": "S12",
+      "hero": "A12",
+      "script_shot": "S2-10",
+      "start": 92,
+      "end": 96,
+      "frames": 96,
+      "direction": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Stand ready to leave.",
+      "zoom_from": 1.025,
+      "zoom_to": 1.025,
+      "cx0": 0.5,
+      "cy0": 0.5,
+      "cx1": 0.5,
+      "cy1": 0.5,
+      "move_begin": 0,
+      "move_end": 1,
+      "depth_shift": 0.012
+    }
+  ],
+  "continuation": "New Scene01 accepted by user; preserve artwork, room geography and restrained cinematic language. Final three source poses are editorial coverage; separate true temporal candidate must be reviewed."
+}
