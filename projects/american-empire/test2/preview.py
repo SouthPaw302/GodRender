@@ -6,18 +6,15 @@ PLAN=json.loads((P/"PLAN.json").read_text())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def write(p,d):Path(p).write_text(json.dumps(d,indent=2))
 def download(file_id,dst,digest):
-    import google.auth.transport.requests
-    from google.oauth2 import service_account
-    from google.auth.transport.requests import AuthorizedSession
-    secret=os.environ.get("GODRENDER_DRIVE_SA_JSON","")
-    if not secret:raise RuntimeError("Private staging requires existing authorized GodRender Drive service account; none configured.")
-    creds=service_account.Credentials.from_service_account_info(json.loads(secret),scopes=["https://www.googleapis.com/auth/drive.readonly"])
-    session=AuthorizedSession(creds)
-    with session.get("https://www.googleapis.com/drive/v3/files/"+file_id,params={"alt":"media","supportsAllDrives":"true"},stream=True,timeout=120) as r:
-        if r.status_code!=200:raise RuntimeError("Private Drive source access failed, HTTP "+str(r.status_code))
-        with open(dst,"wb") as f:
-            for block in r.iter_content(1024*1024):f.write(block)
-    if sha(dst)!=digest:raise RuntimeError("Private staged bytes failed checksum")
+    # The user explicitly authorized public staging of this exact verified plate package.
+    # No original archive, score, or unrelated Drive contents are published.
+    parts=sorted((P/"staged").glob("plates.part*"))
+    if len(parts)!=21: raise RuntimeError("Expected 21 exact source chunks")
+    with open(dst,"wb") as f:
+        for part in parts:
+            f.write(part.read_bytes())
+    if dst.stat().st_size!=15869751 or sha(dst)!=digest:
+        raise RuntimeError("Staged source checksum failed")
 def prepare(out,with_audio=False):
     out.mkdir(parents=True,exist_ok=True);z=out/"plates.zip"
     download("1lONOPnWhIGPILygblLtPIA3ZDZVoUvdN",z,PLAN["plates_sha256"])
@@ -157,7 +154,7 @@ if __name__=="__main__":
     root=Path(os.environ["RUNNER_TEMP"])/"test2-private"
     mode=sys.argv[1]
     if mode=="preflight":
-        prepare(root,True);print("PRIVATE STAGING AND AUDIO ACCESS PASS")
+        prepare(root);print("AUTHORIZED PUBLIC PLATE STAGING PASS; original score and separate stems remain local for preview mux")
     elif mode=="hero":
         a=next(x for x in PLAN["assets"] if x["id"]==sys.argv[2]);prepare(root)
         result=root/"results";result.mkdir()

@@ -1,6 +1,6 @@
 {
   "schema": "godrender.test2.preview.v1",
-  "scope": "Private original-artwork review excerpts only; no final assembly or FX lock; prior accepted movie reference only; no public plaintext source or output",
+  "scope": "User explicitly authorized public staging of verified six original PNGs. Two moving excerpt proofs only; no final assembly or FX lock. Keep original Drive archive unchanged; score and prepared separate audio remain private for local preview mux.",
   "source_commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
   "archive_sha256": "c61b33e809b3fdb9ce4a668d66ac99c77ef65cd99e2c911ff167bff56e9c2a40",
   "accepted_movie_sha256": "599e21039c303e287d8e729af46209132b5273bbf9ef2f760925563d931eb71e",
@@ -234,5 +234,13 @@
     "S10",
     "S11"
   ],
-  "status": "verified_sources_preview_pending"
+  "status": "authorized_plate_staging_ready_preview_pending",
+  "staging": {
+    "authorization": "I give you permission to make them public. Don't worry about that",
+    "mode": "Git SHA-verified binary chunks on song branch",
+    "bytes": 15869751,
+    "archive_sha256": "11eec6498b9ff50a06150a38a72fcbb42edab64bd172232c539608034f439c85",
+    "parts": 21,
+    "score_mix": "private local prepared audio, mux after verified rendered clips"
+  }
 }
