@@ -1,11 +1,11 @@
 {
   "schema": "godrender.operating-order.v1",
-  "mission": "Finish the existing 96-second, 12-shot Scene 02 director edit with newly generated dialogue, environmental sound, foley and original private score.",
+  "mission": "Revise Scene 02 Claire performance through original-source FLUX animation stock and bounded temporal motion; preserve existing soundtrack and shot clock.",
   "direction_authority": "user_directed",
   "production_mode": "hybrid",
   "canon_lock": {
     "locked": true,
-    "picture_language": "Retain the exact existing 1600x900, 24 fps Scene 02 picture and original comic art; telephone dialogue is off-screen/phone-perspective, storm external, no new picture regeneration.",
+    "picture_language": "Preserve original comic-book identity, anatomy, robe, set geography and lighting. Reference edits may change only motivated Claire action/pose, gaze, and existing props. Prior workprint is comparison only; requested motion/camera/FX revision authorized.",
     "items": [
       "projects/american-empire/scene02/PLAN.json",
       "Picture sha256 bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
@@ -42,8 +42,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Go ahead and finish it. Create dialogue and sounds and run this through the entire stack step by step. Retain approved original score and exact rendered picture timing; no reuse of prior flattened audio.",
-  "exact_next_action": "Attest native current-main engine; admit six dialogue and four environmental candidate jobs, verify sealed outputs, then review, mix privately with score, decode and archive a research workprint. No human approval implied.",
+  "current_user_direction": "Right an use flux to edit existing assets for stock like animation. That should be a rule for the rest of the project. Animate her. Scene 02 only for now; do not begin Scene 03.",
+  "exact_next_action": "Generate 14 source-conditioned FLUX stock anchors and WAN short motion candidates, refine cadence with RIFE, review identity and action continuity before Godot compositing. Preserve prior workprint and audio.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
@@ -63,10 +63,15 @@
   "optional_specialists": [
     "qwen-tts-1.7b",
     "fish-s2",
-    "mmaudio"
+    "mmaudio",
+    "flux-edit-cpu",
+    "wan-cpu",
+    "rife"
   ],
   "specialist_usage": {
     "fish-s2": "noncommercial_evaluation",
-    "mmaudio": "noncommercial_evaluation"
-  }
+    "mmaudio": "noncommercial_evaluation",
+    "flux-edit-cpu": "noncommercial_evaluation"
+  },
+  "project_animation_policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json"
 }

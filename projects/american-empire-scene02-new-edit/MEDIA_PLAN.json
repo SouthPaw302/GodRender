@@ -7,10 +7,13 @@
     "living_still_fx",
     "depth_25d",
     "generated_support_imagery",
-    "godot_scene"
+    "godot_scene",
+    "generated_continuation",
+    "generated_stills"
   ],
   "locked": true,
   "authority": "projects/american-empire/scene02/PLAN.json",
   "picture_sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
-  "audio_strategy": "Separate generated voice and sound candidates; privately restore the first 96 seconds of the original score with declared ducking and no prior flattened mix."
+  "audio_strategy": "Preserve the already mixed audio and subtitle stream, no audio regeneration.",
+  "animation_stock_policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json"
 }

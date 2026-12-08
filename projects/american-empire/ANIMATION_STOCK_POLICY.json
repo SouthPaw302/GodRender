@@ -1,0 +1,35 @@
+{
+  "schema": "godrender.project-animation-policy.v1",
+  "project": "american-empire",
+  "scope": "All remaining American Empire scenes and revisions",
+  "user_direction": "Right an use flux to edit existing assets for stock like animation. That should be a rule for the rest of the project. Animate her.",
+  "default": "FLUX reference editing is the default source-conditioned method for reusable animation stock: alternate poses, gaze, hand/object states, intermediate keyframes, cutaways and continuity plates derived from original approved artwork.",
+  "required": [
+    "Bind each edit to an approved source SHA256; preserve the original permanently.",
+    "Define a specific motivated performance or action, not a generic aesthetic rewrite.",
+    "Generate action-specific stock candidates first; verify provenance and inspect identity, anatomy, wardrobe, lighting and geography.",
+    "Animate reviewed stock with bounded temporal generation (WAN or other authorized specialist), use RIFE only for cadence, not as proof of articulated motion.",
+    "Use depth/SAM masks and native Godot for selective compositing, spatial camera work and motivated FX; protect the background and facial identity.",
+    "Review real moving candidates before consumption; never promote a FLUX still or interpolated pose swap as actual character animation.",
+    "Retain rejected candidates and lineage separately; do not overwrite accepted masters.",
+    "Archive reusable stock, masks, motion clips, receipts and approved terminal frames in the project-scoped Drive folder."
+  ],
+  "exceptions": "If reference editing is not appropriate, document why; no unreviewed substitution or canon change. Model usage restrictions remain binding.",
+  "scene02": {
+    "preserve": "96 seconds, 2304 frames, 24 fps, locked audio and original artwork",
+    "priority": [
+      "S10",
+      "S11",
+      "S12",
+      "S03",
+      "S07",
+      "S08"
+    ],
+    "no_regeneration": [
+      "audio",
+      "approved originals"
+    ],
+    "S06": "City reveal with Claire partly outside frame; no artificial character movement required."
+  },
+  "status": "active_user_direction"
+}

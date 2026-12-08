@@ -1,0 +1,139 @@
+{
+  "schema": "godrender.claire-stock-plan.v1",
+  "duration": 96,
+  "fps": 24,
+  "frames": 2304,
+  "baseline_workprint_sha256": "cc12eacf35e38cfb85446c0ad5296a1e29409d14a80fff5751af5cc280b290f3",
+  "tasks": [
+    {
+      "id": "S10-reach",
+      "shot": "S10",
+      "hero": "A10",
+      "beat": "reach",
+      "seed": 302,
+      "edit": "Claire deliberately reaches toward the existing bag, lowering her gaze and extending her forearm toward the bag opening.",
+      "motion": "Reach into the existing bag and retrieve one small existing essential item; natural elbow and finger articulation, weight shifts forward."
+    },
+    {
+      "id": "S10-retrieve",
+      "shot": "S10",
+      "hero": "A10",
+      "beat": "retrieve",
+      "seed": 303,
+      "edit": "Claire draws her hand slightly back from the existing bag, elbow bent, weight shifted forward; do not add any objects.",
+      "motion": "Withdraw her hand from the bag naturally and prepare to lift the bag; realistic fingers and elbow, stable face."
+    },
+    {
+      "id": "S11-secure",
+      "shot": "S11",
+      "hero": "A11",
+      "beat": "secure",
+      "seed": 304,
+      "edit": "Claire's hands draw together at the existing bag closure; the bag stays in the same position, robe and posture remain consistent.",
+      "motion": "Close the existing bag, grip its strap, shift body weight forward, natural hand and cloth movement."
+    },
+    {
+      "id": "S11-lift",
+      "shot": "S11",
+      "hero": "A11",
+      "beat": "lift",
+      "seed": 305,
+      "edit": "Claire grips the existing bag strap and raises it slightly, leaning forward before standing.",
+      "motion": "Lift the bag strap a little and prepare to stand; natural arm and shoulder movement, no added props."
+    },
+    {
+      "id": "S12-rise",
+      "shot": "S12",
+      "hero": "A12",
+      "beat": "rise",
+      "seed": 306,
+      "edit": "Claire shifts her weight onto her feet with the existing bag in hand, her torso beginning to turn toward the established exit.",
+      "motion": "Finish rising, transfer weight to the forward foot, turn toward the exit with the same bag and robe. Stay within the original framing."
+    },
+    {
+      "id": "S12-depart",
+      "shot": "S12",
+      "hero": "A12",
+      "beat": "depart",
+      "seed": 307,
+      "edit": "Claire stands a small step farther toward the established exit, carrying the same bag, head turned toward her path.",
+      "motion": "Take one deliberate step toward the established exit, with natural weight transfer and bag sway. Preserve apartment and character."
+    },
+    {
+      "id": "S03-attention",
+      "shot": "S03",
+      "hero": "A03",
+      "beat": "attention",
+      "seed": 308,
+      "edit": "Claire lowers her eyes toward the existing glowing device; her head inclines slightly, fingertips approach its existing surface.",
+      "motion": "Subtle head and gaze shift toward the device, hand settles beside it; do not activate or invent a prop."
+    },
+    {
+      "id": "S07-listen",
+      "shot": "S07",
+      "hero": "A07",
+      "beat": "listen",
+      "seed": 309,
+      "edit": "Claire looks intently at the phone, brows slightly tense, hand adjusts grip a fraction; identical face and clothes.",
+      "motion": "Natural breathing and listening, tiny eye movement and phone grip adjustment, restrained emotional response."
+    },
+    {
+      "id": "S08-react",
+      "shot": "S08",
+      "hero": "A08",
+      "beat": "react",
+      "seed": 310,
+      "edit": "Claire turns her eyes and head a few degrees toward the city, with a quiet concerned expression and phone still in hand.",
+      "motion": "A small genuine head turn toward the city, a blink, shoulder settles; then hold the tense reaction."
+    },
+    {
+      "id": "S01-breathe",
+      "shot": "S01",
+      "hero": "A01",
+      "beat": "breathe",
+      "seed": 311,
+      "edit": "Claire's shoulders settle slightly and her phone rests a little lower; expression remains tense.",
+      "motion": "Slow natural breathing, one blink, subtle phone hand and shoulder adjustment, no camera movement."
+    },
+    {
+      "id": "S02-notice",
+      "shot": "S02",
+      "hero": "A02",
+      "beat": "notice",
+      "seed": 312,
+      "edit": "Claire raises her gaze slightly while resting her hand at her temple, same posture and expression.",
+      "motion": "Small eye movement, natural breathing and slight adjustment of the hand at her temple. Do not touch the device."
+    },
+    {
+      "id": "S04-respond",
+      "shot": "S04",
+      "hero": "A04",
+      "beat": "respond",
+      "seed": 313,
+      "edit": "Claire leans a fraction forward and shifts her gaze toward the existing laptop without changing the room layout.",
+      "motion": "A restrained forward lean and glance toward the illuminated laptop, natural body mechanics, preserve all screens."
+    },
+    {
+      "id": "S05-watch",
+      "shot": "S05",
+      "hero": "A05",
+      "beat": "watch",
+      "seed": 314,
+      "edit": "Claire's head turns a few degrees toward the synchronized city lights, shoulders settle naturally.",
+      "motion": "Subtle attentive head movement, breathing and cloth settling while she watches the city. Fixed camera."
+    },
+    {
+      "id": "S09-look",
+      "shot": "S09",
+      "hero": "A09",
+      "beat": "look",
+      "seed": 315,
+      "edit": "Claire glances toward the existing television, with a small head turn and same seated posture.",
+      "motion": "Move gaze and head toward the TV, tiny posture change; preserve every screen, logo, furniture and window."
+    }
+  ],
+  "policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json",
+  "review_required": true,
+  "output_scope": "short stock candidates; not assembled full-length revision",
+  "usage": "noncommercial_evaluation"
+}
