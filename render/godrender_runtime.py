@@ -123,6 +123,8 @@ def manifest_assets(data):
             yield shot.get("image") or shot["video"]
         for record in shot.get("spatial", {}).values():
             yield record
+        for record in shot.get("godot_inputs",{}).values():
+            yield record
 
 def check_fx(effects):
     from general.reusable.fx_v2.executor import FXExecutor
@@ -163,6 +165,7 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     capture = None
     source_fps = None
     temp_godot = None
+    bound_receipt=None;bound_spatial=[];native_changed=0;native_first=None
     coverage = (data.get("scene_coverage") or {}).get(shot["id"])
     if coverage is not None:
         from general.reusable.tools.scene_coverage import validate
@@ -195,11 +198,19 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
         temp_godot = tempfile.TemporaryDirectory()
         project, scene = godot_scene(shot["scene"])
         target = Path(temp_godot.name) / "godot.avi"
+        env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"}
+        if shot.get("godot_inputs"):
+            from render.native_scene_inputs import prepare,verify
+            config_path,bound_config,bound_spatial=prepare(shot,input_root,target.parent)
+            consumed=target.parent/"scene_consumption.json"
+            env.update(GODRENDER_SCENE_CONFIG=str(config_path),GODRENDER_SCENE_RECEIPT=str(consumed))
         cmd = ["xvfb-run","-a","-s","-screen 0 1920x1080x24","godot", "--rendering-method","gl_compatibility","--path", str(project), "--write-movie", str(target),
                "--fixed-fps", str(fps), "--quit-after", str(total), str(scene)]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False, env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"})
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False, env=env)
         if result.returncode or not target.is_file():
             raise RuntimeError("Godot movie render failed: " + (result.stderr or result.stdout)[-1300:])
+        if shot.get("godot_inputs"):
+            bound_receipt=verify(bound_config,consumed)
         capture = cv2.VideoCapture(str(target))
         if not capture.isOpened():
             raise RuntimeError("Godot produced unreadable movie")
@@ -223,7 +234,10 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                     if not read_ok:
                         raise RuntimeError(f"missing input frame {required_index} for frame {i}/{total} from {mode}")
                     source_index += 1
-                frame = decoded
+                frame = decoded.copy()
+                if mode=="godot":
+                    if native_first is None:native_first=frame.copy()
+                    elif np.mean(cv2.absdiff(native_first,frame))>.25:native_changed+=1
             elif camera_hold:
                 frame = source.copy()
             elif move:
@@ -292,7 +306,14 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
                "source_main_sha":current_godrender_commit()}
     if mode=="godot":
+        if native_changed==0:raise RuntimeError("Godot supplied no independent graphical motion before post FX")
         receipt["godot_graphical_output"] = True
+        receipt["godot_pre_fx_moving_frames"]=native_changed
+        if bound_receipt:
+            receipt["godot_input_consumption"]=bound_receipt
+            receipt["source_sha256"]=bound_receipt["loaded_textures"]["source"]
+            receipt["spatial_inputs"]=bound_spatial
+            if shot.get("model_choice") is not None:receipt["model_choice"]=shot["model_choice"]
     if camera_hold:
         receipt["camera"] = "hold"
     if move:
