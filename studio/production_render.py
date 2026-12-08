@@ -164,6 +164,16 @@ def execute(job):
             if mode!="still_fx":
                 raise ValueError("reviewed spatial inputs can only be used on still proofs")
             spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])
+    from general.reusable.tools.scene_coverage import draft, validate
+    dispositions=job.get("capability_dispositions")
+    if dispositions is None:
+        plan_path=package_path.parents[2]/"SCENE_CAPABILITY_DISPOSITIONS.json"
+        if plan_path.is_file():
+            dispositions=json.loads(plan_path.read_text()).get(shot_id)
+    coverage=draft(record,dispositions,spatial)
+    validate(coverage,record,spatial)
+    doc["scene_coverage"]={shot_id:coverage}
+    manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
     receipt=render_one(doc,record,input_root,output,spatial=spatial,preserve_video_timing=preserve_video_timing)
     movie=output/(shot_id+".mp4")
     if sha256(package_path)!=package_sha or sha256(movie)!=receipt["video_sha256"]:

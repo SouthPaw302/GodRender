@@ -156,6 +156,8 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     regions = shot.get("fx_regions", {})
     shot_framing.validate(shot)
     spatial_move = None
+    if spatial and camera_hold:
+        raise ValueError("a camera hold cannot claim consumption of spatial camera inputs")
     if spatial and mode != "still_fx":
         raise ValueError("spatial inputs require an approved still")
     capture = None
@@ -227,8 +229,11 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             elif move:
                 h, w = source.shape[:2]
                 zoom, x, y = shot_framing.camera(move, i, total, w, h)
-                frame = cv2.warpAffine(source, np.float32([[zoom, 0, x], [0, zoom, y]]), (w, h),
-                                       flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                if spatial_move:
+                    frame=spatial_move(source,x+w*(zoom-1)/2,y+h*(zoom-1)/2,zoom)
+                else:
+                    frame = cv2.warpAffine(source, np.float32([[zoom, 0, x], [0, zoom, y]]), (w, h),
+                                           flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             else:
                 frame = source.copy()
                 # Bounded camera movement; a user source never gets replaced by a generated scene.
