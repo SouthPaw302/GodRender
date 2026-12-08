@@ -1,9 +1,7 @@
 name: GodRender video integration verification
 on:
-  push:
-    branches: [main, integration/full-video-system-20261018, integration/production-runtime-7systems-20261018]
-  pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

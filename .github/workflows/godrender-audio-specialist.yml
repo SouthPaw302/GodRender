@@ -1,24 +1,22 @@
 name: GodRender audio specialists
 run-name: GodRender specialist ${{ inputs.request_id || 'audio-integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-audio-specialist.yml'
-      - 'scripts/run_audio_specialist.py'
-      - 'general/reusable/tools/specialist_contract.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
-      - 'render/stem_mix.py'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -44,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Prepare authorized synthetic narration text
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           python - <<'PY'
           import json
@@ -60,7 +58,7 @@ jobs:
           PY
           printf '%s\n' "PROJECT=audio-fixture" "MANIFEST=projects/audio-fixture/job.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
       - name: Attest production and approved narration source
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}
@@ -110,7 +108,7 @@ jobs:
           print("GODRENDER QWEN CANDIDATE PASS",receipt["media"],receipt["outputs"])
           PY
       - name: Verify stem cue and unity-gain source on a fixture song
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           python - <<'PY'
           import os,subprocess

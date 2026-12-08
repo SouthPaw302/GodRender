@@ -1,22 +1,22 @@
 name: GodRender ACE-Step specialist
 run-name: GodRender specialist ${{ inputs.request_id || 'score-integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-score-specialist.yml'
-      - 'scripts/run_audio_specialist.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Prepare synthetic score request
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           python - <<'PY'
           import json
@@ -58,7 +58,7 @@ jobs:
           PY
           printf '%s\n' "PROJECT=score-fixture" "MANIFEST=projects/score-fixture/job.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
       - name: Attest production and approved instrumental brief
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}

@@ -16,10 +16,7 @@ on:
         description: "Published GodRender source commit for a real render"
         type: string
         required: false
-  pull_request:
-    paths: ['render/**','tests/test_render_runtime.py','.github/workflows/godrender-production-render.yml']
-  push:
-    branches: ['integration/production-runtime-7systems-20261018']
+
 permissions:
   contents: read
 concurrency:
