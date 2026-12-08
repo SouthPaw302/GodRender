@@ -32,9 +32,9 @@ def options():
     specialists=specialist_jobs.catalog()
     ready=specialists["enabled"] and specialists["credentials_ready"]
     aliases={"generated_stills":"image_generation","generated_continuation":"video_generation"}
-    remote=[{"id":row["id"],"capability":aliases.get(row.get("capability"),row.get("capability") or row["id"]),
+    remote=[{"id":row["id"],"capability":"image_editing" if row["id"]=="flux-edit-cpu" else aliases.get(row.get("capability"),row.get("capability") or row["id"]),
              "kind":"github_cpu_specialist","available":ready,"dispatch_tool":"specialists.submit",
-             "requires_project_opt_in":True,"research_only":row["state"]=="research_runner" or row["id"]=="flux-cpu",
+             "requires_project_opt_in":True,"research_only":row["state"]=="research_runner" or row["id"] in {"flux-cpu","flux-edit-cpu"},
              "reason":"Published, approved project input required" if ready else "Enable specialist jobs and configure GitHub Actions credentials"}
             for row in specialists["providers"] if row["state"] in {"runner_candidate","research_runner"}]
     music={}
@@ -55,7 +55,7 @@ def options():
         {"id":"micro-dsp","capability":"music","kind":"deterministic_dsp",**music.get("music-beat-micro-dsp-v1",default)},
         {"id":"still-fx","capability":"image_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
         {"id":"video-fx","capability":"video_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
-        {"id":"godot-scene","capability":"procedural_3d_video","kind":"native_godot_render","available":bool(shutil.which("godot")) and bool(shutil.which("ffmpeg"))},
+        {"id":"godot-scene","capability":"procedural_3d_video","kind":"native_godot_render","available":bool(shutil.which("godot")) and bool(shutil.which("xvfb-run")) and bool(shutil.which("ffmpeg"))},
         {"id":"generative-3d-model","capability":"3d_generation","kind":"external_model","available":False,"reason":"no approved generation model/provider has been configured"},
       ]+remote,
       "production_authority":"evidence_only",

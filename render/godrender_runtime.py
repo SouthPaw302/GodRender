@@ -57,7 +57,7 @@ def godot_scene(scene, source_root=ROOT):
         raise ValueError("native Godot project or scene is missing")
     return project, path
 
-def manifest_load(path, input_root):
+def manifest_load(path, input_root, *, scene_root=ROOT):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.get("schema") != SCHEMA:
         raise ValueError("unknown manifest schema")
@@ -88,7 +88,7 @@ def manifest_load(path, input_root):
             if not path.is_file() or len(str(media.get("sha256", ""))) != 64 or sha256(path) != media["sha256"]:
                 raise ValueError("missing or hash-mismatched source for " + name)
         if shot["mode"] == "godot":
-            godot_scene(shot.get("scene", ""))
+            godot_scene(shot.get("scene", ""),scene_root)
         effects = shot.get("fx_ids", [])
         if not isinstance(effects, list) or len(effects) > 12 or not all(isinstance(x, str) for x in effects):
             raise ValueError("invalid FX list")
@@ -135,7 +135,7 @@ def check_fx(effects):
             raise ValueError("transition FX cannot run as per-frame FX: " + e)
     return fx
 
-def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timing=False):
+def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timing=False, scene_root=ROOT):
     import cv2
     import numpy as np
     from general.reusable.fx_v2.runtime import FXContext
@@ -170,6 +170,8 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     if coverage is not None:
         from general.reusable.tools.scene_coverage import validate
         validate(coverage,shot,spatial)
+    from render.specialist_consumption import verify_source
+    source_evidence=verify_source(shot,input_root)
     if mode == "still_fx":
         src = within(input_root, shot["image"]["path"])
         source = cv2.imread(str(src), cv2.IMREAD_COLOR)
@@ -196,7 +198,7 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             raise RuntimeError("Godot graphical software renderer is absent; refusing silent still fallback")
         import tempfile
         temp_godot = tempfile.TemporaryDirectory()
-        project, scene = godot_scene(shot["scene"])
+        project, scene = godot_scene(shot["scene"],scene_root)
         target = Path(temp_godot.name) / "godot.avi"
         env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"}
         if shot.get("godot_inputs"):
@@ -314,6 +316,9 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
             receipt["source_sha256"]=bound_receipt["loaded_textures"]["source"]
             receipt["spatial_inputs"]=bound_spatial
             if shot.get("model_choice") is not None:receipt["model_choice"]=shot["model_choice"]
+    if source_evidence:
+        receipt["source_specialist_consumption"]=source_evidence
+        if source_evidence.get("usage"):receipt["usage"]=source_evidence["usage"]
     if camera_hold:
         receipt["camera"] = "hold"
     if move:

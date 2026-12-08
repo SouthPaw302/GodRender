@@ -64,7 +64,7 @@ def prepare_cloud(pid, *, approved):
                       "mode":"video_fx","video":media(source,asset["sha256"],source.suffix.lower()),
                       "preserve_video_timing":True,"approved_proof":{"package_sha256":proof["package_sha256"],
                           "fx_executed":receipt.get("fx_executed",[]),"spatial_inputs":receipt.get("spatial_inputs",[]),
-                          "audio_controls_sha256":receipt.get("audio_controls_sha256")}})
+                          "audio_controls_sha256":receipt.get("audio_controls_sha256"),"scene_coverage":receipt.get("scene_coverage"),"source_specialist_consumption":receipt.get("source_specialist_consumption"),"godot_input_consumption":receipt.get("godot_input_consumption")}})
     manifest={"schema":SCHEMA,"fps":int(fps),"width":1280,"height":720,"shots":shots,
               "audio":media(song,bed["sha256"],song.suffix.lower()),"transitions":requirements.get("transitions",[]),
               "seed":requirements.get("seed",302),"fx_lock_sha256":sha256(folder/"fx.lock.json"),
@@ -137,6 +137,8 @@ def execute(job):
         key="image" if mode=="still_fx" else "video"
         record[key]={"path":path.relative_to(root).as_posix(),"sha256":asset["sha256"]}
         preserve_video_timing=mode=="video_fx" and bool(asset.get("specialist_request_id"))
+        evidence=specialist_jobs.approved_source(pid,asset)
+        if evidence:record["source_specialist"]=evidence
         input_root=root
     elif mode=="godot":
         record["scene"]=str(job.get("scene") or "")
@@ -157,7 +159,7 @@ def execute(job):
     output.mkdir(parents=True,exist_ok=False)
     manifest=output/"source_manifest.json"
     manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
-    manifest_load(manifest,input_root)
+    manifest_load(manifest,input_root,scene_root=Path(current["engine_root"]))
     spatial={}
     for field, provider in (("depth_request","depth-anything"), ("mask_request","sam2")):
         if job.get(field):
@@ -174,7 +176,7 @@ def execute(job):
     validate(coverage,record,spatial)
     doc["scene_coverage"]={shot_id:coverage}
     manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
-    receipt=render_one(doc,record,input_root,output,spatial=spatial,preserve_video_timing=preserve_video_timing)
+    receipt=render_one(doc,record,input_root,output,spatial=spatial,preserve_video_timing=preserve_video_timing,scene_root=Path(current["engine_root"]))
     movie=output/(shot_id+".mp4")
     if sha256(package_path)!=package_sha or sha256(movie)!=receipt["video_sha256"]:
         raise RuntimeError("shot package or render changed while rendering")

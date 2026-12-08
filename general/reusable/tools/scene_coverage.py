@@ -37,6 +37,12 @@ def required(shot,spatial=None):
         result.update({"media:source_images","media:authorized_source_images"})
         if "depth" in bound:result.update({"specialist:depth-anything","media:depth_25d"})
         if "subject" in bound:result.add("specialist:sam2")
+    if shot.get("source_specialist"):
+        provider=shot["source_specialist"]["request"]["provider"]
+        from .specialist_contract import GENERATION_PROVIDERS,DERIVATIVE_OUTPUTS
+        if provider not in {*GENERATION_PROVIDERS,*DERIVATIVE_OUTPUTS}:raise ValueError("unsupported reusable specialist source")
+        result.add("specialist:"+provider)
+        if provider in GENERATION_PROVIDERS:result.add("media:"+GENERATION_PROVIDERS[provider])
     if shot.get("model_choice") is not None:
         from .scene_planner import verify_choice
         if verify_choice(shot):result.add("planner:qwen-scene-planner")
@@ -96,6 +102,13 @@ def receipt(plan,shot,render_receipt,spatial=None,root=ROOT):
         from .scene_planner import verify_choice
         if not verify_choice(shot) or render_receipt.get("model_choice")!=shot["model_choice"] or not render_receipt.get("godot_input_consumption"):raise ValueError("model plan was not consumed")
         proven.add("planner:qwen-scene-planner")
+    if shot.get("source_specialist"):
+        from render.specialist_consumption import expected_source
+        from .specialist_contract import GENERATION_PROVIDERS
+        expected=expected_source(shot)
+        if render_receipt.get("source_specialist_consumption")!=expected or render_receipt.get("source_sha256")!=expected["output_sha256"]:raise ValueError("reviewed specialist output was not consumed")
+        provider=expected["provider"];proven.add("specialist:"+provider)
+        if provider in GENERATION_PROVIDERS:proven.add("media:"+GENERATION_PROVIDERS[provider])
     proven.update("fx:"+x for x in render_receipt.get("fx_executed",[]))
     used={x.get("provider") for x in render_receipt.get("spatial_inputs",[])}
     proven.update("specialist:"+x for x in used if x)
