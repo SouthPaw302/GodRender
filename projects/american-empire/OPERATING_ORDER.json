@@ -41,7 +41,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Create a native song production branch. Run ten FLUX candidates on CPU runners in locked timeline order. Existing approved stills may be copied and animated; prior finished movie footage is reference only. Preserve story, identity and score. No engine coding.",
-  "exact_next_action": "Execute ten new text-only FLUX candidate jobs on authorized native song branch, then review generated candidates against approved hero references before shot-package construction. No archival movie footage.",
+  "exact_next_action": "Review ten FLUX candidates and seven dialogue candidates; verify visual identity and voice casting before shot-package construction. Original score bytes must be independently verified before mixing.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
@@ -59,9 +59,12 @@
     "technical_pass_is_creative_pass": false
   },
   "optional_specialists": [
-    "flux-cpu"
+    "flux-cpu",
+    "qwen-tts-1.7b",
+    "fish-s2"
   ],
   "specialist_usage": {
-    "flux-cpu": "noncommercial_evaluation"
+    "flux-cpu": "noncommercial_evaluation",
+    "fish-s2": "noncommercial_evaluation"
   }
 }

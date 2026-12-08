@@ -1,0 +1,150 @@
+name: American Empire Scene 01 — dialogue candidates
+run-name: AE Scene 01 — seven locked dialogue cues
+on:
+  push:
+    branches: [song/american-empire]
+    paths:
+      - 'projects/american-empire/dialogue_jobs/**'
+      - '.github/workflows/ae-scene01-dialogue.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ae-scene01-dialogue-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  PROVIDER: ${{ matrix.provider }}
+
+jobs:
+  specialist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include: [{"cue":"C02","provider":"fish-s2","request_id":"933f6e267a255dccb77570b9337c68d8","manifest":"projects/american-empire/dialogue_jobs/c02.json"},{"cue":"C03","provider":"qwen-tts-1.7b","request_id":"799c033257c463c92b7128dde927c6dd","manifest":"projects/american-empire/dialogue_jobs/c03.json"},{"cue":"C04","provider":"fish-s2","request_id":"afcb672f0fae220650922f32703170ab","manifest":"projects/american-empire/dialogue_jobs/c04.json"},{"cue":"C05","provider":"qwen-tts-1.7b","request_id":"212e61d1911c36e5863112aa9bf6815a","manifest":"projects/american-empire/dialogue_jobs/c05.json"},{"cue":"C06","provider":"fish-s2","request_id":"6711085ed44e2aceffd72f6069ac7811","manifest":"projects/american-empire/dialogue_jobs/c06.json"},{"cue":"C07","provider":"qwen-tts-1.7b","request_id":"504ead4d0c0805fd478bed124a7501cb","manifest":"projects/american-empire/dialogue_jobs/c07.json"},{"cue":"C08","provider":"qwen-tts-1.7b","request_id":"d18e9cc46c04a0d311e3bd99591a67e8","manifest":"projects/american-empire/dialogue_jobs/c08.json"}]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Attest the published project and specialist request
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          MANIFEST: ${{ matrix.manifest }}
+          REQUEST: ${{ matrix.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          [[ "$REQUEST" =~ ^[a-f0-9]{32}$ ]]
+          export PROJECT="${GITHUB_REF_NAME#song/}"
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/$PROJECT"
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+          from general.reusable.tools import specialist_contract as contract
+
+          project, provider = os.environ["PROJECT"], os.environ["PROVIDER"]
+          if provider not in contract.EXTRA_PROVIDERS:
+              raise SystemExit("unregistered specialist provider")
+          folder = Path("projects", project)
+          contract.require_opt_in(json.loads((folder/"OPERATING_ORDER.json").read_bytes()), provider)
+          stage = json.loads((folder/"PROJECT_STATE.json").read_bytes()).get("stage")
+          stages = {"STORYBOARD_LOCKED", "SHOT_PACKAGES_BUILT"}
+          if provider not in contract.GENERATION_PROVIDERS:
+              stages |= {"SHOT_PROOFS_ACCEPTED", "FX_LOCKED", "ASSEMBLED", "FINAL_QC_PASSED"}
+          if stage not in stages:
+              raise SystemExit("specialist request requires its authorized production stage")
+          path = contract.project_path(project, os.environ["MANIFEST"], {".json"})
+          source, digest = contract.manifest(json.loads(Path(path).read_bytes()), project, provider)
+          for name in (path, source):
+              if subprocess.check_output(["git", "cat-file", "-t", "HEAD:"+name], text=True).strip() != "blob":
+                  raise SystemExit("specialist inputs must be tracked")
+          if contract.sha(Path(source)) != digest:
+              raise SystemExit("local source does not match the approved hash")
+          PY
+          printf 'PROJECT=%s\nMANIFEST=%s\nREQUEST=%s\nHF_HOME=%s\n' "$PROJECT" "$MANIFEST" "$REQUEST" "$RUNNER_TEMP/model-cache" >> "$GITHUB_ENV"
+      - name: Install the selected CPU runtime
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install numpy==1.26.4 huggingface-hub==0.36.0 Pillow==11.3.0
+          case "$PROVIDER" in
+            ltx-cpu)
+              python -m pip install openvino-genai==2026.5.0.0 opencv-python-headless==4.11.0.86
+              ;;
+            rife)
+              python -m pip install onnxruntime==1.23.2
+              ;;
+            real-esrgan|qwen-tts-1.7b|mmaudio|mmaudio-44k)
+              python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1
+              printf '%s\n' 'torch==2.9.1+cpu' 'torchvision==0.24.1+cpu' 'torchaudio==2.9.1+cpu' > "$RUNNER_TEMP/cpu-constraints.txt"
+              ;;
+          esac
+          case "$PROVIDER" in
+            real-esrgan)
+              python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" spandrel==0.4.2
+              ;;
+            qwen-tts-1.7b)
+              python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" qwen-tts==0.1.1 transformers==4.57.3 accelerate==1.12.0 soundfile==0.13.1
+              ;;
+            fish-s2|mmaudio|mmaudio-44k)
+              revision="$(python -c 'import os; from general.reusable.tools.specialist_contract import provider; print(provider(os.environ["PROVIDER"])["engine_revision"])')"
+              if [ "$PROVIDER" = fish-s2 ]; then
+                upstream=https://github.com/ggml-org/llama.cpp.git
+                engine="$RUNNER_TEMP/llama"
+              else
+                upstream=https://github.com/hkchengrex/MMAudio.git
+                engine="$RUNNER_TEMP/MMAudio"
+              fi
+              git init "$engine"
+              git -C "$engine" fetch --depth=1 "$upstream" "$revision"
+              git -C "$engine" checkout --detach FETCH_HEAD
+              test "$(git -C "$engine" rev-parse HEAD)" = "$revision"
+              printf 'EXTRA_ENGINE_REVISION=%s\n' "$revision" >> "$GITHUB_ENV"
+              if [ "$PROVIDER" = fish-s2 ]; then
+                sudo apt-get update -qq
+                sudo apt-get install -y --no-install-recommends libopenblas-dev
+                cmake -S "$engine" -B "$engine/build" -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+                cmake --build "$engine/build" --target llama-tts -j4
+                printf 'FISH_CLI=%s\n' "$engine/build/bin/llama-tts" >> "$GITHUB_ENV"
+              else
+                python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" "$engine" open_clip_torch==2.29.0 soundfile==0.13.1 torchcodec==0.8.1 tensordict==0.10.0 timm==1.0.22
+              fi
+              ;;
+          esac
+          python -m pip check
+      - name: Produce and verify the optional candidate
+        run: |
+          set -euo pipefail
+          script=scripts/run_extra_specialist.py
+          if [ "$PROVIDER" = qwen-tts-1.7b ]; then
+            script=scripts/run_audio_specialist.py
+          fi
+          timeout 28m python "$script" --provider "$PROVIDER" --project "$PROJECT" --manifest "$MANIFEST" --request "$REQUEST" --out "$RUNNER_TEMP/specialist-output"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt
+          directory = Path(os.environ["RUNNER_TEMP"])/"specialist-output"
+          receipt = json.loads((directory/"receipt.json").read_bytes())
+          verify_receipt(receipt, receipt, directory)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-dialogue-${{ matrix.cue }}-${{ matrix.request_id }}
+          path: ${{ runner.temp }}/specialist-output/
+          if-no-files-found: error
+          retention-days: 7

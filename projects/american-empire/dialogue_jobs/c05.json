@@ -1,0 +1,11 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire",
+  "provider": "qwen-tts-1.7b",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire/dialogue_jobs/c05.txt",
+    "sha256": "cddb06bfd89ea7c9140fbfd3e052aa95d8704ac759ff08c83f6265639c2c0864"
+  },
+  "language": "English"
+}
