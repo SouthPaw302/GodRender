@@ -1,0 +1,198 @@
+{
+  "schema": "godrender.ae.spatial-candidate-plan.v1",
+  "scope": "Candidate analysis only; not shot package approval or final animation. Source bytes verified by director in contact sheet and independent receipt SHA-256 comparison.",
+  "rows": [
+    {
+      "candidate": "01",
+      "artifact": "ae-scene01-flux-01-bf297644f074b4bed21d6e7e7ecf1bbc",
+      "artifact_id": 16131046671,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "bf297644f074b4bed21d6e7e7ecf1bbc",
+      "sha256": "e678201f5ae984c10ab8814f73ac239dfb2333767417396aa7b8429b54147dae",
+      "subject_box": null,
+      "shot_ids": [
+        "S01"
+      ],
+      "review": "usable exterior candidate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "02",
+      "artifact": "ae-scene01-flux-02-f96600dbec05c398aff83a85bc719f9b",
+      "artifact_id": 16130942465,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "f96600dbec05c398aff83a85bc719f9b",
+      "sha256": "0117337f05d4f056f4dcd3d3e7c97fe671aefe02d6823a55f407dba852f263a6",
+      "subject_box": null,
+      "shot_ids": [
+        "S02"
+      ],
+      "review": "usable exterior detail candidate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "03",
+      "artifact": "ae-scene01-flux-03-08439b3b7b188d249813f4a41f28f54d",
+      "artifact_id": 16131812364,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "08439b3b7b188d249813f4a41f28f54d",
+      "sha256": "8529c7e938b37fa91a0c7977d2d6a22ea0f0ee886155fb3c59bdc0c0626baa94",
+      "subject_box": [
+        140,
+        208,
+        480,
+        420
+      ],
+      "shot_ids": [
+        "S03",
+        "S04"
+      ],
+      "review": "usable phone foreground/sleep candidate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "04",
+      "artifact": "ae-scene01-flux-04-2c20e52d2c278a56e5e6175a8d434693",
+      "artifact_id": 16130988986,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "2c20e52d2c278a56e5e6175a8d434693",
+      "sha256": "fa6240b913161c05fdcae3931741ef36647f12c871be996adfdd8ced23c75c26",
+      "subject_box": [
+        170,
+        100,
+        440,
+        440
+      ],
+      "shot_ids": [
+        "S05"
+      ],
+      "review": "usable answer candidate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "05",
+      "artifact": "ae-scene01-flux-05-b47684c3e592216dd8ea56db18ddd9ba",
+      "artifact_id": 16131016607,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "b47684c3e592216dd8ea56db18ddd9ba",
+      "sha256": "80a671463f3fc3da5422d8dafcff27ee793bfd7d45fb42fca27c4efd60222c54",
+      "subject_box": [
+        130,
+        75,
+        480,
+        510
+      ],
+      "shot_ids": [
+        "S06"
+      ],
+      "review": "usable closer angle; face turned toward camera",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "06",
+      "artifact": "ae-scene01-flux-06-aad15cd82e1df3b43e1255fe9f1dae03",
+      "artifact_id": 16130642827,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "aad15cd82e1df3b43e1255fe9f1dae03",
+      "sha256": "4c40e425cf63ac797920dc0a28a2540cd93ff2e400c3a825f4ebef3aed56fe19",
+      "subject_box": [
+        145,
+        70,
+        400,
+        510
+      ],
+      "shot_ids": [
+        "S07"
+      ],
+      "review": "phone lowered; review action mismatch",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "07",
+      "artifact": "ae-scene01-flux-07-517ce68dfd057ff96c04600639aaefa6",
+      "artifact_id": 16130283472,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "517ce68dfd057ff96c04600639aaefa6",
+      "sha256": "8e5b61cada08a15c6211db2fd4059b8cdc5c5cc37a5b6b6e6c700c4e0005e286",
+      "subject_box": [
+        145,
+        78,
+        450,
+        510
+      ],
+      "shot_ids": [
+        "S08"
+      ],
+      "review": "phone at ear; usable listening candidate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "08",
+      "artifact": "ae-scene01-flux-08-141939d6fa2428bb5b55d40fd64fe6c0",
+      "artifact_id": 16131836813,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "141939d6fa2428bb5b55d40fd64fe6c0",
+      "sha256": "2f68e5fcdea49aab5b3c841485cd5a2328b302b7edad0ee2b2941018b0704e24",
+      "subject_box": [
+        215,
+        120,
+        430,
+        490
+      ],
+      "shot_ids": [
+        "S09"
+      ],
+      "review": "seated instead of standing; lightning baked into plate",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "09",
+      "artifact": "ae-scene01-flux-09-dcfb9230795cac20da19783df3cc20a7",
+      "artifact_id": 16130103926,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "dcfb9230795cac20da19783df3cc20a7",
+      "sha256": "53c10fe572eb9e0a155a378bc2fb4ad2ef734ef890aebe0696277a2dd751fb94",
+      "subject_box": [
+        150,
+        115,
+        440,
+        500
+      ],
+      "shot_ids": [
+        "S10"
+      ],
+      "review": "lightning still visible; aftermath mismatch",
+      "creative_status": "candidate_only"
+    },
+    {
+      "candidate": "10",
+      "artifact": "ae-scene01-flux-10-cbf0bdd63774ec31fb9ef7e224cd3698",
+      "artifact_id": 16129979427,
+      "source_run": 47977658249,
+      "source_commit": "da529f26ab3b2c5ce94b6fd92e228ef7672a49dd",
+      "source_request": "cbf0bdd63774ec31fb9ef7e224cd3698",
+      "sha256": "046d8bf673769ba8359793c8fb868d5c1011d93e775ce8243e0f8b680fa018f8",
+      "subject_box": [
+        160,
+        140,
+        480,
+        510
+      ],
+      "shot_ids": [
+        "S11",
+        "S12"
+      ],
+      "review": "seated with no clear ghosted reflection; final isolation mismatch",
+      "creative_status": "candidate_only"
+    }
+  ]
+}

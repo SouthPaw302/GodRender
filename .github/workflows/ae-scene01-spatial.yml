@@ -1,0 +1,140 @@
+name: AE Scene 01 spatial candidate analysis
+run-name: AE Scene 01 — depth and subject masks
+on:
+  push:
+    branches: [song/american-empire]
+    paths:
+      - 'projects/american-empire/SPATIAL_CANDIDATES.json'
+      - '.github/workflows/ae-scene01-spatial.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ae-scene01-spatial-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  spatial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        candidate: ["01","02","03","04","05","06","07","08","09","10"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Boot protected main and attest candidate-analysis scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = song/american-empire
+          python tools/verify_consolidation.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/american-empire
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import require_opt_in
+          p=Path("projects/american-empire")
+          assert json.loads((p/"PROJECT_STATE.json").read_text())["stage"]=="STORYBOARD_LOCKED"
+          for provider in ("depth-anything","sam2"):
+              require_opt_in(json.loads((p/"OPERATING_ORDER.json").read_text()),provider)
+          PY
+      - name: Retrieve exact generated artifact identity
+        id: candidate
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          rows=json.loads(Path("projects/american-empire/SPATIAL_CANDIDATES.json").read_text())["rows"]
+          row=next(x for x in rows if x["candidate"]==os.environ["CANDIDATE"])
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("artifact="+row["artifact"],file=f)
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.candidate.outputs.artifact }}
+          run-id: 47977658249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source
+      - name: Verify exact candidate bytes and prepare native analysis manifests
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,shutil,hashlib
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt,sha,JOB_SCHEMA
+          project=Path("projects/american-empire")
+          row=next(x for x in json.loads((project/"SPATIAL_CANDIDATES.json").read_text())["rows"] if x["candidate"]==os.environ["CANDIDATE"])
+          source=Path(os.environ["RUNNER_TEMP"])/"source"
+          receipt=json.loads((source/"receipt.json").read_text())
+          assert receipt["source_commit"]==row["source_commit"] and receipt["run_id"]==row["source_run"] and receipt["request_id"]==row["source_request"]
+          verify_receipt(receipt,receipt,source)
+          assert sha(source/"generated.png")==row["sha256"]
+          work=project/"candidate_analysis"
+          work.mkdir(exist_ok=True)
+          shutil.copyfile(source/"generated.png",work/"source.png")
+          for provider in ("depth-anything","sam2"):
+              if provider=="sam2" and row["subject_box"] is None:
+                  continue
+              doc={"schema":JOB_SCHEMA,"project_id":"american-empire","provider":provider,"public_input_and_outputs_approved":True,"source":{"path":(work/"source.png").as_posix(),"sha256":row["sha256"]}}
+              if provider=="sam2":
+                  doc["box_xyxy"]=row["subject_box"]
+              (work/(provider+".json")).write_text(json.dumps(doc))
+          PY
+      - name: Install verified CPU visual runtimes
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0 huggingface-hub==0.36.0 transformers==4.57.3
+          if [ -f projects/american-empire/candidate_analysis/sam2.json ]; then
+            revision="$(python -c 'from general.reusable.tools.specialist_contract import provider; print(provider("sam2")["engine_revision"])')"
+            git init "$RUNNER_TEMP/sam"
+            git -C "$RUNNER_TEMP/sam" fetch --depth=1 https://github.com/facebookresearch/sam2.git "$revision"
+            git -C "$RUNNER_TEMP/sam" checkout --detach FETCH_HEAD
+            test "$(git -C "$RUNNER_TEMP/sam" rev-parse HEAD)" = "$revision"
+            python -m pip install hydra-core==1.3.2 iopath==0.1.10 tqdm==4.67.1
+            SAM2_BUILD_CUDA=0 python -m pip install --no-deps --no-build-isolation "$RUNNER_TEMP/sam"
+            echo "SAM_REVISION=$revision" >> "$GITHUB_ENV"
+          fi
+          python -m pip check
+      - name: Execute native spatial workers and verify receipts
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
+        run: |
+          set -euo pipefail
+          for provider in depth-anything sam2; do
+            manifest="projects/american-empire/candidate_analysis/$provider.json"
+            [ -f "$manifest" ] || continue
+            request="$(printf '%s' "$GITHUB_SHA-$CANDIDATE-$provider" | sha256sum | cut -c1-32)"
+            timeout 12m python scripts/run_visual_specialist.py --project american-empire --provider "$provider" --manifest "$manifest" --request "$request" --out "$RUNNER_TEMP/spatial/$provider"
+          done
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from general.reusable.tools.specialist_contract import verify_receipt
+          root=Path(os.environ["RUNNER_TEMP"])/"spatial"
+          for directory in root.iterdir():
+              receipt=json.loads((directory/"receipt.json").read_text())
+              verify_receipt(receipt,receipt,directory)
+              print("AE SPATIAL CANDIDATE VERIFIED",receipt)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene01-spatial-${{ matrix.candidate }}
+          path: ${{ runner.temp }}/spatial/
+          if-no-files-found: error
+          retention-days: 7
