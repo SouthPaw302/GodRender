@@ -184,13 +184,13 @@
     },
     {
       "path": "studio/production_assembly.py",
-      "git_blob_sha": "140a6e61e00cd92232e64ec23293ebf94411cc05",
+      "git_blob_sha": "ed2948af5fd70c0263c22d940d49db2586fbedfb",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_assembly.py",
       "upstream_blob_sha": "091535138344b8d22c1db314c6a4de2e74c16e1e",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Add reviewed Qwen narration and explicit workprint stem cues; Connect Drive Brain references and render evidence; Native illustration stage, locked texture and specialist provenance binding; Bind shot and film consumption ledger to verified output"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Add reviewed Qwen narration and explicit workprint stem cues; Connect Drive Brain references and render evidence; Native illustration stage, locked texture and specialist provenance binding; Bind shot and film consumption ledger to verified output; Bind locked orchestration to native Studio and verify downstream task usage"
     },
     {
       "path": "studio/production_final_qc.py",

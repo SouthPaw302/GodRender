@@ -23,21 +23,9 @@ def compile_plan(shot,*,direction,scope,dispositions=None,spatial=None,root=ROOT
     if scope not in {"locked_source_living_scene","synthetic_proof","approved_source_shot"}:raise ValueError("unsupported scene scope")
     catalog=inventory(root);must=required(shot,spatial)
     if not must<=set(catalog):raise ValueError("required capability missing from inventory")
-    rows={};overrides=dispositions or {}
-    if set(overrides)-set(catalog):raise ValueError("unknown override")
-    for key,item in catalog.items():
-        if key in must:continue
-        if key in overrides:rows[key]=overrides[key];continue
-        group,ident=key.split(":",1)
-        if group=="fx":reason=f"{item.get('name',ident)} ({item.get('family','FX')}) is not in the authored effect list; avoid unrequested pixel changes."
-        elif group=="specialist":reason=f"{ident}: no authorized unfulfilled {item.get('capability','specialist')} task or reviewed output bound to this shot; preserve locked inputs; film-level audio handled separately."
-        elif group in {"model","planner"}:reason=f"{ident}: no model output selected for this shot."
-        elif group=="backend":reason=f"{ident}: not the selected renderer {shot['mode']}; no silent substitution."
-        elif group=="media":reason=f"{ident}: not a selected input/treatment for {scope}; requires {item.get('requires','explicit authorization')}."
-        elif group=="workflow":reason=f"{ident} ({item.get('category','workflow')}): not an independently executed shot operation in this recipe; project-wide operations have separate scope."
-        else:raise ValueError("unclassified inventory group "+group)
-        rows[key]={"status":"excluded","reason":reason}
-    plan=draft(shot,rows,spatial,root);validate(plan,shot,spatial,root)
+    # No blanket auto-exclusions: actual render plans require explicit dispositions.
+    plan=draft(shot,dispositions,spatial,root)
+    validate(plan,shot,spatial,root)
     return plan
 
 # Every known specialist must be classified. Registration of a new specialist
@@ -82,13 +70,15 @@ def operations_plan(*,shot_id,direction,mode,media_capabilities,operations,permi
         deps=raw.get("depends_on",[])
         if not isinstance(deps,list) or any(not isinstance(x,str) for x in deps) or len(set(deps))!=len(deps):raise ValueError("invalid operation dependencies")
         if args.get("source_task") and args["source_task"] not in deps:raise ValueError("source task must be an explicit dependency")
+        purpose=raw.get("purpose","candidate" if kind in {"reference_variation","new_image"} else "required")
+        if purpose not in {"candidate","required"}:raise ValueError("operation purpose must be candidate or required")
         selected=None;advice=None
         if len(candidates)==1:selected=candidates[0]
         elif candidates and choose:
             opts={chr(65+i):{"provider":v,"operation":kind,"capability":catalog["specialist:"+v].get("capability"),"usage":catalog["specialist:"+v].get("usage_note","registered profile")} for i,v in enumerate(candidates)}
             advice=choice(shot_id,direction+"; requested operation "+kind,opts,choose)
             selected=advice["parameters"]["provider"]
-        task={"id":key,"operation":kind,"provider":selected,"eligible_providers":candidates,"depends_on":deps,"args":args,"model_choice":advice}
+        task={"id":key,"operation":kind,"provider":selected,"eligible_providers":candidates,"depends_on":deps,"args":args,"model_choice":advice,"purpose":purpose}
         if selected:task.update(status="selected",reason="Explicit authorized provider" if fixed else "Only eligible provider" if len(candidates)==1 else "Pinned Qwen ranked authorized providers");used.add(selected)
         else:task.update(status="blocked" if not candidates else "pending",reason="No eligible authorized provider" if not candidates else "Model or explicit provider choice required")
         tasks[key]=task
@@ -117,14 +107,22 @@ def operations_plan(*,shot_id,direction,mode,media_capabilities,operations,permi
         else:
             status,why="review_required","Evaluate explicitly in the render/film coverage plan; do not infer execution or exclusion"
         evaluated[key]={"status":status,"reason":why}
-    return {"schema":OP_SCHEMA,"shot":shot_id,"direction":direction,"mode":mode,"media_capabilities":sorted(caps),"inventory_sha256":digest(catalog),"evaluated":evaluated,"tasks":[tasks[k] for k in ordered],"required_workflows":sorted(workflows),"creative_approval":False,"dispatch_authorized":False}
+    return {"schema":OP_SCHEMA,"shot":shot_id,"direction":direction,"mode":mode,"media_capabilities":sorted(caps),"requested_operations":operations,"permitted_providers":sorted(permitted),"inventory_sha256":digest(catalog),"evaluated":evaluated,"tasks":[tasks[k] for k in ordered],"required_workflows":sorted(workflows),"creative_approval":False,"dispatch_authorized":False}
 
 def verify_operations(plan,root=ROOT):
-    if plan.get("schema")!=OP_SCHEMA or plan.get("inventory_sha256")!=digest(inventory(root)) or set(plan.get("evaluated",{}))!=set(inventory(root)):
-        raise ValueError("stale or incomplete orchestration inventory")
-    ids=set()
-    for t in plan.get("tasks",[]):
-        if t["id"] in ids or not set(t["depends_on"])<=ids:raise ValueError("operation dependency order invalid")
-        if t.get("provider") and (t["provider"] not in OPERATION_PROVIDERS[t["operation"]] or t["provider"] not in t["eligible_providers"]):raise ValueError("invalid specialist route")
-        ids.add(t["id"])
+    if plan.get("schema")!=OP_SCHEMA or plan.get("inventory_sha256")!=digest(inventory(root)):
+        raise ValueError("stale orchestration inventory")
+    choices={}
+    for task in plan.get("tasks",[]):
+        evidence=task.get("model_choice")
+        if evidence:
+            key=evidence["request_sha256"]
+            if key in choices and choices[key]!=evidence["choice"]:raise ValueError("conflicting model decisions")
+            choices[key]=evidence["choice"]
+    def replay(request):
+        key=digest(request)
+        if key not in choices:raise ValueError("model decision missing")
+        return choices[key]
+    expected=operations_plan(shot_id=plan["shot"],direction=plan["direction"],mode=plan["mode"],media_capabilities=plan["media_capabilities"],operations=plan["requested_operations"],permitted=plan["permitted_providers"],choose=replay if choices else None,root=root)
+    if any(plan.get(key)!=value for key,value in expected.items()):raise ValueError("orchestration plan or recorded model choice changed")
     return True

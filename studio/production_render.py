@@ -172,6 +172,9 @@ def execute(job):
             if mode!="still_fx":
                 raise ValueError("reviewed spatial inputs can only be used on still proofs")
             spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])
+    # New Studio shots must have a locked orchestration graph, including an explicit empty task list when no specialists apply.
+    import scene_orchestration
+    scene_orchestration._load(pid,shot_id)
     from general.reusable.tools.scene_coverage import draft, validate
     dispositions=job.get("capability_dispositions")
     if dispositions is None:
@@ -205,7 +208,10 @@ def execute(job):
            "render_receipt_sha256":sha256(output/(shot_id+".receipt.json")),"usage":usage}
     with base.LOCK:
         from general.reusable.tools.execution_ledger import record_coverage
-        record_coverage(package_path.parents[2]/"PRODUCTION_EXECUTION_LEDGER.json",plan=coverage,shot=record,receipt=receipt,video=movie,spatial=spatial,project=pid)
+        ledger_path=package_path.parents[2]/"PRODUCTION_EXECUTION_LEDGER.json"
+        record_coverage(ledger_path,plan=coverage,shot=record,receipt=receipt,video=movie,spatial=spatial,project=pid)
+        production_project._git_commit_paths(Path(current["engine_root"]),[ledger_path],"Record verified technical shot coverage")
+        production_project._clear_guard_marker(Path(current["engine_root"]))
         base.STATE["assets"].append(media)
         base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
         base.save_state()

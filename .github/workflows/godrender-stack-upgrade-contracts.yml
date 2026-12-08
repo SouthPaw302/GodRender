@@ -1,0 +1,35 @@
+name: GodRender stack upgrade non-render verification
+on:
+  push:
+    branches: [integration/native-scene-orchestration]
+permissions:
+  contents: read
+jobs:
+  contracts-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Source integrity and static checks only
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python tools/verify_independence.py
+          python general/reusable/tools/workflow_resolver.py --verify --json
+          python -m compileall -q general/reusable/tools studio render scripts tests/test_stack_upgrade.py
+          node --check studio/static/specialist_ui.js
+      - name: Contract tests only — no media render, model download, or specialist dispatch
+        env:
+          PYTHONPATH: studio:.
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_stack_upgrade.py' -v
+          python -m unittest discover -s tests -p 'test_scene_coverage.py' -v
+          python -m unittest discover -s tests -p 'test_flux_specialist.py' -v
+          python -m unittest discover -s tests -p 'test_jev_specialists.py' -v

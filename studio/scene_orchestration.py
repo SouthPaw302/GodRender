@@ -52,6 +52,7 @@ def validate_live(pid,doc):
     verify_operations(doc)
     _,_,script,order,media,entry=context(pid,doc["shot"])
     if doc.get("project_id")!=pid or doc.get("script_sha256")!=digest(script) or doc.get("entry_sha256")!=digest(entry) or doc.get("media_plan_sha256")!=digest(media):raise ValueError("locked production inputs changed; replan")
+    if doc.get("authorized_providers")!=doc.get("permitted_providers"):raise ValueError("orchestration authorization binding changed")
     for task in doc["tasks"]:
         if task.get("provider"):contract.require_opt_in(order,task["provider"])
     return doc
@@ -138,3 +139,29 @@ def dispatch(pid,args):
     job=specialist_jobs.submit(pid,{"provider":provider,"manifest":saved["manifest"],"asset_id":inputs.get("asset_id"),"approve_public_run":True})
     saved["request_id"]=job["request_id"];specialist_jobs._store(state_path,state)
     return job
+
+def verify_film(pid,film):
+    """Reconcile locked required worker outputs against actual exported film evidence."""
+    root=base.PROJECT_ROOT/pid/"scene_orchestration"
+    used={(x["provider"],x["request_id"]) for x in film.get("specialist_consumption",[])}
+    result=[]
+    for path in sorted(root.glob("*.plan.json")):
+        shot=path.name.removesuffix(".plan.json");doc,state,_=_load(pid,shot)
+        for task in doc["tasks"]:
+            request=state["tasks"].get(task["id"],{}).get("request_id")
+            matched=bool(request and (task["provider"],request) in used)
+            if task["purpose"]=="required":
+                if not matched or not _accepted(pid,request)["accepted"]:raise ValueError("required specialist output absent from final film: "+shot+"/"+task["id"])
+                status="consumed"
+            elif matched:status="consumed"
+            elif request:
+                review=_accepted(pid,request)
+                if review["accepted"]:status="reviewed_library_candidate_not_used"
+                else:
+                    with base.LOCK:
+                        rejected=any(x.get("project")==pid and x.get("specialist_request_id")==request and x.get("creative_status")=="rejected" for x in base.STATE["assets"])
+                    if not rejected:raise ValueError("candidate still awaits review: "+shot+"/"+task["id"])
+                    status="rejected_candidate_not_used"
+            else:raise ValueError("selected candidate was never executed: "+shot+"/"+task["id"])
+            result.append({"shot":shot,"task_id":task["id"],"provider":task["provider"],"request_id":request,"purpose":task["purpose"],"status":status})
+    return result
