@@ -1,0 +1,12 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire-scene02-new-edit",
+  "provider": "mmaudio",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire-scene02-new-edit/specialists/inputs/rain_anchor.mp4",
+    "sha256": "a56bac7611fd6bd198ac19f7b80a639339da5d8785d099a84b63974c64f5e907"
+  },
+  "prompt": "Persistent fine rain pattering against a closed apartment window, muffled through glass, quiet room perspective, soft irregular individual droplets, distant wet city ambience, no music or speech.",
+  "conditioned": false
+}
