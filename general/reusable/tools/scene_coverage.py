@@ -23,12 +23,23 @@ def inventory(root=ROOT):
     models=read("intelligence/MODEL_REGISTRY.json")["models"]
     for key,item in (models.items() if isinstance(models,dict) else ((x["id"],x) for x in models)): add("model:"+key,item)
     for key,item in read("fx_v2/registry.json")["effects"].items(): add("fx:"+key,item)
+    planner=read("intelligence/SCENE_PLANNER_PROFILE.json")
+    add("planner:"+planner["id"],planner)
     for key in BACKENDS.values(): add(key,{"id":key,"kind":"native_render"})
     return rows
 def required(shot,spatial=None):
     mode=shot["mode"]
     result={BACKENDS[mode],"workflow:WF-RENDER-DELIVERY"}
     if mode=="godot": result.update({"media:godot_scene","workflow:WF-GODOT-SCENE"})
+    bound=shot.get("godot_inputs",{})
+    if bound:
+        if mode!="godot" or "source" not in bound:raise ValueError("Godot input set requires native mode and source")
+        result.update({"media:source_images","media:authorized_source_images"})
+        if "depth" in bound:result.update({"specialist:depth-anything","media:depth_25d"})
+        if "subject" in bound:result.add("specialist:sam2")
+    if shot.get("model_choice") is not None:
+        from .scene_planner import verify_choice
+        if verify_choice(shot):result.add("planner:qwen-scene-planner")
     result.update("fx:"+x for x in shot.get("fx_ids",[]))
     result.update("specialist:"+x for x in (spatial or shot.get("spatial",{})))
     if "depth-anything" in (spatial or shot.get("spatial",{})): result.add("media:depth_25d")
@@ -75,6 +86,16 @@ def receipt(plan,shot,render_receipt,spatial=None,root=ROOT):
     if shot["mode"]=="godot":
         if not render_receipt.get("godot_graphical_output"): raise ValueError("Godot graphical proof missing")
         proven.update({"media:godot_scene","workflow:WF-GODOT-SCENE"})
+        if shot.get("godot_inputs"):
+            bound=render_receipt.get("godot_input_consumption",{})
+            expected={k:v["sha256"] for k,v in shot["godot_inputs"].items() if k!="analysis"}
+            if bound.get("loaded_textures")!=expected or bound.get("parameters")!=shot.get("godot_parameters",{}):raise ValueError("bound scene texture/parameter consumption missing")
+            if render_receipt.get("source_sha256")!=expected["source"]:raise ValueError("native source binding mismatch")
+            proven.update({"media:source_images","media:authorized_source_images"})
+    if shot.get("model_choice") is not None:
+        from .scene_planner import verify_choice
+        if not verify_choice(shot) or render_receipt.get("model_choice")!=shot["model_choice"] or not render_receipt.get("godot_input_consumption"):raise ValueError("model plan was not consumed")
+        proven.add("planner:qwen-scene-planner")
     proven.update("fx:"+x for x in render_receipt.get("fx_executed",[]))
     used={x.get("provider") for x in render_receipt.get("spatial_inputs",[])}
     proven.update("specialist:"+x for x in used if x)
