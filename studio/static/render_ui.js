@@ -36,7 +36,7 @@
 
   async function openRender(shotId) {
     const pid = projectId();
-    const [form, registry] = await Promise.all([call('shots.template'), call('fx.registry')]);
+    const [form, registry, fx] = await Promise.all([call('shots.template'), call('fx.registry'), call('fx.status')]);
     if (pid !== projectId()) return;
     const shot = form.shots.find(item => item.shot_id === shotId);
     if (!shot?.package_ready) throw new Error('Build and lock the shot packages before rendering.');
@@ -58,9 +58,10 @@
     select.addEventListener('change', showScene);
     showScene();
     const effects = box.querySelector('[data-effects]');
+    const requested = new Set((fx.requested_effects||[]).filter(item => !item.shot_ids?.length || item.shot_ids.includes(shotId)).map(item => item.id));
     for (const effect of registry.effects.filter(item =>
       item.gate_status === 'approved' && item.family !== 'transition' && item.implementation?.kind !== 'runtime_transition')) {
-      option(effects, effect.id, effect.name || effect.id);
+      effects.add(new Option(effect.name || effect.id, effect.id, false, requested.has(effect.id)));
     }
     button(box.querySelector('[data-buttons]'), 'Queue proof render', async () => {
       if (projectId() !== pid) throw new Error('Reopen the render controls for the current project.');
@@ -79,7 +80,7 @@
   }
 
   function installShotButtons() {
-    const canRender = ['SHOT_PACKAGES_BUILT', 'SHOT_PROOFS_ACCEPTED'].includes(productionState?.stage);
+    const canRender = ['SHOT_PACKAGES_BUILT', 'SHOT_PROOFS_ACCEPTED', 'FX_LOCKED'].includes(productionState?.stage);
     for (const card of document.querySelectorAll('[data-shot-card]')) {
       let control = card.querySelector('[data-render-proof]');
       if (canRender && !control) {
@@ -160,6 +161,13 @@
       await showWorkprints();
     }
     button(actions, 'Refresh runs', refresh);
+    button(actions, 'Stage accepted cut', async () => {
+      requireProject();
+      if (!box.querySelector('[data-approval]').checked) throw new Error('Approve public staging of the accepted cut first.');
+      const prepared = await call('github.prepare_cut',{approve_public_run:true});
+      box.querySelector('[data-manifest]').value=prepared.manifest;
+      message.textContent='Accepted cut staged. Publish the song branch before running it.';
+    });
     button(actions, 'Publish project branch', async () => {
       requireProject();
       if (!confirm('Push the current native project branch to SouthPaw302/GodRender?')) return;

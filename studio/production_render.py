@@ -17,12 +17,76 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"render"))
 from godrender_runtime import manifest_load,render_one,sha256,SCHEMA
 
+
+def prepare_cloud(pid, *, approved):
+    """Stage the same accepted pictures, original song and cues used by local assembly."""
+    import hashlib
+    import production_assembly as local
+    import production_fx
+    import specialist_audio
+    import specialist_captions
+
+    if approved is not True:
+        raise PermissionError("explicitly approve staging this accepted cut for public GitHub rendering")
+    current=production_project.status(pid)
+    if current.get("stage") != "FX_LOCKED" or not production_fx.verify(pid).get("ok"):
+        raise ValueError("verify the FX lock before preparing the GitHub cut")
+    folder=Path(current["project_dir"])
+    script=local._read(folder/"SCRIPT.json",{})
+    entries=script["entries"]; fps=script["target_fps"]
+    if not script.get("locked") or not entries or int(fps)!=fps:
+        raise ValueError("GitHub preparation needs a locked whole-frame timeline")
+    requirements=local._read(folder/"FX_REQUIREMENTS.json",{})
+    pictures=local.approved_pictures(pid,folder,entries,requirements)
+    music=local._read(folder/"MUSIC_ANALYSIS.json",{})
+    bed=local._asset(music.get("source_asset_id")) or {}
+    if bed.get("project")!=pid or not bed.get("local_path"):
+        raise ValueError("the locked source song is unavailable")
+    song=Path(bed["local_path"])
+    if sha256(song)!=bed.get("sha256"):
+        raise ValueError("source song changed after ingestion")
+    duration=script["total_frames"]/fps
+    stems=specialist_audio.inputs(pid,folder,duration)
+    captions=specialist_captions.track(pid,folder,duration)
+    prefix=f"projects/{pid}/approved-cut"
+    files={}
+
+    def media(source, digest, suffix):
+        name=f"{prefix}/media/{digest}{suffix}"
+        files[name]=source
+        return {"path":name,"sha256":digest}
+
+    shots=[]
+    for entry,(source,asset,proof,receipt,_) in zip(entries,pictures):
+        frames=entry["end_frame"]-entry["start_frame"]+1
+        shots.append({"id":entry["shot_id"],"start_frame":entry["start_frame"],"seconds":frames/fps,
+                      "mode":"video_fx","video":media(source,asset["sha256"],source.suffix.lower()),
+                      "preserve_video_timing":True,"approved_proof":{"package_sha256":proof["package_sha256"],
+                          "fx_executed":receipt.get("fx_executed",[]),"spatial_inputs":receipt.get("spatial_inputs",[]),
+                          "audio_controls_sha256":receipt.get("audio_controls_sha256")}})
+    manifest={"schema":SCHEMA,"fps":int(fps),"width":1280,"height":720,"shots":shots,
+              "audio":media(song,bed["sha256"],song.suffix.lower()),"transitions":requirements.get("transitions",[]),
+              "seed":requirements.get("seed",302),"fx_lock_sha256":sha256(folder/"fx.lock.json"),
+              "public_approved_cut":True}
+    if stems:
+        manifest["audio_stems"]=[row | media(path,row["source_sha256"],".wav") for path,row in stems]
+    if captions:
+        sidecar=captions[0].encode("utf-8")
+        manifest["captions"]=captions[1] | media(sidecar,hashlib.sha256(sidecar).hexdigest(),".srt")
+    if any(row[-1] for row in pictures) or any(row.get("usage")=="noncommercial_evaluation" for _,row in stems):
+        manifest["usage"]="noncommercial_evaluation"
+    data=json.dumps(manifest,sort_keys=True).encode()+b"\n"
+    name=f"{prefix}/{hashlib.sha256(data).hexdigest()[:20]}.json"
+    files[name]=data
+    state=native_workspaces.stage_public(pid,files,explicit_approval=True)
+    return {"manifest":name,"branch":state["branch"],"head":state["head"]}
+
 def execute(job):
     pid=str(job["project"]);jid=str(job["id"])
     base.update_job(jid,status="running",started_at=base.now(),progress=10,
                     result="Rendering real source through canonical FXExecutor")
     current=production_project.status(pid)
-    if not current.get("initialized") or current.get("stage") not in {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED"}:
+    if not current.get("initialized") or current.get("stage") not in {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED"}:
         raise RuntimeError("moving shot proof requires locked shot packages")
     mode=str(job.get("mode") or "still_fx")
     aid=str(job.get("asset_id") or "")
@@ -34,19 +98,27 @@ def execute(job):
         raise ValueError("shot package not found")
     package=json.loads(package_path.read_bytes())
     package_sha=sha256(package_path)
+    script=json.loads((package_path.parents[2]/"SCRIPT.json").read_bytes())
+    entry=package["script_entry"]
+    fps=int(job.get("fps") or 24)
+    if fps != script.get("target_fps") or round(float(job.get("seconds") or 3)*fps) != entry["end_frame"]-entry["start_frame"]+1:
+        raise ValueError("shot proof must use the locked frame count and frame rate")
     record={"id":shot_id,"seconds":float(job.get("seconds") or 3),
-            "mode":mode,"fx_ids":job.get("fx_ids") or []}
+            "start_frame":entry["start_frame"],"mode":mode,"fx_ids":job.get("fx_ids") or []}
     preserve_video_timing=False
+    usage=None
     if mode in {"still_fx","video_fx"}:
         with base.LOCK:
             asset=base.find_asset(aid)
             if not asset or asset.get("project")!=pid or asset.get("status")!="ready" or asset.get("creative_status")=="rejected":
                 raise ValueError("source must be a ready, authorized project asset")
-            if asset.get("kind") == "research_workprint":
-                raise ValueError("a noncommercial evaluation workprint cannot be used as shot source media")
-            if asset.get("specialist_request_id") and asset.get("creative_status")!="accepted":
+            if asset.get("kind") in {"research_workprint","runner_workprint","assembly_workprint"}:
+                raise ValueError("a full workprint cannot be used as shot source media")
+            if (asset.get("origin")=="generated" or asset.get("specialist_request_id")) and asset.get("creative_status")!="accepted":
                 raise ValueError("review and accept the generated motion candidate before using it in a shot proof")
             asset=dict(asset)
+        if asset.get("usage")=="noncommercial_evaluation" or (asset.get("generation") or {}).get("provider") == "flux-cpu":
+            usage="noncommercial_evaluation"
         if not any(item.get("asset_id")==aid and item.get("sha256")==asset.get("sha256")
                    for item in package.get("media_evidence", [])):
             raise ValueError("source asset and hash must match the locked shot package")
@@ -68,8 +140,13 @@ def execute(job):
     else:
         raise ValueError("unknown shot renderer")
     doc={"schema":SCHEMA,"width":int(job.get("width") or 640),
-         "height":int(job.get("height") or 360),"fps":int(job.get("fps") or 24),
+         "height":int(job.get("height") or 360),"fps":fps,
          "shots":[record],"human_visual_approval":False}
+    music_path=package_path.parents[2]/"MUSIC_ANALYSIS.json"
+    if music_path.is_file():
+        audio_controls=json.loads(music_path.read_bytes()).get("audio_controls")
+        if audio_controls:
+            doc["audio_controls"]=audio_controls
     output=base.PROJECT_ROOT/pid/"rendered_shots"/shot_id/jid
     output.mkdir(parents=True,exist_ok=False)
     manifest=output/"source_manifest.json"
@@ -100,7 +177,8 @@ def execute(job):
            "qc":{"status":"unchecked"},"creative_status":"needs_review",
            "render_receipt":str(output/(shot_id+".receipt.json")),
            "render_shot_id":shot_id,"render_package_sha256":package_sha,
-           "render_fx_ids":receipt.get("fx_executed", [])}
+           "render_fx_ids":receipt.get("fx_executed", []),
+           "render_receipt_sha256":sha256(output/(shot_id+".receipt.json")),"usage":usage}
     with base.LOCK:
         base.STATE["assets"].append(media)
         base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
@@ -163,6 +241,7 @@ def import_workprint(job):
                        "updated_at":base.now(),"metadata":metadata,"source_url":f"/media/{asset_id}/{filename}",
                        "sha256":movie_hash,"github_run_id":run_id,"source_commit":run["head_sha"],
                        "receipt_sha256":sha256(folder/"render_receipt.json"),
+                       "usage":receipt.get("usage"),
                        "qc":{"status":"unchecked"},"creative_status":"needs_review"}
                 base.STATE["assets"].append(media)
                 base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]

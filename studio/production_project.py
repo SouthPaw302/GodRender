@@ -296,6 +296,11 @@ def _manifest_records(project_id: str) -> tuple[list[dict], dict]:
             "authority": "current_project_user_supplied",
         }
         asset_records.append(record)
+        if asset.get("origin") == "generated":
+            record.update({"origin":"generated", "kind":asset.get("kind"), "role":asset.get("role"),
+                           "authority":"current_project_generated", "generation":asset.get("generation"),
+                           "creative_status":asset.get("creative_status")})
+            continue
         if asset.get("kind") == "specialist_derivative":
             record.update({"kind":asset["kind"], "authority":"current_project_derived",
                            "creative_status":asset.get("creative_status"),

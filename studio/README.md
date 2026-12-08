@@ -118,3 +118,11 @@ For RIFE and Real-ESRGAN, import and accept the candidate, then select **Add acc
 You can place accepted Fish S2 and MMAudio stems as cues for noncommercial evaluation. Assembling with one of these cues adds a separate `research-workprint.mp4` to **Media**, along with its local render receipt. Remove the research cues before assembling a cut for final QC or release.
 
 Built with Fish Audio. [Fish Audio Research License](https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md) · [MMAudio checkpoint terms](https://huggingface.co/hkchengrex/MMAudio)
+
+### From specialist input to release
+
+- In **Specialist jobs**, choose the provider, source, and settings. For generation, select an open shot request. **Stage approved input** records the project opt-in, approved source bytes, and manifest. **Publish song branch** sends the staged files to GitHub only after confirmation. The existing manifest field also supports independently authored jobs.
+- After shot review, accept a Whisper result and use **Place accepted captions** to set its film offset. The next export includes a selectable subtitle track. The original SRT remains available for download.
+- **Assemble** verifies that accepted shot receipts cover the locked effects. The renderer samples measured energy and transients at each frame's position on the film clock. If a proof needs changing, render and review it again before locking and assembling the cut.
+- In **GitHub renders**, **Stage accepted cut** prepares the same reviewed picture, source song, cue placements and captions for the public runner. Publish the song branch before dispatch. The resulting GitHub workprint returns to Studio for technical review. Evaluation-only picture and sound produce a research workprint.
+- After technical QC and creative acceptance, open **Verify release approval**. The repository owner posts the displayed export-specific approval and confirms full playback in a GitHub issue comment. Enter its link in Studio to authenticate the author, fully decode the exact export, and advance to final QC passed. Archive remains a separate action.

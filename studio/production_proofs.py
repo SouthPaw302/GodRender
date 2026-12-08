@@ -30,23 +30,27 @@ def _effective_mode(project_dir,shot_id,requested=""):
     if overall in {"living_scene","cinematic"}:return overall
     if requested in {"living_scene","cinematic"}:return requested
     return "cinematic"
+def validate_proof_asset(asset, project_id, shot_id, package_sha):
+    if not asset or asset.get("project") != project_id or asset.get("status") != "ready" or not asset.get("sha256"):
+        raise ValueError("shot proof must be ready, hashed and in this project")
+    if asset.get("kind") in {"runner_workprint", "research_workprint", "assembly_workprint"}:
+        raise ValueError("a full workprint cannot be used as a shot proof")
+    if asset.get("creative_status") == "rejected" or (asset.get("origin") == "generated" and asset.get("creative_status") != "accepted"):
+        raise ValueError("generated proof media requires acceptance and rejected media cannot be used")
+    if asset.get("render_shot_id") and (asset["render_shot_id"] != shot_id or asset.get("render_package_sha256") != package_sha):
+        raise ValueError("rendered proof belongs to another shot or an older package")
+
+
 def record_proof(project_id,*,shot_id,proof_asset_id,checks,production_mode="",notes=""):
     current,engine,project_dir=_project(project_id)
-    if current.get("stage") not in {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED"}:raise RuntimeError("shot proofs require SHOT_PACKAGES_BUILT stage")
+    if current.get("stage") not in {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED"}:raise RuntimeError("shot proofs require locked shot packages")
     shot_id=str(shot_id or "").strip();pkg_path=project_dir/"shot_packages"/shot_id/"package.json"
     if not shot_id or not pkg_path.is_file():raise ValueError("shot package not found")
     package=_read(pkg_path,{})
     if not package.get("media_evidence"):raise RuntimeError("shot package has no real media evidence")
     with base.LOCK:
         asset=base.find_asset(str(proof_asset_id))
-        if not asset or asset.get("project")!=project_id:raise ValueError("proof asset is not part of this project")
-        if asset.get("kind")=="runner_workprint":raise ValueError("a full runner workprint cannot be used as a shot proof")
-        if asset.get("status")!="ready" or not asset.get("sha256"):raise RuntimeError("proof asset must be ready and hashed")
-        if asset.get("creative_status")=="rejected":raise RuntimeError("rejected media cannot be used as a proof")
-        if asset.get("render_shot_id") and (
-            asset["render_shot_id"] != shot_id or asset.get("render_package_sha256") != _sha(pkg_path)
-        ):
-            raise RuntimeError("rendered proof belongs to another shot or an older shot package")
+        validate_proof_asset(asset, project_id, shot_id, _sha(pkg_path))
         meta=asset.get("metadata") or {};content=str(asset.get("content_type") or "")
         if not (content.startswith("video/") or meta.get("video_codec")):raise RuntimeError("shot proof must be temporal video media; a still image cannot prove motion behavior")
         duration=float(meta.get("duration_seconds") or 0)
@@ -55,7 +59,9 @@ def record_proof(project_id,*,shot_id,proof_asset_id,checks,production_mode="",n
     mode=_effective_mode(project_dir,shot_id,production_mode);required=MODE_CHECKS[mode];checks=checks if isinstance(checks,dict) else {};missing=[k for k in required if checks.get(k) is not True]
     if missing:raise RuntimeError("mode-aware proof checks not satisfied: "+", ".join(missing))
     rec={"schema":"godrender.shot-proof.v1","shot_id":shot_id,"production_mode":mode,"package_sha256":_sha(pkg_path),"proof_asset":{"asset_id":proof_asset_id,"uri":f"godrender://asset/{proof_asset_id}","sha256":proof_asset.get("sha256"),"content_type":proof_asset.get("content_type"),"name":proof_asset.get("filename"),"duration_seconds":duration},"checks":{k:bool(checks.get(k)) for k in required},"technical_and_mode_checks_passed":True,"creative_status":"needs_review","notes":str(notes or "").strip(),"recorded_at":base.now()}
-    path=_proof_path(project_dir,shot_id);_write(path,rec);state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{});state["shot_proofs_accepted"]=False;state["mode_aware_proofs_accepted"]=False;_write(state_path,state);commit=production_project._git_commit_paths(engine,[path,state_path],f"Record proof for {shot_id}");production_project._clear_guard_marker(engine);return {"ok":True,"proof":rec,"commit":commit}
+    if proof_asset.get("render_receipt_sha256"):
+        rec["render_receipt_sha256"]=proof_asset["render_receipt_sha256"]
+    path=_proof_path(project_dir,shot_id);_write(path,rec);state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{});state.update(stage="SHOT_PACKAGES_BUILT",shot_proofs_accepted=False,mode_aware_proofs_accepted=False,fx_lock_verified=False);_write(state_path,state);commit=production_project._git_commit_paths(engine,[path,state_path],f"Record proof for {shot_id}");production_project._clear_guard_marker(engine);return {"ok":True,"proof":rec,"commit":commit}
 def accept_proof(project_id,*,shot_id,instruction):
     current,engine,project_dir=_project(project_id);instruction=str(instruction or "").strip()
     if not instruction:raise ValueError("explicit acceptance instruction is required")
@@ -86,6 +92,9 @@ def reject_proof(project_id,*,shot_id,reason):
     rec.update({"creative_status":"rejected","rejection_reason":reason,"rejected_at":base.now()});_write(path,rec);state_path=project_dir/"PROJECT_STATE.json";state=_read(state_path,{});states=["INITIALIZED","SOURCE_INGESTED","REFERENCES_ANALYZED","APPROACH_ESTABLISHED","STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED","ARCHIVED"]
     if state.get("stage") in states and states.index(state["stage"])>=states.index("SHOT_PROOFS_ACCEPTED"):state["stage"]="SHOT_PACKAGES_BUILT"
     for key in ["shot_proofs_accepted","mode_aware_proofs_accepted","fx_lock_verified","assembly_complete","final_qc_passed","mode_aware_qc_passed","archive_complete"]:state[key]=False
+    for key in list(state):
+        if key.startswith("release_gate_") or key in {"human_visual_approval","production_complete"}:
+            state.pop(key)
     state["last_creative_rejection"]={"shot_id":shot_id,"reason":reason,"at":base.now()};_write(state_path,state);commit=production_project._git_commit_paths(engine,[path,state_path],f"Reject proof for {shot_id}");production_project._clear_guard_marker(engine);return {**status(project_id),"commit":commit}
 def status(project_id):
     current,_engine,project_dir=_project(project_id);root=project_dir/"shot_proofs";proofs=[]

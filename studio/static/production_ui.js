@@ -18,7 +18,7 @@
     try{
       const [template,operating]=await Promise.all([toolCall('shots.template',{project_id:projectId()}),toolCall('operating.status',{project_id:projectId()}).catch(()=>({}))]);
       const videos=(template.assets||[]).filter(a=>String(a.content_type||'').startsWith('video/') &&
-        a.creative_status!=='rejected' && (!a.render_shot_id || a.render_shot_id===shot));
+        a.creative_status!=='rejected' && (a.origin!=='generated' || a.creative_status==='accepted') && (!a.render_shot_id || a.render_shot_id===shot));
       if(!videos.length){document.getElementById('productionStatus').textContent='A shot proof must be a ready, hashed video asset. Add or render the proof video first.';return;}
       id('proofAsset').innerHTML=videos.map(a=>`<option value="${safe(a.id)}">${safe(a.filename)}</option>`).join('');
       proofVideos=videos;
@@ -128,6 +128,37 @@
   async function openFinalAccept(){ensureDialogs();try{const [qc,t]=await Promise.all([toolCall('final_qc.status',{project_id:projectId()}),toolCall('shots.template',{project_id:projectId()})]);if(!qc.technical_pass){id('productionStatus').textContent='Run and pass technical QC before creative acceptance.';return;}const required=['scripted_visuals_present','production_mode_visible','no_placeholder_substitution','pacing_and_transitions_accepted','full_export_reviewed_normal_speed'];id('finalChecks').innerHTML=required.map(k=>`<label class="review-check"><input type="checkbox" data-final-check="${k}"><span><strong>${nice(k)}</strong><small>Confirmed across the full exported film.</small></span></label>`).join('');id('finalAcceptDialog').dataset.shots=JSON.stringify((t.shots||[]).map(s=>s.shot_id));id('finalAcceptDialog').showModal();}catch(e){id('productionStatus').textContent=e.message;}}
   async function acceptFinal(){const mode={};document.querySelectorAll('[data-final-check]').forEach(x=>mode[x.dataset.finalCheck]=x.checked);if(Object.values(mode).some(v=>!v)){id('productionStatus').textContent='Confirm every creative final-review check.';return;}const instruction=id('finalInstruction').value.trim();if(!instruction){id('productionStatus').textContent='An explicit final acceptance instruction is required.';return;}try{const shots=JSON.parse(id('finalAcceptDialog').dataset.shots||'[]');await toolCall('final_qc.accept_creative',{project_id:projectId(),verified_shot_ids:shots,mode_aware_checks:mode,instruction});id('finalAcceptDialog').close();id('productionStatus').textContent='Final film creatively accepted. Continue production to verify FINAL QC.';await refreshAll();}catch(e){id('productionStatus').textContent=e.message;}}
 
+  async function verifyRelease() {
+    const pid=projectId();
+    try {
+      const qc=await toolCall('final_qc.status',{project_id:pid});
+      if (qc.creative_status!=='accepted' || !qc.release_approval_instruction) throw new Error('Review the assembled export before authorizing release.');
+      const box=document.createElement('dialog');
+      box.innerHTML='<form method="dialog"><button class="soft">Close</button></form><h3>Verify GitHub approval</h3>'
+        + '<label>Post this approval as the repository owner after watching the full export<textarea data-approval-text readonly rows="4"></textarea></label>'
+        + '<label>GitHub approval comment URL or ID<input data-approval-id></label><button type="button" data-verify>Verify and advance</button><p role="status"></p>';
+      box.querySelector('[data-approval-text]').value=qc.release_approval_instruction+'\nI watched entire film at normal speed.';
+      box.querySelector('[data-verify]').onclick=async event=>{
+        event.currentTarget.disabled=true;
+        const button=event.currentTarget;
+        try {
+          if (pid!==projectId()) throw new Error('Reopen release verification for the selected project.');
+          const value=box.querySelector('[data-approval-id]').value.trim();
+          const digits=value.match(/^\d+$/)?.[0]||value.match(/#issuecomment-(\d+)$/)?.[1];
+          if (!digits || !Number.isSafeInteger(Number(digits)) || Number(digits)<1) throw new Error('Enter the positive GitHub issue comment ID or its link.');
+          const result=await toolCall('final_qc.authorize_release',{project_id:pid,approval_comment_id:Number(digits)});
+          if (!result.advanced) throw new Error(result.narrative_stderr||result.guard_stderr||result.error||'Release stage was rejected.');
+          box.close();
+          id('productionStatus').textContent='GitHub approval and full export verified. The film is ready to archive.';
+          await refreshAll();
+        } catch (error) { box.querySelector('[role=status]').textContent=error.message; }
+        finally { button.disabled=false; }
+      };
+      box.addEventListener('close',()=>box.remove(),{once:true});
+      document.body.append(box);box.showModal();
+    } catch(error) { id('productionStatus').textContent=error.message; }
+  }
+
   function updateProofPlayer() {
     let player = id('proofPlayer');
     if (!player) {
@@ -143,6 +174,10 @@
   }
 
   function installButtons(){
+    if (id('archiveProject') && !id('verifyRelease')) {
+      const button=document.createElement('button');button.type='button';button.id='verifyRelease';button.className='soft';
+      button.textContent='Verify release approval';button.onclick=verifyRelease;id('archiveProject').before(button);
+    }
     ensureDialogs();
     id('proofAsset')?.addEventListener('change', updateProofPlayer);
     id('proofDialog')?.addEventListener('close', () => id('proofPlayer')?.pause());

@@ -92,6 +92,72 @@ def _generation(pid, fields):
     return request
 
 
+def prepare(pid, args):
+    if args.get("approve_public_run") is not True:
+        raise PermissionError("approve staging the selected input for public GitHub processing")
+    provider_id=args.get("provider")
+    available={row["id"] for row in contract.catalog() if row["state"] in {"runner_candidate","research_runner"}}
+    if not isinstance(provider_id,str) or provider_id not in available:
+        raise ValueError("select a supported specialist provider")
+    usage={"ltx-cpu":"checkpoint_terms_accepted"}.get(provider_id)
+    if provider_id in contract.RESTRICTED_PROVIDERS:
+        usage="noncommercial_evaluation"
+    if usage and args.get("approve_usage") is not True:
+        raise PermissionError("confirm the selected model's usage terms in the project")
+    current=production_project.status(pid)
+    project=Path(current["project_dir"])
+    order_path=project/"OPERATING_ORDER.json"
+    order=json.loads(order_path.read_bytes())
+    if order.get("schema") != "godrender.operating-order.v1":
+        raise ValueError("configure the project's Operating Order before adding specialists")
+    options=args.get("settings") if isinstance(args.get("settings"),dict) else {}
+    fields=options.copy()
+    if provider_id in contract.GENERATION_PROVIDERS:
+        requests=production_generated.status(pid)["requests"]
+        request=next((row for row in requests if row["id"]==args.get("generation_request_id")),None)
+        if not request or request.get("status")!="requested" or request.get("capability")!=contract.GENERATION_PROVIDERS[provider_id]:
+            raise ValueError("select an open native request for this generation capability")
+        fields.update(generation_request_id=request["id"],shot_id=request["shot_id"],prompt=request["prompt"])
+    if provider_id in contract.TEXT_PROVIDERS:
+        text=fields.get("prompt") if provider_id == contract.FLUX_PROVIDER else args.get("text")
+        if not isinstance(text,str) or not text.strip():
+            raise ValueError("enter approved input text")
+        source=text.strip().encode("utf-8")
+        if len(source)>contract.source_limit(provider_id):
+            raise ValueError("specialist text exceeds the staging limit")
+        digest=hashlib.sha256(source).hexdigest()
+        suffix=".txt"
+    else:
+        with base.LOCK:
+            asset=dict(base.find_asset(args.get("asset_id")) or {})
+        if asset.get("project")!=pid or asset.get("status")!="ready" or asset.get("creative_status")=="rejected":
+            raise ValueError("select a ready approved asset from this project")
+        source=Path(asset["local_path"])
+        if not 0 < source.stat().st_size <= contract.source_limit(provider_id):
+            raise ValueError("selected input exceeds the specialist staging limit")
+        digest=contract.sha(source)
+        if digest!=asset.get("sha256"):
+            raise ValueError("selected asset bytes no longer match its approved hash")
+        suffix=source.suffix.lower()
+    prefix=f"projects/{pid}/specialists"
+    source_path=f"{prefix}/inputs/{digest}{suffix}"
+    spec=fields | {"schema":contract.JOB_SCHEMA,"project_id":pid,"provider":provider_id,
+                   "public_input_and_outputs_approved":True,"source":{"path":source_path,"sha256":digest}}
+    contract.manifest(spec,pid,provider_id)
+    spec_bytes=json.dumps(spec,sort_keys=True).encode()+b"\n"
+    manifest_path=f"{prefix}/{provider_id}-{hashlib.sha256(spec_bytes).hexdigest()[:20]}.json"
+    flags=order.get("optional_specialists") or []
+    order["optional_specialists"]=sorted(set(flags)|{provider_id})
+    if usage:
+        order.setdefault("specialist_usage",{})[provider_id]=usage
+    engine=Path(current["engine_root"])
+    _store(order_path,order)
+    production_project._git_commit_paths(engine,[order_path],"Authorize selected specialist in the Operating Order")
+    production_project._clear_guard_marker(engine)
+    branch=native_workspaces.stage_public(pid,{source_path:source,manifest_path:spec_bytes},explicit_approval=True)
+    return {"manifest":manifest_path,"provider":provider_id,"branch":branch["branch"],"published":branch["remote_published"]}
+
+
 def submit(pid, args):
     if not enabled():
         raise PermissionError("Enable the workstation's specialist jobs before dispatching")
@@ -134,6 +200,7 @@ def submit(pid, args):
         raise ValueError("published source must match the approved hash")
     if provider_id == contract.FLUX_PROVIDER and source_bytes.decode("utf-8").strip() != spec["prompt"].strip():
         raise ValueError("published FLUX prompt must match the native generation request")
+    source_usage=None
     if not text_input:
         with base.LOCK:
             asset = dict(base.find_asset(args.get("asset_id")) or {})
@@ -145,11 +212,15 @@ def submit(pid, args):
         source_file = Path(asset["local_path"])
         if source_file.stat().st_size > limit or contract.sha(source_file) != source_sha:
             raise ValueError("project asset and published source must match the approved hash")
+        if asset.get("usage")=="noncommercial_evaluation" or (asset.get("generation") or {}).get("provider")==contract.FLUX_PROVIDER:
+            source_usage="noncommercial_evaluation"
     request = hashlib.sha256(f"{pid}\n{head}\n{path}\n{source_sha}\n{provider_id}".encode()).hexdigest()[:32]
     record_path = _directory(pid) / (request + ".json")
     job = {"project_id":pid, "provider":provider_id, "request_id":request,
            "source_commit":head, "source_sha256":source_sha, "branch":native["branch"],
            "manifest":path, "status":"dispatch_pending"}
+    if source_usage:
+        job["source_usage"]=source_usage
     if generation_provider:
         job.update({key:spec[key] for key in contract.GENERATION_FIELDS})
     if provider_id in contract.AUDIO_RESULTS:
@@ -354,6 +425,8 @@ def _register_generation(pid, request_id, provider_id):
                    "created_at":base.now(),"updated_at":base.now(),"metadata":metadata,
                    "sha256":digest,"kind":"runner_workprint","creative_status":"needs_review",
                    "specialist_request_id":request_id,"specialist_receipt_sha256":receipt_hash}
+            if provider_id==contract.FLUX_PROVIDER or job.get("source_usage")=="noncommercial_evaluation":
+                asset["usage"]="noncommercial_evaluation"
             base.STATE["assets"].append(asset)
             base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
             base.save_state()
@@ -413,6 +486,8 @@ def register_derivative(pid, request_id):
                  "metadata":metadata, "sha256":digest, "creative_status":"accepted", "kind":"specialist_derivative",
                  "specialist_request_id":request_id, "specialist_receipt_sha256":receipt_hash,
                  "specialist_source_sha256":job["source_sha256"], "specialist_provider":provider_id}
+        if job.get("source_usage")=="noncommercial_evaluation":
+            asset["usage"]="noncommercial_evaluation"
         base.STATE["assets"].append(asset)
         base.STATE["assets"] = base.STATE["assets"][-base.MAX_ASSETS:]
         base.save_state()

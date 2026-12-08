@@ -107,6 +107,9 @@ def reject_generated(project_id:str,*,asset_id:str,reason:str)->dict:
     if used and state.get("stage") in states and states.index(state["stage"])>=states.index("SHOT_PACKAGES_BUILT"):
         state["stage"]="STORYBOARD_LOCKED";state["shot_packages_built"]=False;state["media_evidence_verified"]=False
     for key in ["shot_proofs_accepted","mode_aware_proofs_accepted","fx_lock_verified","assembly_complete","final_qc_passed","mode_aware_qc_passed","archive_complete"]:state[key]=False
+    for key in list(state):
+        if key.startswith("release_gate_") or key in {"human_visual_approval","production_complete"}:
+            state.pop(key)
     state["last_creative_rejection"]={"asset_id":asset_id,"reason":reason,"affected_shot_packages":used,"at":base.now()};_write_json(state_path,state)
     commit=production_project._git_commit_paths(engine,[manifest_path,state_path],"Record generated media rejection and dependent rollback");production_project._clear_guard_marker(engine)
     return {"ok":True,"asset_id":asset_id,"creative_status":"rejected","rolled_back_to":state.get("stage") if used else None,"commit":commit}

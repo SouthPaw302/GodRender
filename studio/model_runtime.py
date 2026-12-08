@@ -26,7 +26,17 @@ def _models(root):
     return ModelRegistry.load(path=root/"general/reusable/intelligence/MODEL_REGISTRY.json",repo_root=root)
 
 def options():
-    """Only report executable local backends; do not mislabel renderers as neural models."""
+    """Report local backends and the actual dispatch path for specialist runners."""
+    import specialist_jobs
+
+    specialists=specialist_jobs.catalog()
+    ready=specialists["enabled"] and specialists["credentials_ready"]
+    aliases={"generated_stills":"image_generation","generated_continuation":"video_generation"}
+    remote=[{"id":row["id"],"capability":aliases.get(row.get("capability"),row.get("capability") or row["id"]),
+             "kind":"github_cpu_specialist","available":ready,"dispatch_tool":"specialists.submit",
+             "requires_project_opt_in":True,"research_only":row["state"]=="research_runner" or row["id"]=="flux-cpu",
+             "reason":"Published, approved project input required" if ready else "Enable specialist jobs and configure GitHub Actions credentials"}
+            for row in specialists["providers"] if row["state"] in {"runner_candidate","research_runner"}]
     music={}
     error="Load the attested GodRender engine to check music providers"
     if CORE.status().get("bootstrapped"):
@@ -46,10 +56,8 @@ def options():
         {"id":"still-fx","capability":"image_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
         {"id":"video-fx","capability":"video_to_video","kind":"deterministic_render","available":bool(shutil.which("ffmpeg")) and bool(importlib.util.find_spec("cv2"))},
         {"id":"godot-scene","capability":"procedural_3d_video","kind":"native_godot_render","available":bool(shutil.which("godot")) and bool(shutil.which("ffmpeg"))},
-        {"id":"generative-image-model","capability":"image_generation","kind":"external_model","available":False,"reason":"no approved generation model/provider has been configured"},
-        {"id":"generative-video-model","capability":"video_generation","kind":"external_model","available":False,"reason":"no approved generation model/provider has been configured"},
         {"id":"generative-3d-model","capability":"3d_generation","kind":"external_model","available":False,"reason":"no approved generation model/provider has been configured"},
-      ],
+      ]+remote,
       "production_authority":"evidence_only",
     }
 
