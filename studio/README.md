@@ -126,3 +126,33 @@ Built with Fish Audio. [Fish Audio Research License](https://huggingface.co/fish
 - **Assemble** verifies that accepted shot receipts cover the locked effects. The renderer samples measured energy and transients at each frame's position on the film clock. If a proof needs changing, render and review it again before locking and assembling the cut.
 - In **GitHub renders**, **Stage accepted cut** prepares the same reviewed picture, source song, cue placements and captions for the public runner. Publish the song branch before dispatch. The resulting GitHub workprint returns to Studio for technical review. Evaluation-only picture and sound produce a research workprint.
 - After technical QC and creative acceptance, open **Verify release approval**. The repository owner posts the displayed export-specific approval and confirms full playback in a GitHub issue comment. Enter its link in Studio to authenticate the author, fully decode the exact export, and advance to final QC passed. Archive remains a separate action.
+
+## Private chat
+
+Open **Chat** in the Studio header. General chat is independent of the selected project. Conversations, pending replies, and notes saved under **Saved memory** are kept in `private-chat.sqlite3` under the Studio runtime directory. Closing the page does not cancel a reply. Restarting Studio resumes pending work. Keep this database private when making workstation backups.
+
+By default Studio talks to the local Ollama service at `127.0.0.1:11434`. With Ollama running, `ollama pull qwen2.5:0.5b` installs the default chat model. Set `GODRENDER_CHAT_MODEL` to use another installed local chat model.
+
+To use the on-demand GitHub runner, publish the private chat workflow to `main`. Make Node.js available to Studio, set `GODRENDER_CHAT_BACKEND=github`, and configure the existing GodRender Actions token. Configure the same random 32-byte hex key as `GODRENDER_CHAT_KEY` in Studio's environment and as a repository Actions secret. The workflow receives encrypted context and returns an encrypted reply. Conversation text and saved memory stay out of Git and Drive. A limited number of recent turns and saved notes are included in each model request.
+
+### Project consultation
+
+Select a project in Studio, open **Chat**, and choose **Current project**. The owner and production agent share those conversations. Replies show the project evidence supplied to the model. The assistant reads the current operating order and stage, and includes the matching script entry when you mention a shot such as `S09`. Consultation does not edit the film or grant approval.
+
+Use **Apply as director direction** to save your exact message in the existing Director Brain. This action uses the production guard and is available to the owner. Use **Hold camera on the still** when rendering a proof that calls for a deliberate static composition.
+
+Open **Production agent access** to create a token for that project. Pass it privately as `GODRENDER_PROJECT_CHAT_TOKEN` to the production agent. Creating a new token replaces the previous one. Revoke it from the same panel when needed. A token can read project consultation and add questions or findings, with no access to private chat, other projects, or the production Tool API. Use loopback for an agent on the workstation or an HTTPS Studio URL for an authorized remote agent.
+
+```text
+python studio/project_agent_client.py context
+python studio/project_agent_client.py --shot S09 ask "What is the approved camera direction?"
+python studio/project_agent_client.py finding "The lighting preview matches the scripted cue."
+```
+
+The client uses the latest project conversation unless you pass `--chat`. If a reply takes longer than the client waits, it stays in the same conversation and is visible in Studio. Agent findings are labeled separately from the user's direction.
+
+### Drive Brain connection
+
+When Studio has access, project consultation looks up relevant recipes and prior proofs from the existing Drive Brain. Recipe effect IDs are checked against the current GodRender FX registry. The records are advisory and cannot authorize an edit or approve a film.
+
+Provide the existing `GODRENDER_DRIVE_SA_JSON` service account to Studio and share the Brain sheet with that account. Studio uses `google-auth` and `requests` for this connection. Real GitHub renders and verified Studio assemblies queue technical evidence. Studio retries from its local outbox and shows verified, pending, and conflicting records under **Current project** in Chat. A Drive write counts as verified only after the exact evidence row is read back. A row with the same identity and different data is surfaced for review. The Brain records evidence metadata, not the film bytes or chat transcripts.

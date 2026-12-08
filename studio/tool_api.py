@@ -54,6 +54,7 @@ TOOL_SCHEMAS=[
 {"name":"core.bootstrap","description":"Install and attest the current GodRender-compatible production engine.","input_schema":{"type":"object","properties":{"offline":{"type":"boolean"}}}},
 {"name":"capabilities.list","description":"List canonical media capabilities from the bootstrapped OS.","input_schema":{"type":"object","properties":{}}},
 {"name":"fx.list","description":"List reusable effects from the canonical FX registry.","input_schema":{"type":"object","properties":{}}},
+{"name":"scene.inventory","description":"Return the complete current workflow, model, FX and renderer inventory for scene-level planning.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.catalog","description":"Show installed ONNX/DSP and real image/video/3D providers; unavailable generation models are explicit.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
 {"name":"specialists.catalog","description":"Show CPU specialist evidence and workstation availability.","input_schema":{"type":"object","properties":{}}},
@@ -75,7 +76,7 @@ TOOL_SCHEMAS=[
 {"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
 {"name":"github.import_workprint","description":"Bring a successful native runner's verified technical workprint into Studio for review.","input_schema":{"type":"object","required":["project_id","run_id"],"properties":{"project_id":{"type":"string"},"run_id":{"type":"integer","minimum":1}}}},
 {"name":"github.dispatch","description":"Explicitly dispatch native GitHub Actions render from a published song branch.","input_schema":{"type":"object","required":["project_id","approve_dispatch"],"properties":{"project_id":{"type":"string"},"approve_dispatch":{"type":"boolean"},"manifest":{"type":"string"},"fixture":{"type":"boolean"}}}},
-{"name":"render.local_shot","description":"Queue a native proof with optional reviewed, source-aligned spatial inputs.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"depth_request":{"type":"string"},"mask_request":{"type":"string"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
+{"name":"render.local_shot","description":"Queue a native proof with optional reviewed, source-aligned spatial inputs.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"depth_request":{"type":"string"},"mask_request":{"type":"string"},"capability_dispositions":{"type":"object"},"camera_hold":{"type":"boolean"},"camera_move":{"type":"array"},"fx_regions":{"type":"object"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
 {"name":"project.list","description":"List local workstation projects.","input_schema":{"type":"object","properties":{}}},
 {"name":"project.create","description":"Create a local workstation project.","input_schema":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}},
 {"name":"project.status","description":"Return project media and QC summary.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
@@ -206,16 +207,28 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         return github_actions.dispatch(project_id=pid,ref=native["branch"],
              manifest=str(a.get("manifest") or ""),fixture=a.get("fixture") is True,
              approval=a.get("approve_dispatch") is True,native_status=native)
+    if name=="scene.inventory":
+        from general.reusable.tools.scene_coverage import inventory,digest
+        catalog=inventory()
+        return {"inventory":catalog,"inventory_sha256":digest(catalog),"authority":"evidence_only"}
     if name=="render.local_shot":
         _project(pid)
         mode=str(a.get("mode") or "still_fx")
         if mode in {"still_fx","video_fx"}:
             asset=_asset(str(a.get("asset_id") or ""))
             if asset.get("project")!=pid:raise ValueError("source asset belongs to another project")
+        hold = a.get("camera_hold", False)
+        if type(hold) is not bool or (hold and mode != "still_fx"):
+            raise ValueError("camera hold requires an explicitly selected still shot")
+        from render import shot_framing
+        framing = {key: a[key] for key in ("camera_move", "fx_regions") if key in a}
+        shot_framing.validate({"mode": mode, "camera_hold": hold, "fx_ids": a.get("fx_ids") or [], **framing})
         job=base.add_job("render_local_shot",pid,str(a.get("asset_id") or ""))
         values={"shot_id":str(a.get("shot_id") or ""),"mode":mode,
+                "camera_hold":hold,**framing,
                 "scene":str(a.get("scene") or ""),"fx_ids":list(a.get("fx_ids") or []),
                 "depth_request":str(a.get("depth_request") or ""),"mask_request":str(a.get("mask_request") or ""),
+                "capability_dispositions":a.get("capability_dispositions"),
                 "width":int(a.get("width") or 640),"height":int(a.get("height") or 360),
                 "fps":int(a.get("fps") or 24),"seconds":float(a.get("seconds") or 3)}
         base.update_job(job["id"],**values)
@@ -290,6 +303,7 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
 
 
 _READ_ONLY_TOOLS = {
+    "scene.inventory",
     "core.status", "capabilities.list", "fx.list", "project.list", "project.status",
     "production.status", "operating.status", "approach.status", "storyboard.status", "storyboard.guard",
     "shots.status", "shots.template", "generated.status", "proofs.status",

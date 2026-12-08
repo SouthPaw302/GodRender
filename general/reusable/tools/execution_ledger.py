@@ -45,7 +45,9 @@ def verify_ledger(path,component=None):
     try:data=load(p)
     except Exception as e:return [f"execution ledger invalid: {e}"]
     errors=[]
-    for (comp,subject),events in _groups(data,component).items():
+    groups=_groups(data,component)
+    if not groups: return ["execution ledger has no recorded events for requested scope"]
+    for (comp,subject),events in groups.items():
         stages={e.get("stage") for e in events}
         waived=any(e.get("stage")=="waived" and str(e.get("reason") or "").strip() for e in events)
         if any(e.get("required_execution") for e in events) and "executed" not in stages and not waived: errors.append(f"{comp}:{subject} selected/verified but never executed")

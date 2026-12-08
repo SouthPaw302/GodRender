@@ -12,6 +12,7 @@ import production_project
 import github_actions
 import native_workspaces
 import specialist_jobs
+import brain_evidence
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"render"))
@@ -105,6 +106,11 @@ def execute(job):
         raise ValueError("shot proof must use the locked frame count and frame rate")
     record={"id":shot_id,"seconds":float(job.get("seconds") or 3),
             "start_frame":entry["start_frame"],"mode":mode,"fx_ids":job.get("fx_ids") or []}
+    if job.get("camera_hold") is True:
+        record["camera_hold"] = True
+    for key in ("camera_move", "fx_regions"):
+        if key in job:
+            record[key] = job[key]
     preserve_video_timing=False
     usage=None
     if mode in {"still_fx","video_fx"}:
@@ -158,6 +164,16 @@ def execute(job):
             if mode!="still_fx":
                 raise ValueError("reviewed spatial inputs can only be used on still proofs")
             spatial[provider]=specialist_jobs.approved_visual(pid,job[field],provider,record["image"]["sha256"])
+    from general.reusable.tools.scene_coverage import draft, validate
+    dispositions=job.get("capability_dispositions")
+    if dispositions is None:
+        plan_path=package_path.parents[2]/"SCENE_CAPABILITY_DISPOSITIONS.json"
+        if plan_path.is_file():
+            dispositions=json.loads(plan_path.read_text()).get(shot_id)
+    coverage=draft(record,dispositions,spatial)
+    validate(coverage,record,spatial)
+    doc["scene_coverage"]={shot_id:coverage}
+    manifest.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
     receipt=render_one(doc,record,input_root,output,spatial=spatial,preserve_video_timing=preserve_video_timing)
     movie=output/(shot_id+".mp4")
     if sha256(package_path)!=package_sha or sha256(movie)!=receipt["video_sha256"]:
@@ -248,4 +264,4 @@ def import_workprint(job):
                 base.save_state()
     base.update_job(jid,status="complete",finished_at=base.now(),progress=100,
                     result="Verified GitHub workprint available in Finish",workprint_asset_id=media["id"])
-    return {"asset":base.public_asset(media)}
+    return {"asset":base.public_asset(media), "drive_brain_status":brain_evidence.runner(pid, receipt, run_id)}

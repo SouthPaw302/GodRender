@@ -1226,6 +1226,37 @@
         ],
         "status": "PASS"
       }
+    },
+    {
+      "id": "WF-GODOT-SCENE",
+      "name": "native_godot_scene_render",
+      "category": "render",
+      "implementation": {
+        "kind": "standard_recipe",
+        "backend_options": [
+          "godot"
+        ],
+        "steps": [
+          "bind approved scene and sources",
+          "render actual graphical Movie Maker frames",
+          "apply approved canonical FX",
+          "verify decoded output and execution evidence"
+        ]
+      },
+      "select_if": {
+        "capabilities_any": [
+          "godot_scene"
+        ]
+      },
+      "status": "approved",
+      "verification": {
+        "status": "PASS",
+        "checks": [
+          "selection_rule_validated",
+          "native_adapter_exists",
+          "real_graphical_proof_required_per_scene"
+        ]
+      }
     }
   ]
 }
