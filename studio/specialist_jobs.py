@@ -25,6 +25,8 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 
 
 def _prefix(provider_id):
+    if provider_id in contract.EXTRA_PROVIDERS:
+        return actions.ROOT + "/actions/workflows/godrender-extra-specialists.yml"
     if provider_id == contract.FLUX_PROVIDER:
         return actions.ROOT + "/actions/workflows/godrender-image-specialist.yml"
     if provider_id == "ace-step":
@@ -99,15 +101,17 @@ def submit(pid, args):
     if not token:
         raise RuntimeError("GitHub Actions credentials are required")
     provider_id = args.get("provider")
-    visual = isinstance(provider_id, str) and provider_id in contract.STILL_PROVIDERS
-    text_input = isinstance(provider_id, str) and (provider_id in contract.AUDIO_PROVIDERS or provider_id == contract.FLUX_PROVIDER)
-    generation_provider = provider_id in contract.GENERATION_PROVIDERS if isinstance(provider_id, str) else False
-    if not visual and not text_input and provider_id != "whisper-cpu":
+    if (not isinstance(provider_id, str) or provider_id not in
+            {*contract.STILL_PROVIDERS, *contract.VIDEO_PROVIDERS, *contract.TEXT_PROVIDERS, "whisper-cpu"}):
         raise ValueError("provider has no enabled specialist worker")
+    visual = provider_id in contract.STILL_PROVIDERS
+    video_input = provider_id in contract.VIDEO_PROVIDERS
+    text_input = provider_id in contract.TEXT_PROVIDERS
+    generation_provider = provider_id in contract.GENERATION_PROVIDERS
     current = production_project.status(pid)
     stages = ({"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"} if generation_provider
               else {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"})
-    if provider_id in contract.AUDIO_PROVIDERS:
+    if provider_id in {*contract.AUDIO_RESULTS, *contract.DERIVATIVE_OUTPUTS}:
         stages = stages | {"STORYBOARD_LOCKED"}
     if current.get("stage") not in stages:
         raise ValueError("specialist request requires the provider's authorized production stage")
@@ -124,7 +128,7 @@ def submit(pid, args):
     source, source_sha = contract.manifest(spec, pid, provider_id)
     if generation_provider:
         _generation(pid,spec)
-    limit = 4096 if text_input else contract.IMAGE_LIMIT if visual else contract.MAX_AUDIO_BYTES
+    limit = contract.source_limit(provider_id)
     source_bytes = _tracked(native["path"],head,source,limit)
     if hashlib.sha256(source_bytes).hexdigest()!=source_sha:
         raise ValueError("published source must match the approved hash")
@@ -133,7 +137,7 @@ def submit(pid, args):
     if not text_input:
         with base.LOCK:
             asset = dict(base.find_asset(args.get("asset_id")) or {})
-        kind = "image" if visual else "audio"
+        kind = "image" if visual else "video" if video_input else "audio"
         if (asset.get("project") != pid or asset.get("status") != "ready"
                 or not str(asset.get("content_type", "")).startswith(kind+"/")
                 or asset.get("creative_status") == "rejected" or asset.get("sha256") != source_sha):
@@ -148,14 +152,16 @@ def submit(pid, args):
            "manifest":path, "status":"dispatch_pending"}
     if generation_provider:
         job.update({key:spec[key] for key in contract.GENERATION_FIELDS})
-    if provider_id in contract.AUDIO_PROVIDERS:
+    if provider_id in contract.AUDIO_RESULTS:
         job.update({key:spec[key] for key in contract.AUDIO_FIELDS[provider_id]})
+    if provider_id == "rife":
+        job["target_fps"] = spec["target_fps"]
     with base.LOCK:
         if record_path.exists():
             return _read_job(pid, request)[1]
         _store(record_path, job)
     inputs = {"request_id":request, "expected_commit":head, "manifest":path}
-    if provider_id in contract.IMAGE_OUTPUTS:
+    if provider_id in {*contract.IMAGE_OUTPUTS, *contract.EXTRA_PROVIDERS}:
         inputs["provider"] = provider_id
     try:
         actions._request("POST", _prefix(provider_id)+"/dispatches", {"ref":native["branch"], "inputs":inputs}, token)
@@ -233,12 +239,17 @@ def retrieve(pid, request):
     contract.verify_receipt(receipt, job | {"run_id":receipt["run_id"]}, results)
     review_path = results / "review.json"
     result = {"receipt":receipt, "review":json.loads(review_path.read_bytes()) if review_path.is_file() else None}
-    if job["provider"]==contract.MOTION_PROVIDER:
+    if job["provider"] in contract.MOTION_PROVIDERS:
         return result
     if job["provider"]==contract.FLUX_PROVIDER:
         return result | {"image_name":contract.FLUX_OUTPUT,"image_base64":base64.b64encode((results/contract.FLUX_OUTPUT).read_bytes()).decode("ascii")}
-    if job["provider"] in contract.AUDIO_PROVIDERS:
-        return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii")}
+    if job["provider"] in contract.AUDIO_RESULTS:
+        return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii"),
+                         "placement_available": job["provider"] in contract.AUDIO_PROVIDERS}
+    if job["provider"] in contract.DERIVATIVE_OUTPUTS:
+        name = contract.DERIVATIVE_OUTPUTS[job["provider"]]
+        key = "video" if job["provider"] == "rife" else "image"
+        return result | {key+"_name":name,key+"_base64":base64.b64encode((results/name).read_bytes()).decode("ascii")}
     if job["provider"] in contract.IMAGE_OUTPUTS:
         name = contract.IMAGE_OUTPUTS[job["provider"]]
         return result | {"image_name": name, "image_base64":base64.b64encode((results/name).read_bytes()).decode("ascii")}
@@ -260,6 +271,10 @@ def review(pid, request, decision, instruction):
     record = {"status":decision, "instruction":instruction.strip()[:2000],
               "receipt_sha256":contract.sha(directory / "receipt.json"), "reviewed_at":base.now()}
     with base.LOCK:
+        if job["provider"] in contract.DERIVATIVE_OUTPUTS and any(
+                item.get("project") == pid and item.get("specialist_request_id") == request
+                for item in base.STATE["assets"]):
+            raise ValueError("the registered derivative is managed through the native shot controls")
         _store(directory / "review.json", record)
     return record
 
@@ -281,7 +296,10 @@ def approved_visual(pid, request, provider_id, source_sha):
 
 
 def register_motion(pid, request_id):
-    return _register_generation(pid, request_id, contract.MOTION_PROVIDER)
+    _, job = _read_job(pid, request_id)
+    if job["provider"] not in contract.MOTION_PROVIDERS:
+        raise ValueError("select a verified motion candidate")
+    return _register_generation(pid, request_id, job["provider"])
 
 
 def register_still(pid, request_id):
@@ -292,7 +310,7 @@ def _register_generation(pid, request_id, provider_id):
     _, job = _read_job(pid,request_id)
     if job["provider"] != provider_id:
         raise ValueError("this specialist request is not the selected generated media candidate")
-    motion = provider_id == contract.MOTION_PROVIDER
+    motion = provider_id in contract.MOTION_PROVIDERS
     output_name = contract.MOTION_OUTPUT if motion else contract.FLUX_OUTPUT
     capability = contract.GENERATION_PROVIDERS[provider_id]
     current = production_project.status(pid)
@@ -348,3 +366,55 @@ def _register_generation(pid, request_id, provider_id):
                         "input_sha256":receipt["source_sha256"],"source_commit":receipt["source_commit"]},
         )
         return {"asset":base.public_asset(asset),"receipt":receipt}
+
+
+def register_derivative(pid, request_id):
+    from scripts.run_extra_specialist import upscale_metadata, video_metadata
+
+    _, job = _read_job(pid, request_id)
+    provider_id = job["provider"]
+    if provider_id not in contract.DERIVATIVE_OUTPUTS:
+        raise ValueError("select an accepted RIFE or Real-ESRGAN result")
+    current = production_project.status(pid)
+    if current.get("stage") != "STORYBOARD_LOCKED":
+        raise ValueError("register a source derivative before building the shot packages")
+    contract.require_opt_in(json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes()), provider_id)
+    directory = _directory(pid)/request_id
+    receipt_path, review_path = directory/"receipt.json", directory/"review.json"
+    if not receipt_path.is_file() or not review_path.is_file():
+        raise ValueError("import and review the derivative first")
+    name = contract.DERIVATIVE_OUTPUTS[provider_id]
+    source = directory/name
+    content_type = "video/mp4" if provider_id == "rife" else "image/png"
+    with base.LOCK:
+        receipt = json.loads(receipt_path.read_bytes())
+        decision = json.loads(review_path.read_bytes())
+        receipt_hash = contract.sha(receipt_path)
+        if decision.get("status") != "accepted" or decision.get("receipt_sha256") != receipt_hash:
+            raise ValueError("the exact derivative must be accepted before registration")
+        contract.verify_receipt(receipt, job | {"run_id":receipt["run_id"]}, directory)
+        measured = video_metadata(source) if provider_id == "rife" else upscale_metadata(source)
+        if measured != receipt["media"]:
+            raise ValueError("local derivative decode differs from the runner receipt")
+        digest = receipt["outputs"][name]
+        for item in base.STATE["assets"]:
+            if item.get("project") == pid and item.get("specialist_request_id") == request_id:
+                if item.get("sha256") != digest or contract.sha(Path(item["local_path"])) != digest:
+                    raise ValueError("registered derivative no longer matches the accepted candidate")
+                return {"asset":base.public_asset(item), "receipt":receipt}
+        asset_id = uuid.uuid4().hex[:12]
+        folder = base.ASSET_ROOT/asset_id
+        folder.mkdir(parents=True, exist_ok=False)
+        output = folder/name
+        shutil.copyfile(source, output)
+        metadata, _ = base.ffprobe_metadata(output)
+        asset = {"id":asset_id, "project":pid, "status":"ready", "filename":name, "content_type":content_type,
+                 "local_path":str(output), "folder":str(folder), "source_url":f"/media/{asset_id}/{name}",
+                 "size_bytes":output.stat().st_size, "created_at":base.now(), "updated_at":base.now(),
+                 "metadata":metadata, "sha256":digest, "creative_status":"accepted", "kind":"specialist_derivative",
+                 "specialist_request_id":request_id, "specialist_receipt_sha256":receipt_hash,
+                 "specialist_source_sha256":job["source_sha256"], "specialist_provider":provider_id}
+        base.STATE["assets"].append(asset)
+        base.STATE["assets"] = base.STATE["assets"][-base.MAX_ASSETS:]
+        base.save_state()
+    return {"asset":base.public_asset(asset), "receipt":receipt}

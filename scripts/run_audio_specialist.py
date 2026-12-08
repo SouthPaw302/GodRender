@@ -13,7 +13,7 @@ import wave
 from pathlib import Path
 
 from general.reusable.tools.specialist_contract import (
-    AUDIO_FIELDS, AUDIO_OUTPUT, AUDIO_PROVIDERS, RECEIPT_SCHEMA, manifest, project_path, provider, sha,
+    AUDIO_FIELDS, AUDIO_OUTPUT, AUDIO_PROVIDERS, QWEN_PROVIDERS, RECEIPT_SCHEMA, manifest, project_path, provider, sha,
 )
 
 
@@ -127,7 +127,7 @@ def main():
     if project not in source.parents or not 0<source.stat().st_size<=4096 or sha(source)!=digest:
         raise ValueError("source text failed path, size or hash verification")
     text=source.read_text(encoding="utf-8").strip()
-    text_limit=240 if args.provider=="qwen-tts" else 500
+    text_limit=240 if args.provider in QWEN_PROVIDERS else 500
     if not 1<=len(text)<=text_limit or any(ord(char)<32 and not char.isspace() for char in text):
         raise ValueError("audio source exceeds the approved provider text limits")
     config=provider(args.provider)
@@ -135,7 +135,7 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     stem=out/AUDIO_OUTPUT
     settings={key:data[key] for key in AUDIO_FIELDS[args.provider]}
-    if args.provider=="qwen-tts":
+    if args.provider in QWEN_PROVIDERS:
         qwen(config,text,settings["language"],stem)
         details={"preset_speaker":"Ryan"}
     else:

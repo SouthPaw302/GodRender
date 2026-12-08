@@ -106,12 +106,71 @@ class SpecialistTests(unittest.TestCase):
              "public_input_and_outputs_approved":True,
              "source":{"path":"projects/song-a/narration.txt","sha256":"c"*64}}
         self.assertEqual(contract.manifest(job,"song-a","qwen-tts")[0],"projects/song-a/narration.txt")
+        self.assertEqual(contract.manifest(job | {"provider":"qwen-tts-1.7b"},"song-a","qwen-tts-1.7b")[0],
+                         "projects/song-a/narration.txt")
         with self.assertRaises(ValueError):
             contract.manifest(job | {"language":"auto"},"song-a","qwen-tts")
         self.assertEqual(specialist_audio._cue(0.65,-12),(650,-12))
         for start,gain in ((-1,0),(0,1),(float("nan"),0),(0,float("inf"))):
             with self.subTest(start=start,gain=gain), self.assertRaises(ValueError):
                 specialist_audio._cue(start,gain)
+
+    def test_new_workers_use_the_shared_runner_and_their_own_source_types(self):
+        from scripts.run_extra_specialist import WORKERS
+
+        self.assertEqual(set(WORKERS) | {"qwen-tts-1.7b"}, contract.EXTRA_PROVIDERS)
+        fixtures = {
+            "ltx-cpu": ("still.png", {"shot_id":"shot-001", "generation_request_id":"b"*12,
+                                      "prompt":"Waves at dusk", "seed":42}),
+            "fish-s2": ("dialogue.txt", {}),
+            "mmaudio": ("picture.mp4", {"prompt":"Waves at dusk", "conditioned":True}),
+            "mmaudio-44k": ("picture.mp4", {"prompt":"Waves at dusk", "conditioned":False}),
+            "rife": ("picture.mp4", {"target_fps":24}),
+            "real-esrgan": ("still.png", {}),
+            "qwen-tts-1.7b": ("dialogue.txt", {"language":"English"}),
+        }
+        for provider, (name, settings) in fixtures.items():
+            with self.subTest(provider=provider):
+                source = {"path":f"projects/song-a/{name}", "sha256":"c"*64}
+                spec = {"schema":contract.JOB_SCHEMA, "provider":provider, "project_id":"song-a", "source":source,
+                        "public_input_and_outputs_approved":True, **settings}
+                self.assertEqual(contract.manifest(spec, "song-a", provider), (source["path"], source["sha256"]))
+                self.assertTrue(specialist_jobs._prefix(provider).endswith("godrender-extra-specialists.yml"))
+                with self.assertRaises(ValueError):
+                    contract.manifest(spec | {"source":source | {"path":"projects/another/asset.mp4"}},"song-a",provider)
+
+    def test_research_stems_are_reviewable_but_have_no_assembly_route(self):
+        import specialist_audio
+
+        for provider in contract.RESEARCH_AUDIO:
+            order = {"optional_specialists":[provider]}
+            with self.subTest(provider=provider):
+                with self.assertRaises(PermissionError):
+                    contract.require_opt_in(order, provider)
+                contract.require_opt_in(order | {"specialist_usage":{provider:"noncommercial_evaluation"}},provider)
+                with patch.object(specialist_jobs,"_read_job",return_value=(None,self.job | {"provider":provider})):
+                    with self.assertRaisesRegex(ValueError,"does not produce a mix stem"):
+                        specialist_audio._reviewed("song-a", self.job["request_id"])
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe are required")
+    def test_rife_output_uses_source_duration_and_requested_frame_count(self):
+        import sys
+        import numpy as np
+        from scripts import run_extra_specialist as extra
+
+        motion = self.root/"source.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=8",
+                        "-frames:v", "3", "-c:v", "libx264", str(motion)], check=True)
+
+        def frame(_outputs, inputs):
+            progress = inputs["timestep"][0]
+            return [np.asarray(inputs["img0"]*(1-progress)+inputs["img1"]*progress, dtype=np.float32)]
+
+        runtime = SimpleNamespace(SessionOptions=SimpleNamespace,
+                                  InferenceSession=lambda *args, **kwargs:SimpleNamespace(run=frame))
+        with patch.dict(sys.modules, {"onnxruntime":runtime}), patch.object(extra,"weights",return_value=self.root):
+            result = extra.rife({}, motion, {"target_fps":24}, self.root/"enhanced.mp4")
+        self.assertEqual(result, {"frames":9,"fps":24,"width":64,"height":64,"duration_seconds":0.375})
 
     def test_score_requires_a_bounded_tempo_and_key(self):
         job={"schema":contract.JOB_SCHEMA,"provider":"ace-step","project_id":"song-a","bpm":72,

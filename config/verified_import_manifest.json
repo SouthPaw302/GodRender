@@ -56,7 +56,7 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "fd18855e1818eb04dcd688831d6ac84aea1ea105",
+      "git_blob_sha": "cb110d9889963d72df61e172c9619a4f8bc775fc",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -234,7 +234,7 @@
     },
     {
       "path": "studio/production_project.py",
-      "git_blob_sha": "1f715663e4394fa7960be5f0908c5ae1e3708b71",
+      "git_blob_sha": "1d83b3d512511c06110c11de9feb5974add34cea",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -254,7 +254,7 @@
     },
     {
       "path": "studio/production_shots.py",
-      "git_blob_sha": "e0e6415e52db17f84c38484d3c0fd52f1bf6e390",
+      "git_blob_sha": "296c1ee2538e4f9eff5f8b2d8b18edd3d65775c1",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -461,7 +461,7 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "f3c263c1d3670567c2b08306c1c2bfd6cbdc5a9d",
+      "git_blob_sha": "f8a31cc058e2641b2adc7e96f60fcbedac6ffc96",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",

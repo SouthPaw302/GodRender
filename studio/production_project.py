@@ -294,6 +294,14 @@ def _manifest_records(project_id: str) -> tuple[list[dict], dict]:
             "authority": "current_project_user_supplied",
         }
         asset_records.append(record)
+        if asset.get("kind") == "specialist_derivative":
+            record.update({"kind":asset["kind"], "authority":"current_project_derived",
+                           "creative_status":asset.get("creative_status"),
+                           "specialist_provenance":{"provider":asset["specialist_provider"],
+                                                     "request_id":asset["specialist_request_id"],
+                                                     "input_sha256":asset["specialist_source_sha256"],
+                                                     "receipt_sha256":asset["specialist_receipt_sha256"]}})
+            continue
 
         common = {
             "asset_id": asset.get("id"),

@@ -31,9 +31,9 @@
       "engine_revision": "10ed947f16cd35479a1d202be4e1309e243fd767",
       "engine_sha256": "aaf1f54faabef559fad22849200e0e80ef6895f0045deb7c019043ff250b50c6",
       "engine_url": "https://raw.githubusercontent.com/rupeshs/fastsdcpu/10ed947f16cd35479a1d202be4e1309e243fd767/src/backend/openvino/ov_flux3_image_klein_pipeline.py",
-      "license": "other",
+      "license": "FLUX Kommunity License",
       "license_url": "https://huggingface.co/rupeshs/flux3-image-klein-int4-ov/blob/3a667e7e53b2dc2256ff362cb9b32a6f2c460029/LICENSE.md",
-      "usage_note": "Noncommercial project evaluation authorized by owner. Checkpoint terms not independently retrieved; no commercial-use permission asserted. Upstream terms still apply.",
+      "usage_note": "Documented noncommercial evaluation only; upstream terms apply.",
       "components": {
         "flux3_ov.json": "97e6f1815bc2b269dafb1885c2c3399d45d0206eea1f6e96c841f2a0f9e9b93a",
         "text_encoder/openvino_model.bin": "560ecfd5e2dccd1ad7514d24a0c0113929afe007595a35b7ff73686056a15717",
@@ -125,6 +125,21 @@
       }
     },
     {
+      "id": "qwen-tts-1.7b",
+      "benchmark_run": 47768852266,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/qwen-tts/probe.py",
+      "state": "runner_candidate",
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "components": {
+        "model.safetensors": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+        "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+      },
+      "license": "Apache-2.0",
+      "capability": "spoken_narration_stem"
+    },
+    {
       "id": "ace-step",
       "state": "runner_candidate",
       "capability": "instrumental_score_stem",
@@ -144,29 +159,205 @@
     },
     {
       "id": "mmaudio",
-      "state": "research_only",
+      "state": "research_runner",
       "license": "CC-BY-NC-4.0",
-      "benchmark_run": 47775499897
+      "benchmark_run": 47775499897,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/mmaudio/probe.py",
+      "model": "hkchengrex/MMAudio",
+      "revision": "eb13a1a98fdbec91753775c57b074ccdfc60587c",
+      "engine_revision": "974010a026c731054592d8f777218bd9d85a6c24",
+      "variant": "small_16k",
+      "components": [
+        {
+          "name": "mmaudio_small_16k.pth",
+          "source": "https://huggingface.co/hkchengrex/MMAudio/resolve/main/weights/mmaudio_small_16k.pth",
+          "revision": "eb13a1a98fdbec91753775c57b074ccdfc60587c",
+          "bytes": 629395261,
+          "sha256": "61987bcbd6fc689af063075d7efaef29425f65df155dac589c07fa8173a03c1c"
+        },
+        {
+          "name": "v1-16.pth",
+          "source": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/v1-16.pth",
+          "revision": "release-v0.1",
+          "bytes": 686652758,
+          "sha256": "15ad082c714ccf3771898a771fc6eebdc1d9c8d5c6154726906a97f43603d62c"
+        },
+        {
+          "name": "best_netG.pt",
+          "source": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/best_netG.pt",
+          "revision": "release-v0.1",
+          "bytes": 449217313,
+          "sha256": "970ca75ee4d5ce583e9396a4534acb14971ea2b4f1c22e038f476680c868a789"
+        },
+        {
+          "name": "synchformer_state_dict.pth",
+          "source": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/synchformer_state_dict.pth",
+          "revision": "release-v0.1",
+          "bytes": 950058171,
+          "sha256": "8aff082f2df5c3bc52759db0c865c7ee772ae6400b860d1b7e90413f2defb67c"
+        },
+        {
+          "name": "open_clip_config.json",
+          "repo": "apple/DFN5B-CLIP-ViT-H-14-384",
+          "revision": "01b771ed0d1395ca5ffdd279897d665ebe00dfd2",
+          "bytes": 735,
+          "sha256": "e043bd1129b97d3afc77eef2e8bfda940af588dabf2cbaacc21e956345402f67"
+        },
+        {
+          "name": "open_clip_pytorch_model.bin",
+          "repo": "apple/DFN5B-CLIP-ViT-H-14-384",
+          "revision": "01b771ed0d1395ca5ffdd279897d665ebe00dfd2",
+          "bytes": 3947081637,
+          "sha256": "c07a17b547d461c60a3cce5062b26bf8545b13de602c4c59d8490361eb716033"
+        }
+      ],
+      "license_url": "https://huggingface.co/hkchengrex/MMAudio",
+      "sample_rate": 16000
+    },
+    {
+      "id": "mmaudio-44k",
+      "state": "research_runner",
+      "license": "CC-BY-NC-4.0",
+      "benchmark_run": 47775499897,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/mmaudio/probe.py",
+      "model": "hkchengrex/MMAudio",
+      "revision": "eb13a1a98fdbec91753775c57b074ccdfc60587c",
+      "engine_revision": "974010a026c731054592d8f777218bd9d85a6c24",
+      "variant": "small_44k",
+      "components": [
+        {
+          "name": "mmaudio_small_44k.pth",
+          "source": "https://huggingface.co/hkchengrex/MMAudio/resolve/main/weights/mmaudio_small_44k.pth",
+          "revision": "eb13a1a98fdbec91753775c57b074ccdfc60587c",
+          "bytes": 629946624,
+          "sha256": "11fd92e860a58f0fac972706dd06034e49dceff2e1450bbde5703785c812b0f1"
+        },
+        {
+          "name": "v1-44.pth",
+          "source": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/v1-44.pth",
+          "revision": "release-v0.1",
+          "bytes": 1221942998,
+          "sha256": "ab6cc15dc31947675f75c950c41f4dcfd0d6d1817555ac871f809ec388e4651a"
+        },
+        {
+          "name": "synchformer_state_dict.pth",
+          "source": "https://github.com/hkchengrex/MMAudio/releases/download/v0.1/synchformer_state_dict.pth",
+          "revision": "release-v0.1",
+          "bytes": 950058171,
+          "sha256": "8aff082f2df5c3bc52759db0c865c7ee772ae6400b860d1b7e90413f2defb67c"
+        },
+        {
+          "name": "open_clip_config.json",
+          "repo": "apple/DFN5B-CLIP-ViT-H-14-384",
+          "revision": "01b771ed0d1395ca5ffdd279897d665ebe00dfd2",
+          "bytes": 735,
+          "sha256": "e043bd1129b97d3afc77eef2e8bfda940af588dabf2cbaacc21e956345402f67"
+        },
+        {
+          "name": "open_clip_pytorch_model.bin",
+          "repo": "apple/DFN5B-CLIP-ViT-H-14-384",
+          "revision": "01b771ed0d1395ca5ffdd279897d665ebe00dfd2",
+          "bytes": 3947081637,
+          "sha256": "c07a17b547d461c60a3cce5062b26bf8545b13de602c4c59d8490361eb716033"
+        },
+        {
+          "name": "config.json",
+          "repo": "nvidia/bigvgan_v2_44khz_128band_512x",
+          "revision": "95a9d1dcb12906c03edd938d77b9333d6ded7dfb",
+          "bytes": 1403,
+          "sha256": "65b7f487bfaf15256056a75f6667ef5f640214c981922a111927873705ea4ddb"
+        },
+        {
+          "name": "bigvgan_generator.pt",
+          "repo": "nvidia/bigvgan_v2_44khz_128band_512x",
+          "revision": "95a9d1dcb12906c03edd938d77b9333d6ded7dfb",
+          "bytes": 489041291,
+          "sha256": "d9fe7ec6bd0b44ed9d66973d5012d8181c1570b01e5c72df51973e241dccd357"
+        }
+      ],
+      "license_url": "https://huggingface.co/hkchengrex/MMAudio",
+      "sample_rate": 44100
     },
     {
       "id": "rife",
-      "state": "selective_benchmark",
-      "benchmark_run": 47783707148
+      "state": "runner_candidate",
+      "benchmark_run": 47783707148,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/postproduction/rife.py",
+      "model": "edgetools/rife",
+      "revision": "321b593c5f36c26f5b08fa2838dcf5eece382fa0",
+      "components": {
+        "rife49.onnx": "76e4cef9ab42fa7dd4e8f6e4aba47462051e3faa969e4bca6479784fbab0ac6f"
+      },
+      "license": "MIT",
+      "license_url": "https://huggingface.co/edgetools/rife/blob/321b593c5f36c26f5b08fa2838dcf5eece382fa0/LICENSE"
     },
     {
       "id": "real-esrgan",
-      "state": "selective_benchmark",
-      "benchmark_run": 47783707148
+      "state": "runner_candidate",
+      "benchmark_run": 47783707148,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/postproduction/realesrgan.py",
+      "model": "RealESRGAN_x4plus",
+      "revision": "v0.1.0",
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+      "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1",
+      "license": "BSD-3-Clause",
+      "license_url": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE"
     },
     {
       "id": "ltx-cpu",
-      "state": "creative_review_pending",
-      "benchmark_run": 47785729399
+      "state": "runner_candidate",
+      "benchmark_run": 47785729399,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/final-models/ltx.py",
+      "model": "rahmanbazarov/LTX-Video-int8-ov",
+      "revision": "1676af3ca0e8d16ef6218a5495f4d299d1e589dd",
+      "components": {
+        "LICENSE.txt": "30eabbcc090dd3bd70cffaa14338142df82f348f7bd91b2f63f0c6099ccf50e0",
+        "README.md": "802a654451e8469845a15964a776ea011f3ad053997b815da24f3e101f5cc507",
+        "model_index.json": "7feb8da8aaa6606b5ce8552724b42b74fb09d499e00260b32105dd16ef74d68e",
+        "scheduler/scheduler_config.json": "fa250d5f0efa8a9afd59b7140573836fe86e378a2e35fd28c100ec5def240bad",
+        "text_encoder/config.json": "3bbfddf2250444bafddbc3600081fdd5187a67d543afd685b3754d3bc6c80da8",
+        "text_encoder/openvino_model.bin": "355f757b14e2407092293e4e327beaaa8bb567cc21e6051b8e425fdfaa783c76",
+        "text_encoder/openvino_model.xml": "b7aa6352abcbcb7495daeed018cc0a82c460f5a007b588169dcf6fe5330fb518",
+        "tokenizer/openvino_detokenizer.bin": "a230dec5272f618c213d3dd69ab384e5b1c7f168b9eb3e41fd8294d0f409a909",
+        "tokenizer/openvino_detokenizer.xml": "60b749f2d960e814d5e620b358449d40ac259cc305fafe7b4060100b0a13f11e",
+        "tokenizer/openvino_tokenizer.bin": "7fd6641fb399ef1df588d82ccc299f5303d5f27aa94c3ad4c47d27dbee7cb6d6",
+        "tokenizer/openvino_tokenizer.xml": "9b13c6397e431bc5d4f15d709b481df5d8e172c06a976d380ad284633bbbe05a",
+        "tokenizer/tokenizer.json": "05662d19d08fd523371e8b6a8d0ab9ee7ae57a10502e9f6ba95fd1d21875a1df",
+        "tokenizer/tokenizer_config.json": "b066c8e7d3dc08d87a0b05585337dfc174a8029ad52698e57c7dc47bcc553f89",
+        "transformer/config.json": "cb62cd8d1592212482ab58552589ed332d615d0cf4a71d7f7a8268f9e67371a9",
+        "transformer/openvino_model.bin": "b34cb3fa80d49ee9236c1ec22faab744e47aa250ed9bbf7e41f1e907851890b5",
+        "transformer/openvino_model.xml": "b2f89507d6e9d9641847b96d62a38350e71a9dd68678ce6de03199e6f2318f8e",
+        "vae_decoder/config.json": "903c6e8f275cab32be62b76395fbc3cdaddbc8801adc2a0c724d5ebe58c94d70",
+        "vae_decoder/openvino_model.bin": "079be52b982db21027cdfef6407602e812eeac634d69942d6975936fe5b898e9",
+        "vae_decoder/openvino_model.xml": "310604b7f9d6a24a060889e4ce0a494937c8f1152a1ff571af21e949008e485a",
+        "vae_encoder/config.json": "e6c3a09ecd0343fe1b9a5baba78bca27d0896d259168bb9dcf86835d389c862d",
+        "vae_encoder/openvino_model.bin": "df5be142b9dded1341532a7b9ed254774b99008c339151cdd7034be59831aa63",
+        "vae_encoder/openvino_model.xml": "e00e950a0e12b77123d60080d999b9ea79aefec446cd7eb7eec304185187235e"
+      },
+      "capability": "generated_continuation",
+      "license": "LTXV Open Weights License 0.X",
+      "license_url": "https://huggingface.co/rahmanbazarov/LTX-Video-int8-ov/blob/1676af3ca0e8d16ef6218a5495f4d299d1e589dd/LICENSE.txt"
     },
     {
       "id": "fish-s2",
-      "state": "research_only",
-      "benchmark_run": 47785729399
+      "state": "research_runner",
+      "benchmark_run": 47785729399,
+      "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+      "source_path": "experiments/final-models/fish.py",
+      "model": "ggml-org/s2-pro-GGUF",
+      "revision": "9328989ae2daa49da5ae2da76d63c75a06f26c25",
+      "components": {
+        "s2-pro-Q8_0.gguf": "b7dc9183a192b2a0314d938fa7ead37ed8527fd55800d213681a8fdd07be21d6",
+        "mmproj-s2-pro-BF16.gguf": "ecb53fd8d0ca3df51b92983bbb5b69da2589a1e30dceb3da02dd5c04f16ab883"
+      },
+      "engine_revision": "dd3417bdc5072487e8d3b2e2e631de29eefd3c23",
+      "license": "Fish Audio Research License",
+      "license_url": "https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md"
     }
   ]
 }
