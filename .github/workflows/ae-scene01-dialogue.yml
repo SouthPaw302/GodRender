@@ -17,10 +17,11 @@ env:
   OPENBLAS_NUM_THREADS: '4'
   HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
   HF_HUB_DISABLE_TELEMETRY: '1'
-  PROVIDER: ${{ matrix.provider }}
 
 jobs:
   specialist:
+    env:
+      PROVIDER: ${{ matrix.provider }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:
