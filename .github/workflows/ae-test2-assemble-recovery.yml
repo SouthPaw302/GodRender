@@ -1,0 +1,72 @@
+name: AE Test 2 — recover existing director excerpts
+run-name: AE Test 2 — assembly only, reuse six passed workers
+on:
+  push:
+    branches: [song/american-empire]
+    paths: ['.github/workflows/ae-test2-assemble-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  director-excerpts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-test2-director-*
+          run-id: 47999590294
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/director-input
+      - name: Reconcile exact source hashes, frame counts, and assemble silent review excerpts
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python - <<'PY'
+          import json, os, hashlib, subprocess
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'director-input'
+          out=Path(os.environ['RUNNER_TEMP'])/'director-excerpts';out.mkdir()
+          plan=json.loads(Path('projects/american-empire/test2/PLAN.json').read_text())
+          shots={s['id']:s for s in plan['shots']}; assets={a['id']:a for a in plan['assets']}
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def probe(p):
+              v=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(p)]))['streams']
+              assert len(v)==1 and v[0]['codec_type']=='video' and v[0]['r_frame_rate']=='24/1'
+              assert (v[0]['width'],v[0]['height'])==(1280,720)
+              return int(v[0]['nb_read_frames'])
+          receipts={}; clips={}
+          for hero,a in assets.items():
+              d=root/('ae-test2-director-'+hero)
+              spatial=json.loads((d/'analysis/analysis.json').read_text())
+              assert spatial['source_sha256']==a['sha256']
+              assert spatial['models']['depth-anything']['sha256']==sha(d/'analysis/depth.png')
+              if a['subject_box']:assert spatial['models']['sam2']['sha256']==sha(d/'analysis/subject.png')
+              for r in json.loads((d/'shots/shots.json').read_text()):
+                  sid=r['shot']; p=d/'shots'/(sid+'.mp4'); s=shots[sid]
+                  assert s['hero']==hero and r['source_sha256']==a['sha256'] and r['sha256']==sha(p)
+                  assert r['frames']==s['frames']==probe(p) and r['moving_frames']>0
+                  assert sid not in receipts
+                  receipts[sid]=r; clips[sid]=p
+          assert set(receipts)==set(plan['preview_shots'])
+          outputs=[]
+          for name,ids in [('excerpt_A_00-24s',['S01','S02','S03','S04']),('excerpt_B_45-73s',['S08','S09','S10','S11'])]:
+              listing=out/(name+'.concat');listing.write_text(''.join('file '+str(clips[s])+chr(10) for s in ids))
+              target=out/(name+'.mp4')
+              subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(listing),'-map','0:v:0','-c','copy','-an',str(target)],check=True)
+              count=probe(target);assert count==sum(shots[s]['frames'] for s in ids)
+              listing.unlink()
+              outputs.append({'file':target.name,'shots':ids,'frames':count,'sha256':sha(target)})
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf','fps=1/4,scale=320:180,tile=4x2','-frames:v','1',str(out/(name+'_contact.png'))],check=True)
+          (out/'review_receipt.json').write_text(json.dumps({'status':'technical_pass_creative_review_pending','audio':'intentionally omitted; private score/stems unchanged','source_commit':'9ed1383f8c3b6f5592ecc45c98c919b032a12677','assembly_commit':os.environ['GITHUB_SHA'],'source_run':47999590294,'shots':receipts,'outputs':outputs},indent=2))
+          print(json.dumps(outputs))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-test2-director-excerpts-silent
+          path: ${{ runner.temp }}/director-excerpts
+          if-no-files-found: error
+          retention-days: 7
