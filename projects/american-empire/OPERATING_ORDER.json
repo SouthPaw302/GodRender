@@ -1,14 +1,14 @@
 {
   "schema": "godrender.operating-order.v1",
-  "mission": "Produce a new 80-second Scene 01, 5:47 AM, Paris: all twelve shots with newly executed animation, dialogue, sound design, FX and assembly.",
+  "mission": "New Scene 02 — Synchronized Silence, 96 seconds at 24 fps, from the archived Act I source artwork and locked script.",
   "direction_authority": "user_directed",
   "production_mode": "hybrid",
   "canon_lock": {
     "locked": true,
     "picture_language": "Preserve the source-approved Paris Act I character appearances, architecture, camera geography, lighting and protected regions. Existing accepted media is input for constructing scenes, not an Observer video gallery. No new visual canon without review.",
     "items": [
-      "Preserve the existing American Empire fictional world, story, character identity and Scene 01 timeline.",
-      "Do not reuse old finished movie footage or overwrite historical source assets."
+      "Keep locked Scene 02 script and six caption cues, preserve Scene 01 character and visual continuity.",
+      "No old finished movie footage; original score stays private and unmodified on Drive."
     ]
   },
   "accepted_baseline": {
@@ -40,8 +40,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Create a native song production branch. Run ten FLUX candidates on CPU runners in locked timeline order. Existing approved stills may be copied and animated; prior finished movie footage is reference only. Preserve story, identity and score. No engine coding.",
-  "exact_next_action": "Run full 12-shot native spatial/FX workprint with seven dialogue cues and four MMAudio environmental sound candidates; inspect and correct continuity before private score mix and final review.",
+  "current_user_direction": "Scene 01 passed. Scene two from Assets. Same workflow. Go.",
+  "exact_next_action": "Execute fresh source-bound spatial analysis, bounded FLUX reference candidates, Qwen/JEV scene decisions, native graphical Godot and canonical FX, separate dialogue and score, independent QC.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
@@ -64,11 +64,18 @@
     "fish-s2",
     "depth-anything",
     "sam2",
-    "mmaudio"
+    "mmaudio",
+    "flux-edit-cpu",
+    "wan-cpu",
+    "ltx-cpu",
+    "rife",
+    "real-esrgan"
   ],
   "specialist_usage": {
     "flux-cpu": "noncommercial_evaluation",
     "fish-s2": "noncommercial_evaluation",
-    "mmaudio": "noncommercial_evaluation"
+    "mmaudio": "noncommercial_evaluation",
+    "flux-edit-cpu": "noncommercial_evaluation",
+    "ltx-cpu": "noncommercial_evaluation"
   }
 }
