@@ -1,0 +1,72 @@
+{
+  "schema": "godrender.operating-order.v1",
+  "mission": "Finish the existing 96-second, 12-shot Scene 02 director edit with newly generated dialogue, environmental sound, foley and original private score.",
+  "direction_authority": "user_directed",
+  "production_mode": "hybrid",
+  "canon_lock": {
+    "locked": true,
+    "picture_language": "Retain the exact existing 1600x900, 24 fps Scene 02 picture and original comic art; telephone dialogue is off-screen/phone-perspective, storm external, no new picture regeneration.",
+    "items": [
+      "projects/american-empire/scene02/PLAN.json",
+      "Picture sha256 bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+      "Score sha256 8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+      "Prior approved cut provides dialogue-caption reference only; do not reuse prior audio or frames."
+    ]
+  },
+  "accepted_baseline": {
+    "status": "none",
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null
+  },
+  "accepted_source_library": {
+    "status": "none",
+    "role": null,
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null,
+    "content_reuse_authorized": false,
+    "timeline_locked": false
+  },
+  "refinement_scope": {
+    "active": false,
+    "goal": null,
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "restart_authorized": false
+  },
+  "recut_scope": {
+    "active": false,
+    "named_defects": [],
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "source_replacement_authorized": false
+  },
+  "current_user_direction": "Go ahead and finish it. Create dialogue and sounds and run this through the entire stack step by step. Retain approved original score and exact rendered picture timing; no reuse of prior flattened audio.",
+  "exact_next_action": "Attest native current-main engine; admit six dialogue and four environmental candidate jobs, verify sealed outputs, then review, mix privately with score, decode and archive a research workprint. No human approval implied.",
+  "updated_at_utc": null,
+  "director_supervision": {
+    "required": true,
+    "reviewer_role": "sandbox_director",
+    "checkpoint_file": "DIRECTOR_CHECKPOINTS.json",
+    "execution_ledger_file": "PRODUCTION_EXECUTION_LEDGER.json",
+    "checkpoints": [
+      "media_selection",
+      "representative_proof",
+      "rough_cut",
+      "fx_pass",
+      "final_review"
+    ],
+    "runner_may_choose_art_direction": false,
+    "technical_pass_is_creative_pass": false
+  },
+  "optional_specialists": [
+    "qwen-tts-1.7b",
+    "fish-s2",
+    "mmaudio"
+  ],
+  "specialist_usage": {
+    "fish-s2": "noncommercial_evaluation",
+    "mmaudio": "noncommercial_evaluation"
+  }
+}

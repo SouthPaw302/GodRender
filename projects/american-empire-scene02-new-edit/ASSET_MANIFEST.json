@@ -1,0 +1,131 @@
+{
+  "schema": "godrender.asset-manifest.v1",
+  "assets": [
+    {
+      "id": "A01",
+      "name": "claire_s_rainy_paris_vigil.png",
+      "sha256": "7ee96ebe5ea4ab06ad6afe6c2e701188b943d06bccee4182aa59b8ee1978aac7",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A02",
+      "name": "rainy_paris_apartment_with_a_cyan_signal.png",
+      "sha256": "84c6c263bf8539498b136e3a4d72a1e4c4b247195e7bd47582c95965fffd6d06",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A03",
+      "name": "rainy_paris_night_claire_and_the_glowing_device.png",
+      "sha256": "88bbef40381b3abab1bb3e7190ebca8e74490d1f3ff9a06632fc5a86f42f6bc4",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A04",
+      "name": "synchronized_cyan_in_rainy_paris.png",
+      "sha256": "87067c5b99fb271949dec508ef89ef741d6e2cb1bbac4aad9f94dc4a5f79d073",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A05",
+      "name": "rainy_paris_lightsynchronized.png",
+      "sha256": "6093438b85524259b17ef44a564a61a4e49fa43024bb1beadf17b14a1ec84f60",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A06",
+      "name": "rainy_paris_reverie.png",
+      "sha256": "28b8537f02c0679defee43b19715b843134183bef4f39c55bc60c6ec9588c845",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A07",
+      "name": "rainy_paris_phone_call.png",
+      "sha256": "19b28598935ae8f1dd254a1204ce0df1873d5dd9149c35707ce962aa5792a35a",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A08",
+      "name": "rainy_paris_silent_signal.png",
+      "sha256": "a24e409b89d65ff4f5bdcad3fea51dfa076a8c0ea67d31aa53cf3a5d6b5b2e3b",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A09",
+      "name": "paris_apartment_ae_synchronization.png",
+      "sha256": "68a91034d7b391a02facbb8941195cf21073e798feb4009836f5bf62c6362f6d",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A10",
+      "name": "claire_reaches_into_the_night_bag.png",
+      "sha256": "9f1d04ac53502fa07b63d45899dcaaada7d548e9412578a6cc8ca3459a0cdd03",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A11",
+      "name": "rainy_paris_packing_scene.png",
+      "sha256": "b8ddbdc8e25db3e9dc0ee377abd69d4fc5710c8c34acfe788c68afbbe5bc7ca8",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "A12",
+      "name": "rainy_paris_noir_a_tense_departure.png",
+      "sha256": "3aaa3f95bba6b2fda6520a485da469378052fb4ac255a7d13086b695ad038753",
+      "lifecycle_status": "canonical",
+      "origin": "authorized_original",
+      "source": "projects/american-empire/scene02/PLAN.json"
+    },
+    {
+      "id": "PICTURE",
+      "name": "AE_Scene02_NEW_EDIT_PICTURE.mp4",
+      "sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+      "lifecycle_status": "candidate",
+      "run_id": 48039243143,
+      "usage": "noncommercial_evaluation"
+    },
+    {
+      "id": "SCORE",
+      "name": "Synchronized Silence.wav",
+      "sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+      "lifecycle_status": "canonical",
+      "private": true
+    },
+    {
+      "id": "RAIN_ANCHOR",
+      "name": "rain_anchor.mp4",
+      "sha256": "a56bac7611fd6bd198ac19f7b80a639339da5d8785d099a84b63974c64f5e907",
+      "lifecycle_status": "derived",
+      "origin": "generated_picture_derivative",
+      "source_picture_sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+      "source_range_seconds": [
+        1,
+        3.56
+      ],
+      "duration_seconds": 2.56,
+      "frames": 64,
+      "fps": 25
+    }
+  ]
+}

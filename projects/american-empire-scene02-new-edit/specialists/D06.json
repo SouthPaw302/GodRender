@@ -1,0 +1,11 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire-scene02-new-edit",
+  "provider": "qwen-tts-1.7b",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire-scene02-new-edit/specialists/inputs/D06.txt",
+    "sha256": "c970d7d9461bc50908790793960b9e1cadf9046e4c78dfd447513ad4846ffcfe"
+  },
+  "language": "English"
+}

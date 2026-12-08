@@ -1,0 +1,136 @@
+{
+  "schema": "godrender.scene02.audio-cues.v1",
+  "picture_sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+  "score_sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+  "score_range_seconds": [
+    0,
+    96
+  ],
+  "duration": 96,
+  "fps": 24,
+  "dialogue_source": "Prior approved captions sampled once per second; all performances newly synthesized.",
+  "tasks": [
+    {
+      "id": "D01",
+      "speaker": "Claire",
+      "text": "Daniel... what is happening?",
+      "start": 57,
+      "end": 59.8,
+      "provider": "fish-s2",
+      "sha": "3fafd331d503f8febd1245008c930fbad5b966ba47302c9631c913dd156e37ed",
+      "shot": "S07",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D01.json"
+    },
+    {
+      "id": "D02",
+      "speaker": "Daniel",
+      "text": "Look at the city.",
+      "start": 60,
+      "end": 62.6,
+      "provider": "qwen-tts-1.7b",
+      "sha": "b35d52e93cc999d731c08072948fbd8ffdb49651e73f3e445544b602fb92db44",
+      "shot": "S07",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D02.json"
+    },
+    {
+      "id": "D03",
+      "speaker": "Daniel",
+      "text": "Those systems aren't failing. They're changing authority.",
+      "start": 63,
+      "end": 67.5,
+      "provider": "qwen-tts-1.7b",
+      "sha": "33a3ebf6d12849770cd63f6075507a1c3f18817a31129b069119f52bce1d53a3",
+      "shot": "S07",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D03.json"
+    },
+    {
+      "id": "D04",
+      "speaker": "Claire",
+      "text": "To who?",
+      "start": 68,
+      "end": 69.6,
+      "provider": "fish-s2",
+      "sha": "45d820b8dcf2cc58b1992c6446144f51ee828a283f3008ae6a959d5daa25d657",
+      "shot": "S08",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D04.json"
+    },
+    {
+      "id": "D05",
+      "speaker": "Daniel",
+      "text": "The people who were waiting.",
+      "start": 73,
+      "end": 76.4,
+      "provider": "qwen-tts-1.7b",
+      "sha": "3e2860a54ac49533cd4e6832357c5e1a675135cbc2e8497abc74ea3018adeaaa",
+      "shot": "S09",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D05.json"
+    },
+    {
+      "id": "D06",
+      "speaker": "Daniel",
+      "text": "Claire. You need to move.",
+      "start": 85.8,
+      "end": 88,
+      "provider": "qwen-tts-1.7b",
+      "sha": "c970d7d9461bc50908790793960b9e1cadf9046e4c78dfd447513ad4846ffcfe",
+      "shot": "S10",
+      "kind": "dialogue",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/D06.json"
+    },
+    {
+      "id": "FX01",
+      "name": "Window rain",
+      "prompt": "Persistent fine rain pattering against a closed apartment window, muffled through glass, quiet room perspective, soft irregular individual droplets, distant wet city ambience, no music or speech.",
+      "conditioned": true,
+      "shot": "S01",
+      "kind": "rain",
+      "provider": "mmaudio",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/FX01.json"
+    },
+    {
+      "id": "FX02",
+      "name": "Distant thunder",
+      "prompt": "A single distant low rolling thunder rumble heard through closed apartment windows, soft and atmospheric, gentle natural decay, no close lightning crack, no voice or music.",
+      "conditioned": false,
+      "shot": "S06",
+      "kind": "thunder",
+      "provider": "mmaudio",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/FX02.json"
+    },
+    {
+      "id": "FX03",
+      "name": "Device relay",
+      "prompt": "A quiet small physical relay clicking twice, tiny tactile plastic switch sound and brief low equipment hum in a quiet apartment, no voice, music or loud alarm.",
+      "conditioned": false,
+      "shot": "S02",
+      "kind": "device",
+      "provider": "mmaudio",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/FX03.json"
+    },
+    {
+      "id": "FX04",
+      "name": "Packing foley",
+      "prompt": "Close restrained rustle of a black fabric bag and clothing being handled, soft leather and cloth movement, a small zipper sliding, indoor room tone, no footsteps, voices or music.",
+      "conditioned": false,
+      "shot": "S11",
+      "kind": "foley",
+      "provider": "mmaudio",
+      "manifest": "projects/american-empire-scene02-new-edit/specialists/FX04.json"
+    }
+  ],
+  "design": {
+    "score_duck": "S07 and all spoken cues, smooth attack/release; S08 short attenuation; score returns S09",
+    "rain": "Crossfaded room-perspective bed throughout; attenuation S08",
+    "thunder": "Sparse distant rumble on S06 visual event; no close strike",
+    "device": "Sparse physical clicks at S02/S04/S09, no loud alarm",
+    "foley": "Cloth/bag handling 84–96s, align to poses",
+    "phone": "Daniel telephone bandpass, Claire room perspective; no reuse of old mix"
+  },
+  "usage": "noncommercial_evaluation",
+  "human_approval": false
+}

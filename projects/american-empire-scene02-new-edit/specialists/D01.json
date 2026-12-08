@@ -1,0 +1,10 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire-scene02-new-edit",
+  "provider": "fish-s2",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire-scene02-new-edit/specialists/inputs/D01.txt",
+    "sha256": "3fafd331d503f8febd1245008c930fbad5b966ba47302c9631c913dd156e37ed"
+  }
+}

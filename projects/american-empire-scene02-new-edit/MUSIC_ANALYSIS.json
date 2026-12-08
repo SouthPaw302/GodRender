@@ -1,0 +1,113 @@
+{
+  "schema": "godrender.music-analysis.v1",
+  "source_sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+  "source_duration_seconds": 189.6,
+  "range_seconds": [
+    0,
+    96
+  ],
+  "sample_rate": 48000,
+  "channels": 2,
+  "peak": 0.62530517578125,
+  "rms": 0.15549202604718357,
+  "section_map": [
+    {
+      "id": "S01",
+      "start": 0,
+      "end": 8,
+      "visual_cue": "Immediate aftermath from Scene 01. Claire remains at the window with phone lowered slightly; disbelief has become alert fear. Near-locked camera; coherent storm system continues through exterior rain, moving cloud mass, glass reflection, wet response and practical-light interaction. No new system behavior yet."
+    },
+    {
+      "id": "S02",
+      "start": 8,
+      "end": 16,
+      "visual_cue": "An ordinary apartment device changes state without Claire touching it. Device light changes locally first; room remains physically still; source-local cyan spill only. Storm remains exterior/window coupled."
+    },
+    {
+      "id": "S03",
+      "start": 16,
+      "end": 24,
+      "visual_cue": "Claire notices the unexplained state change and turns her attention toward it. Use bounded temporal continuation for a real attention shift: eyes/head/upper-body move naturally while face identity, hands, phone, wardrobe and apartment geometry remain locked. No invented props or camera move."
+    },
+    {
+      "id": "S04",
+      "start": 24,
+      "end": 33,
+      "visual_cue": "Multiple ordinary indicators/screens begin changing in synchronized sequence. Independent device sources change in a controlled sequence; local light responses only; no global pulse. Storm/window behavior remains coherent and subordinate."
+    },
+    {
+      "id": "S05",
+      "start": 33,
+      "end": 43,
+      "visual_cue": "Claire looks through the established window orientation as nearby Paris buildings change in coordinated bands. Practical multiplane depth; selected building lights/screens change together; coherent storm adds depth-layered rain, moving clouds, wet-surface response and wind-readable direction. Rain remains exterior."
+    },
+    {
+      "id": "S06",
+      "start": 43,
+      "end": 56.5,
+      "visual_cue": "The city-scale pattern becomes unmistakable: systems remain powered but change state in organized waves. Readable layer differential plus controlled bands of infrastructure state change; coherent storm operates as one force system across clouds, rain, haze, wet response and distant lightning. Avoid random blackout/cyberpunk spectacle."
+    },
+    {
+      "id": "S07",
+      "start": 56.5,
+      "end": 67.5,
+      "visual_cue": "Claire returns to the phone as Daniel explains that the systems are not failing; they are transferring authority. Bounded temporal continuation may provide natural breathing, listening, mouth/eye response and small phone-hand adjustment. Score ducks; storm and device behavior continue behind her without geometry drift."
+    },
+    {
+      "id": "S08",
+      "start": 67.5,
+      "end": 72,
+      "visual_cue": "A brief breath of near-silence while Claire processes the statement and looks back toward the city. Very small real temporal turn/reorientation is allowed; otherwise keep near stillness. Minimal glass/rain motion; no camera shake; permit 0.5-1.5s editorial score attenuation."
+    },
+    {
+      "id": "S09",
+      "start": 72,
+      "end": 84,
+      "visual_cue": "Proof: an ordinary public/civil screen or coordinated government channel displays a prepared transition status that could only have existed beforehand. Source-local display change, restrained room response, controlled city synchronization; score returns with weight. Typography/UI remains physically contained to the diegetic screen."
+    },
+    {
+      "id": "S10",
+      "start": 84,
+      "end": 88,
+      "visual_cue": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Reach for essentials."
+    },
+    {
+      "id": "S11",
+      "start": 88,
+      "end": 92,
+      "visual_cue": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Gather and secure the bag."
+    },
+    {
+      "id": "S12",
+      "start": 92,
+      "end": 96,
+      "visual_cue": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Stand ready to leave."
+    }
+  ],
+  "energy_curve": {
+    "window_seconds": 8,
+    "rms_dbfs": [
+      -18.29,
+      -19.88,
+      -18.52,
+      -15.97,
+      -18.16,
+      -17.47,
+      -17.48,
+      -15.1,
+      -16.24,
+      -14.97,
+      -13.64,
+      -13.47
+    ]
+  },
+  "rhythm_or_pulse": "Original synchronized atmospheric score; no new tempo interpretation",
+  "tempo_or_non_metric_status": "Not measured; source clock retained",
+  "meter_or_groove": "Not inferred",
+  "musical_cues": "Duck under dialogue; 0.5–1.5s near-silence S08; restore weight S09; original timing fixed",
+  "narrative_function": "Underscore the increasing coordinated transition and final departure",
+  "lyrics": {
+    "status": "absent",
+    "basis": "instrumental score project plan"
+  }
+}

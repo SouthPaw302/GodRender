@@ -1,0 +1,90 @@
+{
+  "schema": "godrender.reference-manifest.v1",
+  "images": [
+    {
+      "name": "claire_s_rainy_paris_vigil.png",
+      "sha256": "7ee96ebe5ea4ab06ad6afe6c2e701188b943d06bccee4182aa59b8ee1978aac7",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A01, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_apartment_with_a_cyan_signal.png",
+      "sha256": "84c6c263bf8539498b136e3a4d72a1e4c4b247195e7bd47582c95965fffd6d06",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A02, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_night_claire_and_the_glowing_device.png",
+      "sha256": "88bbef40381b3abab1bb3e7190ebca8e74490d1f3ff9a06632fc5a86f42f6bc4",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A03, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "synchronized_cyan_in_rainy_paris.png",
+      "sha256": "87067c5b99fb271949dec508ef89ef741d6e2cb1bbac4aad9f94dc4a5f79d073",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A04, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_lightsynchronized.png",
+      "sha256": "6093438b85524259b17ef44a564a61a4e49fa43024bb1beadf17b14a1ec84f60",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A05, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_reverie.png",
+      "sha256": "28b8537f02c0679defee43b19715b843134183bef4f39c55bc60c6ec9588c845",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A06, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_phone_call.png",
+      "sha256": "19b28598935ae8f1dd254a1204ce0df1873d5dd9149c35707ce962aa5792a35a",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A07, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_silent_signal.png",
+      "sha256": "a24e409b89d65ff4f5bdcad3fea51dfa076a8c0ea67d31aa53cf3a5d6b5b2e3b",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A08, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "paris_apartment_ae_synchronization.png",
+      "sha256": "68a91034d7b391a02facbb8941195cf21073e798feb4009836f5bf62c6362f6d",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A09, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "claire_reaches_into_the_night_bag.png",
+      "sha256": "9f1d04ac53502fa07b63d45899dcaaada7d548e9412578a6cc8ca3459a0cdd03",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A10, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_packing_scene.png",
+      "sha256": "b8ddbdc8e25db3e9dc0ee377abd69d4fc5710c8c34acfe788c68afbbe5bc7ca8",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A11, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    },
+    {
+      "name": "rainy_paris_noir_a_tense_departure.png",
+      "sha256": "3aaa3f95bba6b2fda6520a485da469378052fb4ac255a7d13086b695ad038753",
+      "analysis_complete": true,
+      "analysis_evidence": "Run 48039243143, ae-s2-spatial-A12, native depth and SAM, source-hash checked. Representative current render composition sampled at shot midpoint."
+    }
+  ],
+  "videos": [
+    {
+      "name": "prior accepted Scene 02",
+      "duration_seconds": 96,
+      "total_frames": 2304,
+      "extracted_frames": 108,
+      "extraction_policy": "meaningful_sampling",
+      "sampling_description": "12 shot-midpoint composition frames and 96 one-second caption-strip samples; compare all new shot midpoints, no prior movie media reused",
+      "coverage": "0–96 seconds across all shots; 0.5-second-offset caption scan",
+      "analysis_complete": true,
+      "role": "caption_and_composition_reference_only"
+    }
+  ]
+}

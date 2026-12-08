@@ -1,0 +1,36 @@
+{
+  "schema": "godrender.source-authority.v1",
+  "allow": {},
+  "explicit_user_authorizations": [],
+  "current_sources": [
+    {
+      "role": "current_scene_plan",
+      "path": "projects/american-empire/scene02/PLAN.json",
+      "commit": "a2d52982e419087688c5afedbd09679b4c4d6b78"
+    },
+    {
+      "role": "new_picture",
+      "run_id": 48039243143,
+      "artifact_id": 16158044547,
+      "sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+      "usage": "noncommercial_evaluation"
+    },
+    {
+      "role": "original_score",
+      "name": "Synchronized Silence.wav",
+      "sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+      "range_seconds": [
+        0,
+        96
+      ],
+      "private": true
+    },
+    {
+      "role": "caption_reference_only",
+      "name": "Scene02_FULL_ASSEMBLY05_DOUBLEHERO_FX_APPROVED.mp4",
+      "sha256": "40ab516642b39ab0987884b65e09421689a5432f722d647be38b673368f0b124",
+      "reuse_audio": false,
+      "reuse_frames": false
+    }
+  ]
+}

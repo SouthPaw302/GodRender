@@ -1,0 +1,298 @@
+{
+  "schema": "godrender.script.v1",
+  "fps": 24,
+  "target_frames": 2304,
+  "basis": [
+    "Existing Scene 02 PLAN.json",
+    "Prior approved captions",
+    "Current user instruction"
+  ],
+  "entries": [
+    {
+      "id": "S01",
+      "shot_id": "S01",
+      "start_frame": 0,
+      "end_frame": 191,
+      "production_mode": "living_scene",
+      "story_action": "Immediate aftermath from Scene 01. Claire remains at the window with phone lowered slightly; disbelief has become alert fear. Near-locked camera; coherent storm system continues through exterior rain, moving cloud mass, glass reflection, wet response and practical-light interaction. No new system behavior yet.",
+      "visual_media": "A01",
+      "animation_behavior": "Immediate aftermath from Scene 01. Claire remains at the window with phone lowered slightly; disbelief has become alert fear. Near-locked camera; coherent storm system continues through exterior rain, moving cloud mass, glass reflection, wet response and practical-light interaction. No new system behavior yet.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S02",
+      "shot_id": "S02",
+      "start_frame": 192,
+      "end_frame": 383,
+      "production_mode": "living_scene",
+      "story_action": "An ordinary apartment device changes state without Claire touching it. Device light changes locally first; room remains physically still; source-local cyan spill only. Storm remains exterior/window coupled.",
+      "visual_media": "A02",
+      "animation_behavior": "An ordinary apartment device changes state without Claire touching it. Device light changes locally first; room remains physically still; source-local cyan spill only. Storm remains exterior/window coupled.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S03",
+      "shot_id": "S03",
+      "start_frame": 384,
+      "end_frame": 575,
+      "production_mode": "living_scene",
+      "story_action": "Claire notices the unexplained state change and turns her attention toward it. Use bounded temporal continuation for a real attention shift: eyes/head/upper-body move naturally while face identity, hands, phone, wardrobe and apartment geometry remain locked. No invented props or camera move.",
+      "visual_media": "A03",
+      "animation_behavior": "Claire notices the unexplained state change and turns her attention toward it. Use bounded temporal continuation for a real attention shift: eyes/head/upper-body move naturally while face identity, hands, phone, wardrobe and apartment geometry remain locked. No invented props or camera move.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S04",
+      "shot_id": "S04",
+      "start_frame": 576,
+      "end_frame": 791,
+      "production_mode": "living_scene",
+      "story_action": "Multiple ordinary indicators/screens begin changing in synchronized sequence. Independent device sources change in a controlled sequence; local light responses only; no global pulse. Storm/window behavior remains coherent and subordinate.",
+      "visual_media": "A04",
+      "animation_behavior": "Multiple ordinary indicators/screens begin changing in synchronized sequence. Independent device sources change in a controlled sequence; local light responses only; no global pulse. Storm/window behavior remains coherent and subordinate.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S05",
+      "shot_id": "S05",
+      "start_frame": 792,
+      "end_frame": 1031,
+      "production_mode": "living_scene",
+      "story_action": "Claire looks through the established window orientation as nearby Paris buildings change in coordinated bands. Practical multiplane depth; selected building lights/screens change together; coherent storm adds depth-layered rain, moving clouds, wet-surface response and wind-readable direction. Rain remains exterior.",
+      "visual_media": "A05",
+      "animation_behavior": "Claire looks through the established window orientation as nearby Paris buildings change in coordinated bands. Practical multiplane depth; selected building lights/screens change together; coherent storm adds depth-layered rain, moving clouds, wet-surface response and wind-readable direction. Rain remains exterior.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S06",
+      "shot_id": "S06",
+      "start_frame": 1032,
+      "end_frame": 1355,
+      "production_mode": "living_scene",
+      "story_action": "The city-scale pattern becomes unmistakable: systems remain powered but change state in organized waves. Readable layer differential plus controlled bands of infrastructure state change; coherent storm operates as one force system across clouds, rain, haze, wet response and distant lightning. Avoid random blackout/cyberpunk spectacle.",
+      "visual_media": "A06",
+      "animation_behavior": "The city-scale pattern becomes unmistakable: systems remain powered but change state in organized waves. Readable layer differential plus controlled bands of infrastructure state change; coherent storm operates as one force system across clouds, rain, haze, wet response and distant lightning. Avoid random blackout/cyberpunk spectacle.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S07",
+      "shot_id": "S07",
+      "start_frame": 1356,
+      "end_frame": 1619,
+      "production_mode": "living_scene",
+      "story_action": "Claire returns to the phone as Daniel explains that the systems are not failing; they are transferring authority. Bounded temporal continuation may provide natural breathing, listening, mouth/eye response and small phone-hand adjustment. Score ducks; storm and device behavior continue behind her without geometry drift.",
+      "visual_media": "A07",
+      "animation_behavior": "Claire returns to the phone as Daniel explains that the systems are not failing; they are transferring authority. Bounded temporal continuation may provide natural breathing, listening, mouth/eye response and small phone-hand adjustment. Score ducks; storm and device behavior continue behind her without geometry drift.",
+      "music_cue": "Duck under voice",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": [
+        "D01",
+        "D02",
+        "D03"
+      ]
+    },
+    {
+      "id": "S08",
+      "shot_id": "S08",
+      "start_frame": 1620,
+      "end_frame": 1727,
+      "production_mode": "living_scene",
+      "story_action": "A brief breath of near-silence while Claire processes the statement and looks back toward the city. Very small real temporal turn/reorientation is allowed; otherwise keep near stillness. Minimal glass/rain motion; no camera shake; permit 0.5-1.5s editorial score attenuation.",
+      "visual_media": "A08",
+      "animation_behavior": "A brief breath of near-silence while Claire processes the statement and looks back toward the city. Very small real temporal turn/reorientation is allowed; otherwise keep near stillness. Minimal glass/rain motion; no camera shake; permit 0.5-1.5s editorial score attenuation.",
+      "music_cue": "Near-silence and restore",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": [
+        "D04"
+      ]
+    },
+    {
+      "id": "S09",
+      "shot_id": "S09",
+      "start_frame": 1728,
+      "end_frame": 2015,
+      "production_mode": "living_scene",
+      "story_action": "Proof: an ordinary public/civil screen or coordinated government channel displays a prepared transition status that could only have existed beforehand. Source-local display change, restrained room response, controlled city synchronization; score returns with weight. Typography/UI remains physically contained to the diegetic screen.",
+      "visual_media": "A09",
+      "animation_behavior": "Proof: an ordinary public/civil screen or coordinated government channel displays a prepared transition status that could only have existed beforehand. Source-local display change, restrained room response, controlled city synchronization; score returns with weight. Typography/UI remains physically contained to the diegetic screen.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": [
+        "D05"
+      ]
+    },
+    {
+      "id": "S10",
+      "shot_id": "S10",
+      "start_frame": 2016,
+      "end_frame": 2111,
+      "production_mode": "cinematic",
+      "story_action": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Reach for essentials.",
+      "visual_media": "A10",
+      "animation_behavior": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Reach for essentials.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": [
+        "D06"
+      ]
+    },
+    {
+      "id": "S11",
+      "shot_id": "S11",
+      "start_frame": 2112,
+      "end_frame": 2207,
+      "production_mode": "cinematic",
+      "story_action": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Gather and secure the bag.",
+      "visual_media": "A11",
+      "animation_behavior": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Gather and secure the bag.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    },
+    {
+      "id": "S12",
+      "shot_id": "S12",
+      "start_frame": 2208,
+      "end_frame": 2303,
+      "production_mode": "cinematic",
+      "story_action": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Stand ready to leave.",
+      "visual_media": "A12",
+      "animation_behavior": "Claire acts for the first time: she moves away from the window to gather essentials and follow Daniel's instruction, leaving the controlled transition visible behind her. True temporal motion required. Claire turns and crosses a bounded portion of the established room, interacts with one pre-approved existing object or gathers essentials, while the exterior storm/city coordination continues coherently behind her. Camera remains locked or performs only a predeclared restrained move. Stand ready to leave.",
+      "music_cue": "Preserve original score timing",
+      "transition": "Cut on existing shot boundary",
+      "motion_regions": [
+        "window rain",
+        "local practical light",
+        "depth layers"
+      ],
+      "protected_regions": [
+        "Claire identity and anatomy",
+        "room geometry",
+        "approved ink linework"
+      ],
+      "dialogue": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "godrender.specialist-job.v1",
+  "project_id": "american-empire-scene02-new-edit",
+  "provider": "mmaudio",
+  "public_input_and_outputs_approved": true,
+  "source": {
+    "path": "projects/american-empire-scene02-new-edit/specialists/inputs/rain_anchor.mp4",
+    "sha256": "a56bac7611fd6bd198ac19f7b80a639339da5d8785d099a84b63974c64f5e907"
+  },
+  "prompt": "A single distant low rolling thunder rumble heard through closed apartment windows, soft and atmospheric, gentle natural decay, no close lightning crack, no voice or music.",
+  "conditioned": false
+}

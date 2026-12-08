@@ -1,0 +1,23 @@
+{
+  "schema": "godrender.project-state.v1",
+  "branch": "song/american-empire-scene02-new-edit",
+  "stage": "STORYBOARD_LOCKED",
+  "director_brain_version": 4,
+  "source_ingest_complete": true,
+  "reference_analysis_complete": true,
+  "music_analysis_complete": true,
+  "lyrics_status_resolved": true,
+  "genre_authority_resolved": true,
+  "visual_approach_established": true,
+  "storyboard_locked": true,
+  "script_locked": true,
+  "shot_packages_built": false,
+  "shot_proofs_accepted": false,
+  "fx_lock_verified": false,
+  "assembly_complete": false,
+  "final_qc_passed": false,
+  "archive_complete": false,
+  "production_complete": false,
+  "human_visual_approval": false,
+  "notes": "Reconstructed audio-specialist project from actual Scene 02 plan, completed native picture and spatial receipts, original score byte verification and 12-shot reference comparison. This stage allows candidate generation only; no new picture or audio acceptance asserted. Picture technical receipt is external production evidence, not a native final QC promotion."
+}

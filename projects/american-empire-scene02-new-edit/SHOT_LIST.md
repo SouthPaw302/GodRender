@@ -1,0 +1,13 @@
+# Locked existing shot clock
+- S01 A01: 0–8s (192 frames)
+- S02 A02: 8–16s (192 frames)
+- S03 A03: 16–24s (192 frames)
+- S04 A04: 24–33s (216 frames)
+- S05 A05: 33–43s (240 frames)
+- S06 A06: 43–56.5s (324 frames)
+- S07 A07: 56.5–67.5s (264 frames)
+- S08 A08: 67.5–72s (108 frames)
+- S09 A09: 72–84s (288 frames)
+- S10 A10: 84–88s (96 frames)
+- S11 A11: 88–92s (96 frames)
+- S12 A12: 92–96s (96 frames)

@@ -1,0 +1,16 @@
+{
+  "schema": "godrender.media-plan.v1",
+  "direction_authority": "user_directed",
+  "production_mode": "hybrid",
+  "selected_capabilities": [
+    "authorized_source_images",
+    "living_still_fx",
+    "depth_25d",
+    "generated_support_imagery",
+    "godot_scene"
+  ],
+  "locked": true,
+  "authority": "projects/american-empire/scene02/PLAN.json",
+  "picture_sha256": "bad358427622aa8eee423d80f97a2e225f519af658f20ccab42cb3946f816d19",
+  "audio_strategy": "Separate generated voice and sound candidates; privately restore the first 96 seconds of the original score with declared ducking and no prior flattened mix."
+}
