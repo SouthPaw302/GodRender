@@ -43,7 +43,7 @@ def track(pid, project, duration, *, plan=None):
         previous = end
     if not lines:
         raise ValueError("caption track is empty")
-    return "\n".join(lines), {"request_id":request,"receipt_sha256":review["receipt_sha256"],"start_ms":plan["start_ms"],"language":json.loads((root/"transcript.json").read_bytes()).get("language")}
+    return "\n".join(lines), {"request_id":request,"receipt_sha256":review["receipt_sha256"],"start_ms":plan["start_ms"],"language":json.loads((root/"transcript.json").read_bytes()).get("language"),"provider":"whisper-cpu","model_revision":receipt["model_revision"],"run_id":receipt["run_id"],"source_sha256":receipt["outputs"]["transcript.json"]}
 
 
 def place(pid, request, start, remove=False):

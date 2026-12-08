@@ -336,6 +336,9 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
     if coverage is not None:
         from general.reusable.tools.scene_coverage import receipt as coverage_receipt
         receipt["scene_coverage"] = coverage_receipt(coverage,shot,receipt,spatial)
+    if coverage is not None:
+        from general.reusable.tools.execution_ledger import record_coverage
+        record_coverage(out/"PRODUCTION_EXECUTION_LEDGER.json",plan=coverage,shot=shot,receipt=receipt,video=result_path,spatial=spatial)
     (out/f"{shot['id']}.receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
@@ -416,6 +419,12 @@ def assemble(data, input_root, shards, target):
              "fixture":data.get("fixture", False),"transitions_executed":executed_transitions}
     if mix_evidence:receipt["specialist_mix"]=mix_evidence
     if data.get("captions"):receipt["captions"]=data["captions"]
+    from render.film_consumption import reconcile
+    from general.reusable.tools.execution_ledger import record_film_consumption
+    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(output)],timeout=30))
+    kinds={s.get("codec_type") for s in probe.get("streams",[])}
+    receipt["film_consumption"]=reconcile(video=output,shots=checked,stems=data.get("audio_stems"),captions=data.get("captions"),audio_present="audio" in kinds,subtitle_present="subtitle" in kinds)
+    record_film_consumption(target/"PRODUCTION_EXECUTION_LEDGER.json",receipt["film_consumption"],output)
     if data.get("usage") == "noncommercial_evaluation":receipt["usage"]=data["usage"]
     (target/"render_receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     (target/"BRAIN_OUTBOX.json").write_text(json.dumps({"schema":"godrender.brain-proof.v1","film_receipt":receipt,"publication":"PENDING_VERIFIED_DRIVE_CREDENTIALS"},indent=2)+"\n")

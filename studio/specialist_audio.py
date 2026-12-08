@@ -99,5 +99,5 @@ def inputs(pid, project, duration):
                 or row["role"]!=receipt["role"] or row.get("usage") != usage
                 or start/1000+receipt["media"]["duration_seconds"]>duration+1e-6):
             raise ValueError("approved stem changed or its cue exceeds the locked duration")
-        inputs.append((source,row | {"start_ms":start,"gain_db":gain}))
+        inputs.append((source,row | {"start_ms":start,"gain_db":gain,"provider":receipt["provider"],"model_revision":receipt["model_revision"],"run_id":receipt["run_id"]}))
     return inputs

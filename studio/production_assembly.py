@@ -205,6 +205,11 @@ def assemble(pid,*,width:int=1280,height:int=720):
     assembly["source_audio_sha256"]=audio_asset["sha256"]
     if mix_evidence:assembly["specialist_mix"]=mix_evidence
     if captions:assembly["captions"]=captions[1]
+    from render.film_consumption import reconcile
+    from general.reusable.tools.execution_ledger import record_film_consumption
+    assembly["film_consumption"]=reconcile(video=output,shots=[row[3] for row in pictures],stems=[row for _,row in stems],captions=captions[1] if captions else None,audio_present=bool(audio),subtitle_present=bool(captions))
+    with base.LOCK:
+        record_film_consumption(project_dir/"PRODUCTION_EXECUTION_LEDGER.json",assembly["film_consumption"],output,project=pid)
     if research:
         _write(folder/"research_receipt.json", assembly | {"schema":"godrender.research-workprint.v1",
                                                           "usage":"noncommercial_evaluation"})

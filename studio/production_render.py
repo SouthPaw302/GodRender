@@ -204,6 +204,8 @@ def execute(job):
            "render_fx_ids":receipt.get("fx_executed", []),
            "render_receipt_sha256":sha256(output/(shot_id+".receipt.json")),"usage":usage}
     with base.LOCK:
+        from general.reusable.tools.execution_ledger import record_coverage
+        record_coverage(package_path.parents[2]/"PRODUCTION_EXECUTION_LEDGER.json",plan=coverage,shot=record,receipt=receipt,video=movie,spatial=spatial,project=pid)
         base.STATE["assets"].append(media)
         base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
         base.save_state()
