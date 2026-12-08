@@ -1,5 +1,5 @@
 name: AE Test 2 authorized original-artwork previews
-run-name: AE Test 2 — original artwork, two excerpt proofs
+run-name: AE Test 2 — recoverable silent director excerpts
 on:
   push:
     branches: [song/american-empire]
@@ -8,6 +8,7 @@ on:
       - '.github/workflows/ae-test2-preview.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: ae-test2-private-${{ github.sha }}
   cancel-in-progress: false
@@ -66,11 +67,88 @@ jobs:
           SAM2_BUILD_CUDA=0 python -m pip install --no-deps --no-build-isolation "$RUNNER_TEMP/sam"
           echo "SAM_REVISION=$revision" >> "$GITHUB_ENV"
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
-      - name: Fresh original-artwork depth, masks and directed moving shot proofs
-        run: python projects/american-empire/test2/preview.py hero "${{ matrix.hero }}"
+      - name: Fresh public-plate-only spatial and moving proof (no audio)
+        env:
+          HERO: ${{ matrix.hero }}
+        run: |
+          python - <<'PY'
+          import importlib.util, os
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('test2_preview','projects/american-empire/test2/preview.py')
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          a=next(x for x in m.PLAN['assets'] if x['id']==os.environ['HERO'])
+          root=Path(os.environ['RUNNER_TEMP'])/'test2-public-plate-proof'
+          m.prepare(root,with_audio=False)
+          result=root/'results';result.mkdir()
+          m.analyze(root/a['file'],a,result/'analysis')
+          m.render(root/a['file'],a,result/'analysis',result/'shots')
+          assert all(p.suffix in ('.png','.json','.mp4') for p in result.rglob('*') if p.is_file())
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ae-test2-private-${{ matrix.hero }}
-          path: ${{ runner.temp }}/sealed/*.grenc
+          name: ae-test2-director-${{ matrix.hero }}
+          path: ${{ runner.temp }}/test2-public-plate-proof/results
+          if-no-files-found: error
+          retention-days: 7
+
+  director-excerpts:
+    needs: hero
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ae-test2-director-*
+          path: ${{ runner.temp }}/director-input
+      - name: Reconcile exact source hashes, frame counts, and assemble silent review excerpts
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python - <<'PY'
+          import json, os, hashlib, subprocess
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'director-input'
+          out=Path(os.environ['RUNNER_TEMP'])/'director-excerpts';out.mkdir()
+          plan=json.loads(Path('projects/american-empire/test2/PLAN.json').read_text())
+          shots={s['id']:s for s in plan['shots']}; assets={a['id']:a for a in plan['assets']}
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def probe(p):
+              v=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(p)]))['streams']
+              assert len(v)==1 and v[0]['codec_type']=='video' and v[0]['r_frame_rate']=='24/1'
+              assert (v[0]['width'],v[0]['height'])==(1280,720)
+              return int(v[0]['nb_read_frames'])
+          receipts={}; clips={}
+          for hero,a in assets.items():
+              d=root/('ae-test2-director-'+hero)
+              spatial=json.loads((d/'analysis/analysis.json').read_text())
+              assert spatial['source_sha256']==a['sha256']
+              assert spatial['models']['depth-anything']['sha256']==sha(d/'analysis/depth.png')
+              if a['subject_box']:assert spatial['models']['sam2']['sha256']==sha(d/'analysis/subject.png')
+              for r in json.loads((d/'shots/shots.json').read_text()):
+                  sid=r['shot']; p=d/'shots'/(sid+'.mp4'); s=shots[sid]
+                  assert s['hero']==hero and r['source_sha256']==a['sha256'] and r['sha256']==sha(p)
+                  assert r['frames']==s['frames']==probe(p) and r['moving_frames']>0
+                  assert sid not in receipts
+                  receipts[sid]=r; clips[sid]=p
+          assert set(receipts)==set(plan['preview_shots'])
+          outputs=[]
+          for name,ids in [('excerpt_A_00-24s',['S01','S02','S03','S04']),('excerpt_B_45-73s',['S08','S09','S10','S11'])]:
+              listing=out/(name+'.concat');listing.write_text(''.join('file '+str(clips[s])+'\\n' for s in ids))
+              target=out/(name+'.mp4')
+              subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(listing),'-map','0:v:0','-c','copy','-an',str(target)],check=True)
+              count=probe(target);assert count==sum(shots[s]['frames'] for s in ids)
+              listing.unlink()
+              outputs.append({'file':target.name,'shots':ids,'frames':count,'sha256':sha(target)})
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf','fps=1/4,scale=320:180,tile=4x2','-frames:v','1',str(out/(name+'_contact.png'))],check=True)
+          (out/'review_receipt.json').write_text(json.dumps({'status':'technical_pass_creative_review_pending','audio':'intentionally omitted; private score/stems unchanged','source_commit':os.environ['GITHUB_SHA'],'shots':receipts,'outputs':outputs},indent=2))
+          print(json.dumps(outputs))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-test2-director-excerpts-silent
+          path: ${{ runner.temp }}/director-excerpts
           if-no-files-found: error
           retention-days: 7
