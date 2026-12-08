@@ -56,13 +56,13 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "09c5b309b69d3d0ac6a31f03f6a5cf50624c697e",
+      "git_blob_sha": "bd0ff96269d4ea50ea08c0a1d1bf8488ff4b1c6d",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/README.md",
       "upstream_blob_sha": "af0f8a46a11a9220908d027e1625756fb8e91892",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Connect reviewed ACE-Step instrumental score stems"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Connect reviewed ACE-Step instrumental score stems; Add private Studio chat and durable owner memory; Connect scoped project chat for production agents; Connect Drive Brain references and render evidence"
     },
     {
       "path": "studio/core_adapter.py",
@@ -184,13 +184,13 @@
     },
     {
       "path": "studio/production_assembly.py",
-      "git_blob_sha": "0a3aa66e4a1b0a914c65c725567167325577e381",
+      "git_blob_sha": "13d00185083092b55afdcbc23b625136ecaf8e6f",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/production_assembly.py",
       "upstream_blob_sha": "091535138344b8d22c1db314c6a4de2e74c16e1e",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Add reviewed Qwen narration and explicit workprint stem cues"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Add reviewed Qwen narration and explicit workprint stem cues; Connect Drive Brain references and render evidence"
     },
     {
       "path": "studio/production_final_qc.py",
@@ -334,13 +334,13 @@
     },
     {
       "path": "studio/stack.py",
-      "git_blob_sha": "382d80cc0375351ba31859b45e542aecc1ac1fd5",
+      "git_blob_sha": "cba609f4cf1e6d104155f240f2ef67fd2327e10a",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/stack.py",
       "upstream_blob_sha": "c7f9b23c88dce65052c5ecab59a6af567cf60d67",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Add private Studio chat and durable owner memory; Connect scoped project chat for production agents; Connect Drive Brain references and render evidence"
     },
     {
       "path": "studio/start_termux.sh",
@@ -374,13 +374,13 @@
     },
     {
       "path": "studio/static/index.html",
-      "git_blob_sha": "b662e2b79e74aee8842ca9c47c7a7dca2603aaad",
+      "git_blob_sha": "d5405dedc3de1a3de238c8db85b4eefc3eecf8e2",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/index.html",
       "upstream_blob_sha": "e796337843a4bb5f5c57482c70a5fb6e2743f39c",
-      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot"
+      "delta": "GodRender active-product name pass; imported compatibility source remains preserved and cited; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add private Studio chat and durable owner memory; Connect scoped project chat for production agents; Connect Drive Brain references and render evidence"
     },
     {
       "path": "studio/static/production_ui.js",
@@ -432,12 +432,13 @@
     },
     {
       "path": "studio/static/workflow_ui.js",
-      "git_blob_sha": "dd4004e03c3efb18ffed9d165c524f4b137bad25",
+      "git_blob_sha": "aeedd59cfff266aa048bd9b8b75882b4384294d0",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/static/workflow_ui.js",
-      "upstream_blob_sha": "dd4004e03c3efb18ffed9d165c524f4b137bad25"
+      "upstream_blob_sha": "dd4004e03c3efb18ffed9d165c524f4b137bad25",
+      "delta": "Refresh the Director Brain panel after a chat direction is applied"
     },
     {
       "path": "studio/storage.py",
@@ -461,13 +462,13 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "dec937c1bd2d5ad5e3bc6e62d9b5078747e2f3bc",
+      "git_blob_sha": "404b0028875e557288f765d0e04419b61dad626e",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/tool_api.py",
       "upstream_blob_sha": "b3977b53803e3159cba668bb1943ae25eedfb95c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Add explicit Scene 01 camera and direction controls; Add bounded proof camera paths and FX regions"
     },
     {
       "path": "upstream/mainv2-lab/current-main/.github/requirements/render-runner.lock.txt",

@@ -44,6 +44,7 @@
       throw new Error('The local renderer requires a whole-number frame rate up to 60 fps.');
     const box = dialog('Render proof for ' + shotId,
       '<label>Source<select data-source></select></label><label data-scene-label hidden>Native Godot scene<input data-scene placeholder="projects/song-name/godot/scenes/shot.tscn"></label>'
+      + '<label data-hold-label><input type="checkbox" data-hold> Hold camera on the still</label>'
       + '<label>Effects<select data-effects multiple size="6"></select></label><details><summary>Reviewed spatial inputs for this still</summary>'
       + '<label>Depth request ID<input data-depth-request maxlength="32"></label>'
       + '<label>Mask request ID<input data-mask-request maxlength="32"></label></details><div data-buttons class="dialog-actions"></div>');
@@ -54,7 +55,10 @@
       option(select, asset.id, asset.filename);
     }
     option(select, 'godot', 'Native Godot scene');
-    const showScene = () => { box.querySelector('[data-scene-label]').hidden = select.value !== 'godot'; };
+    const showScene = () => {
+      box.querySelector('[data-scene-label]').hidden = select.value !== 'godot';
+      box.querySelector('[data-hold-label]').hidden = !form.assets.find(item => item.id === select.value)?.content_type?.startsWith('image/');
+    };
     select.addEventListener('change', showScene);
     showScene();
     const effects = box.querySelector('[data-effects]');
@@ -70,6 +74,7 @@
       const mode = select.value === 'godot' ? 'godot' : source?.content_type?.startsWith('video/') ? 'video_fx' : 'still_fx';
       await call('render.local_shot', { shot_id: shotId, mode, asset_id: source?.id, scene: scene.value.trim(),
         seconds: frames / form.target_fps, fps: form.target_fps, width: 1280, height: 720,
+        camera_hold: mode === 'still_fx' && box.querySelector('[data-hold]').checked,
         depth_request:box.querySelector('[data-depth-request]').value.trim(),
         mask_request:box.querySelector('[data-mask-request]').value.trim(),
         fx_ids: [...effects.selectedOptions].map(item => item.value) });

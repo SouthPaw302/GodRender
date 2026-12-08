@@ -7,7 +7,7 @@ import brain_sync
 class BrainSyncTests(unittest.TestCase):
     def setUp(self):
         self.d={"schema":"godrender.film-receipt.v1","status":"TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING",
-                "production_complete":False,"human_visual_approval":False,
+                "production_complete":False,"human_visual_approval":False,"fixture":False,
                 "sha256":"f"*64,"shards":[{"shot":"s01","video_sha256":"a"*64}]}
         self.url="https://github.com/SouthPaw302/GodRender/actions/runs/123456"
     def test_row_contains_evidence_and_is_unapproved(self):

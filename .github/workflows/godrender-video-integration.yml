@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/verify_independence.py
       - name: Assert fully native GodRender runtime identifiers
         run: python3 tools/verify_native_identity.py
+      - name: Install image-processing dependencies for the framing regression
+        run: python3 -m pip install numpy opencv-python-headless
       - name: Run Studio regression and compatibility tests
         run: PYTHONPATH=studio python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Run existing structural Studio self-test

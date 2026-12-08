@@ -75,7 +75,7 @@ TOOL_SCHEMAS=[
 {"name":"github.runs","description":"Read recent production render jobs for the selected project.","input_schema":{"type":"object","properties":{"project_id":{"type":"string"}}}},
 {"name":"github.import_workprint","description":"Bring a successful native runner's verified technical workprint into Studio for review.","input_schema":{"type":"object","required":["project_id","run_id"],"properties":{"project_id":{"type":"string"},"run_id":{"type":"integer","minimum":1}}}},
 {"name":"github.dispatch","description":"Explicitly dispatch native GitHub Actions render from a published song branch.","input_schema":{"type":"object","required":["project_id","approve_dispatch"],"properties":{"project_id":{"type":"string"},"approve_dispatch":{"type":"boolean"},"manifest":{"type":"string"},"fixture":{"type":"boolean"}}}},
-{"name":"render.local_shot","description":"Queue a native proof with optional reviewed, source-aligned spatial inputs.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"depth_request":{"type":"string"},"mask_request":{"type":"string"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
+{"name":"render.local_shot","description":"Queue a native proof with optional reviewed, source-aligned spatial inputs.","input_schema":{"type":"object","required":["project_id","shot_id","fx_ids"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"asset_id":{"type":"string"},"mode":{"type":"string","enum":["still_fx","video_fx","godot"]},"scene":{"type":"string"},"seconds":{"type":"number"},"fps":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"},"depth_request":{"type":"string"},"mask_request":{"type":"string"},"camera_hold":{"type":"boolean"},"camera_move":{"type":"array"},"fx_regions":{"type":"object"},"fx_ids":{"type":"array","items":{"type":"string"}}}}},
 {"name":"project.list","description":"List local workstation projects.","input_schema":{"type":"object","properties":{}}},
 {"name":"project.create","description":"Create a local workstation project.","input_schema":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}},
 {"name":"project.status","description":"Return project media and QC summary.","input_schema":{"type":"object","required":["project_id"],"properties":{"project_id":{"type":"string"}}}},
@@ -212,8 +212,15 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         if mode in {"still_fx","video_fx"}:
             asset=_asset(str(a.get("asset_id") or ""))
             if asset.get("project")!=pid:raise ValueError("source asset belongs to another project")
+        hold = a.get("camera_hold", False)
+        if type(hold) is not bool or (hold and mode != "still_fx"):
+            raise ValueError("camera hold requires an explicitly selected still shot")
+        from render import shot_framing
+        framing = {key: a[key] for key in ("camera_move", "fx_regions") if key in a}
+        shot_framing.validate({"mode": mode, "camera_hold": hold, "fx_ids": a.get("fx_ids") or [], **framing})
         job=base.add_job("render_local_shot",pid,str(a.get("asset_id") or ""))
         values={"shot_id":str(a.get("shot_id") or ""),"mode":mode,
+                "camera_hold":hold,**framing,
                 "scene":str(a.get("scene") or ""),"fx_ids":list(a.get("fx_ids") or []),
                 "depth_request":str(a.get("depth_request") or ""),"mask_request":str(a.get("mask_request") or ""),
                 "width":int(a.get("width") or 640),"height":int(a.get("height") or 360),
