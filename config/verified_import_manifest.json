@@ -462,13 +462,13 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "ec5e11bc7244e67c78489f2cd8855ca5a5d6c61d",
+      "git_blob_sha": "683748922ff2cbc0b6dd16ca2c0abaa7addf552f",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
       "source_path": "prototype/backend_gui/tool_api.py",
       "upstream_blob_sha": "b3977b53803e3159cba668bb1943ae25eedfb95c",
-      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Add explicit Scene 01 camera and direction controls; Add bounded proof camera paths and FX regions; Scene coverage and verified spatial consumption"
+      "delta": "Intentional native GodRender format migration; historic upstream immutable copy remains preserved; Native Studio production integration and receipt-backed review controls; Integrate verified CPU specialist jobs and the Whisper subtitle pilot; Add reviewed learned depth and subject-mask inputs to Studio proofs; Register verified Wan CPU continuations as native generated candidates; Add reviewed Qwen narration and explicit workprint stem cues; Add explicit Scene 01 camera and direction controls; Add bounded proof camera paths and FX regions; Scene coverage and verified spatial consumption; JEV specialist dependency plan and approved dispatch"
     },
     {
       "path": "upstream/mainv2-lab/current-main/.github/requirements/render-runner.lock.txt",

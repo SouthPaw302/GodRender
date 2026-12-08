@@ -40,6 +40,6 @@ def evidence(project_id, text="", shot_id=None):
     if shot_id and CORE.status().get("bootstrapped"):
         from general.reusable.tools.scene_coverage import inventory
         catalog=inventory(CORE.core_repo)
-        lines.append("Full-stack scene planning: evaluate all registered capabilities; do not silently omit Godot, spatial analysis, motion, audio, or canonical FX. Available identities: "+", ".join(sorted(catalog)))
+        lines.append("Use scene.plan to resolve the complete specialist graph, scene.lock after Director review, and scene.status/scene.dispatch for verified dependencies. Render/film coverage still requires explicit decisions. Available identities: "+", ".join(sorted(catalog)))
     lines.append(brain_reference.references("\n".join([str(text or ""), *lines]), registry=registry))
     return "\n".join(lines)

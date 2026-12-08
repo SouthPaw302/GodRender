@@ -54,6 +54,10 @@ TOOL_SCHEMAS=[
 {"name":"core.bootstrap","description":"Install and attest the current GodRender-compatible production engine.","input_schema":{"type":"object","properties":{"offline":{"type":"boolean"}}}},
 {"name":"capabilities.list","description":"List canonical media capabilities from the bootstrapped OS.","input_schema":{"type":"object","properties":{}}},
 {"name":"fx.list","description":"List reusable effects from the canonical FX registry.","input_schema":{"type":"object","properties":{}}},
+{"name":"scene.plan","description":"Evaluate the full stack and resolve an authorized specialist dependency graph for a locked shot; no dispatch.","input_schema":{"type":"object","required":["project_id","shot_id","operations"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"direction":{"type":"string"},"operations":{"type":"array","items":{"type":"object"}},"use_model":{"type":"boolean"}}}},
+{"name":"scene.lock","description":"Lock a reviewed scene orchestration plan; does not execute workers.","input_schema":{"type":"object","required":["project_id","plan","instruction"],"properties":{"project_id":{"type":"string"},"plan":{"type":"object"},"instruction":{"type":"string"}}}},
+{"name":"scene.status","description":"Report real worker and accepted-output dependency status.","input_schema":{"type":"object","required":["project_id","shot_id"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"}}}},
+{"name":"scene.dispatch","description":"Execute one ready specialist task through the existing runner lifecycle; explicit approvals required.","input_schema":{"type":"object","required":["project_id","shot_id","task_id","approve_dispatch","approve_public_run"],"properties":{"project_id":{"type":"string"},"shot_id":{"type":"string"},"task_id":{"type":"string"},"approve_dispatch":{"type":"boolean"},"approve_public_run":{"type":"boolean"},"approve_usage":{"type":"boolean"}}}},
 {"name":"scene.inventory","description":"Return the complete current workflow, model, FX and renderer inventory for scene-level planning.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.catalog","description":"Show installed ONNX/DSP and real image/video/3D providers; unavailable generation models are explicit.","input_schema":{"type":"object","properties":{}}},
 {"name":"models.select","description":"Resolve an actual model/provider by capability, never invent a generator.","input_schema":{"type":"object","required":["capability"],"properties":{"capability":{"type":"string"},"provider":{"type":"string"}}}},
@@ -207,6 +211,13 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
         return github_actions.dispatch(project_id=pid,ref=native["branch"],
              manifest=str(a.get("manifest") or ""),fixture=a.get("fixture") is True,
              approval=a.get("approve_dispatch") is True,native_status=native)
+    if name in {"scene.plan","scene.lock","scene.status","scene.dispatch"}:
+        _project(pid)
+        import scene_orchestration
+        if name=="scene.plan":return scene_orchestration.plan(pid,a)
+        if name=="scene.lock":return scene_orchestration.lock(pid,a)
+        if name=="scene.status":return scene_orchestration.status(pid,a["shot_id"])
+        return scene_orchestration.dispatch(pid,a)
     if name=="scene.inventory":
         from general.reusable.tools.scene_coverage import inventory,digest
         catalog=inventory()
@@ -303,7 +314,7 @@ def _call_tool_unchecked(name,arguments,*,dispatch_job:Callable[[dict],None],pre
 
 
 _READ_ONLY_TOOLS = {
-    "scene.inventory",
+    "scene.inventory","scene.plan","scene.status",
     "core.status", "capabilities.list", "fx.list", "project.list", "project.status",
     "production.status", "operating.status", "approach.status", "storyboard.status", "storyboard.guard",
     "shots.status", "shots.template", "generated.status", "proofs.status",
@@ -319,7 +330,7 @@ _UNGATED_BOOTSTRAP_TOOLS = {
 
 QUEUED_PRODUCTION_TOOLS = {
     "production.analyze", "assembly.run", "render.local_shot", "github.import_workprint",
-    "specialists.submit", "specialists.cancel", "specialists.retrieve", "specialists.review",
+    "specialists.submit", "specialists.cancel", "specialists.retrieve", "specialists.review","scene.dispatch",
 }
 
 _CHANGE_TAGS = {
@@ -359,6 +370,8 @@ _CHANGE_TAGS = {
     "native.publish": ["native GodRender branch publish"],
     "github.dispatch": ["GitHub render job dispatch"],
     "github.import_workprint": ["review evidence import"],
+    "scene.lock": ["scene orchestration plan"],
+    "scene.dispatch": ["operating order","specialist evidence"],
     "specialists.submit": ["specialist evidence"],
     "specialists.prepare": ["operating order", "specialist evidence"],
     "specialists.place_captions": ["caption placement"],

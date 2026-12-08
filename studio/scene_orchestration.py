@@ -1,0 +1,140 @@
+"""Studio lifecycle for the existing JEV planner and registered specialist jobs.
+
+Planning is read-only; locking, dispatch and review remain separate explicit actions.
+No render or specialist dispatch occurs on import or plan creation.
+"""
+from __future__ import annotations
+import json,re
+from pathlib import Path
+import server as base
+import production_project,production_generated,specialist_jobs
+from general.reusable.tools import specialist_contract as contract
+from general.reusable.tools.scene_coverage import digest,inventory
+from general.reusable.tools.scene_planner import operations_plan,verify_operations
+
+def context(pid,shot):
+    if not isinstance(shot,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",shot):raise ValueError("safe shot id required")
+    current=production_project.status(pid)
+    if not current.get("initialized"):raise ValueError("initialize the production")
+    folder=Path(current["project_dir"])
+    script=json.loads((folder/"SCRIPT.json").read_bytes())
+    order=json.loads((folder/"OPERATING_ORDER.json").read_bytes())
+    media=json.loads((folder/"MEDIA_PLAN.json").read_bytes())
+    if not script.get("locked"):raise ValueError("lock the storyboard before scene orchestration")
+    entry=next((x for x in script.get("entries",[]) if x.get("shot_id")==shot),None)
+    if entry is None:raise ValueError("scene orchestration requires a locked shot")
+    return current,folder,script,order,media,entry
+
+def _paths(pid,shot):
+    root=base.PROJECT_ROOT/pid/"scene_orchestration"
+    return root/(shot+".plan.json"),root/(shot+".state.json")
+
+def plan(pid,args,choose=None):
+    shot=args["shot_id"];current,folder,script,order,media,entry=context(pid,shot)
+    direction=args.get("direction") or entry.get("story_action")
+    permitted=[]
+    for row in contract.catalog():
+        try:contract.require_opt_in(order,row["id"]);permitted.append(row["id"])
+        except PermissionError:pass
+    if choose is None and args.get("use_model",True):
+        model=None
+        def choose(req):
+            nonlocal model
+            if model is None:
+                from scripts.scene_model_choice import QwenChooser
+                model=QwenChooser()
+            return model(req)
+    result=operations_plan(shot_id=shot,direction=direction,mode=order.get("production_mode") or media.get("production_mode"),media_capabilities=media.get("selected_capabilities",[]),operations=args.get("operations",[]),permitted=permitted,choose=choose)
+    result.update(project_id=pid,script_sha256=digest(script),entry_sha256=digest(entry),media_plan_sha256=digest(media),authorized_providers=sorted(permitted))
+    return result
+
+def validate_live(pid,doc):
+    verify_operations(doc)
+    _,_,script,order,media,entry=context(pid,doc["shot"])
+    if doc.get("project_id")!=pid or doc.get("script_sha256")!=digest(script) or doc.get("entry_sha256")!=digest(entry) or doc.get("media_plan_sha256")!=digest(media):raise ValueError("locked production inputs changed; replan")
+    for task in doc["tasks"]:
+        if task.get("provider"):contract.require_opt_in(order,task["provider"])
+    return doc
+
+def lock(pid,args):
+    doc=args["plan"]
+    if not isinstance(args.get("instruction"),str) or not args["instruction"].strip():raise PermissionError("explicit Director instruction required")
+    validate_live(pid,doc)
+    if any(t["status"]!="selected" for t in doc["tasks"]):raise ValueError("resolve all blocked or pending task routes before locking")
+    path,state=_paths(pid,doc["shot"])
+    if state.is_file() and json.loads(state.read_bytes()).get("tasks"):raise ValueError("existing execution state requires deliberate replanning/rollback")
+    record={"plan":doc,"plan_sha256":digest(doc),"instruction":args["instruction"].strip()}
+    specialist_jobs._store(path,record)
+    return record
+
+def _load(pid,shot):
+    context(pid,shot);path,state_path=_paths(pid,shot)
+    record=json.loads(path.read_bytes());doc=validate_live(pid,record["plan"])
+    if record["plan_sha256"]!=digest(doc):raise ValueError("orchestration plan changed")
+    state=json.loads(state_path.read_bytes()) if state_path.is_file() else {"plan_sha256":record["plan_sha256"],"tasks":{}}
+    if state["plan_sha256"]!=record["plan_sha256"]:raise ValueError("execution state belongs to another plan")
+    return doc,state,state_path
+
+def _accepted(pid,request):
+    # Existing native candidate controls are the approval authority, never the planner.
+    _,job=specialist_jobs._read_job(pid,request)
+    with base.LOCK:
+        assets=[dict(x) for x in base.STATE["assets"] if x.get("project")==pid and x.get("specialist_request_id")==request and x.get("creative_status")=="accepted"]
+    if assets:
+        asset=assets[0];specialist_jobs.approved_source(pid,asset)
+        return {"accepted":True,"asset_id":asset["id"],"sha256":asset["sha256"]}
+    folder=specialist_jobs._directory(pid)/request
+    if (folder/"review.json").is_file() and (folder/"receipt.json").is_file():
+        review=json.loads((folder/"review.json").read_bytes());receipt=json.loads((folder/"receipt.json").read_bytes())
+        if review.get("status")=="accepted" and review.get("receipt_sha256")==contract.sha(folder/"receipt.json"):
+            contract.verify_receipt(receipt,job|{"run_id":receipt["run_id"]},folder)
+            return {"accepted":True,"receipt_sha256":review["receipt_sha256"]}
+    return {"accepted":False}
+
+def status(pid,shot):
+    doc,state,_=_load(pid,shot);rows=[];accepted=set()
+    for task in doc["tasks"]:
+        saved=state["tasks"].get(task["id"],{})
+        row=task|{"state":"ready" if set(task["depends_on"])<=accepted else "waiting_dependencies"}
+        if saved.get("request_id"):
+            request=saved["request_id"];run=specialist_jobs.status(pid,request)
+            review=_accepted(pid,request)
+            row.update(request_id=request,runner_status=run.get("status"),conclusion=run.get("conclusion"),review=review)
+            row["state"]="accepted" if review["accepted"] else "needs_review" if run.get("conclusion")=="success" else "failed" if run.get("status")=="completed" else "running"
+            if review["accepted"]:accepted.add(task["id"])
+        elif saved.get("manifest"):row["state"]="staged"
+        rows.append(row)
+    return {"plan":doc,"tasks":rows,"ready":[r["id"] for r in rows if r["state"] in {"ready","staged"}],"creative_approval":False}
+
+def dispatch(pid,args):
+    if args.get("approve_dispatch") is not True or args.get("approve_public_run") is not True:raise PermissionError("explicit worker dispatch and public input/output approval required")
+    shot=args["shot_id"];doc,state,state_path=_load(pid,shot)
+    task=next((t for t in doc["tasks"] if t["id"]==args["task_id"]),None)
+    if not task or task["status"]!="selected":raise ValueError("task not selected in locked plan")
+    saved=state["tasks"].setdefault(task["id"],{})
+    if saved.get("request_id"):return specialist_jobs.status(pid,saved["request_id"])
+    reviews={}
+    for dependency in task["depends_on"]:
+        request=state["tasks"].get(dependency,{}).get("request_id")
+        if not request:raise ValueError("dependency has not executed")
+        reviews[dependency]=_accepted(pid,request)
+        if not reviews[dependency]["accepted"]:raise ValueError("dependency output has not been accepted")
+    provider=task["provider"];contract.require_opt_in(context(pid,shot)[3],provider)
+    if provider in contract.RESTRICTED_PROVIDERS or provider=="ltx-cpu":
+        if args.get("approve_usage") is not True:raise PermissionError("explicit usage terms approval required")
+    inputs=dict(task["args"]);source_task=inputs.pop("source_task",None)
+    if source_task:
+        if not reviews[source_task].get("asset_id"):raise ValueError("source dependency requires a registered accepted media asset")
+        inputs["asset_id"]=reviews[source_task]["asset_id"]
+    if provider in contract.GENERATION_PROVIDERS and not inputs.get("generation_request_id"):
+        if not saved.get("generation_request_id"):
+            request=production_generated.request_generation(pid,shot_id=shot,capability=contract.GENERATION_PROVIDERS[provider],prompt=inputs.get("prompt",""),provider_hint=provider,notes=doc["direction"])
+            saved["generation_request_id"]=request["request"]["id"];specialist_jobs._store(state_path,state)
+        inputs["generation_request_id"]=saved["generation_request_id"]
+    inputs.pop("prompt",None)
+    if not saved.get("manifest"):
+        prepared=specialist_jobs.prepare(pid,inputs|{"provider":provider,"approve_public_run":True,"approve_usage":args.get("approve_usage") is True})
+        saved["manifest"]=prepared["manifest"];specialist_jobs._store(state_path,state)
+    job=specialist_jobs.submit(pid,{"provider":provider,"manifest":saved["manifest"],"asset_id":inputs.get("asset_id"),"approve_public_run":True})
+    saved["request_id"]=job["request_id"];specialist_jobs._store(state_path,state)
+    return job
