@@ -24,11 +24,13 @@ jobs:
           python general/reusable/tools/workflow_resolver.py --verify --json
           python -m compileall -q general/reusable/tools studio render scripts tests/test_stack_upgrade.py
           node --check studio/static/specialist_ui.js
+          python tools/verify_workflow_policy.py
       - name: Contract tests only — no media render, model download, or specialist dispatch
         env:
           PYTHONPATH: studio:.
         run: |
           set -euo pipefail
+          python -m unittest discover -s tests -p 'test_mesh_scheduler.py' -v
           python -m unittest discover -s tests -p 'test_stack_upgrade.py' -v
           python -m unittest discover -s tests -p 'test_scene_coverage.py' -v
           python -m unittest discover -s tests -p 'test_flux_specialist.py' -v

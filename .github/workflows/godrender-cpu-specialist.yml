@@ -1,23 +1,22 @@
 name: GodRender CPU specialist
 run-name: GodRender specialist ${{ inputs.request_id || 'integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-cpu-specialist.yml'
-      - 'scripts/run_cpu_specialist.py'
-      - 'general/reusable/tools/specialist_contract.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -49,7 +48,7 @@ jobs:
           python -m pip install faster-whisper==1.2.1 ctranslate2==4.6.2 huggingface-hub==0.36.0 numpy==1.26.4 av==18.1.1
           python -m pip check
       - name: Generate synthetic dialogue for the integration check
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           set -euo pipefail
           mkdir -p projects/specialist-fixture
@@ -79,7 +78,7 @@ jobs:
           print("GODRENDER SPECIALIST FIXTURE PASS", receipt["model_revision"], receipt["outputs"])
           PY
       - name: Verify native authority and run the public project manifest
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}

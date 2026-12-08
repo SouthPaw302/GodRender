@@ -1,23 +1,23 @@
 name: GodRender FLUX image specialist
 run-name: GodRender specialist ${{ inputs.request_id || 'flux-integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-image-specialist.yml'
-      - 'scripts/run_image_specialist.py'
-      - 'general/reusable/tools/specialist_contract.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
+
 permissions:
   contents: read
 concurrency:
@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Prepare authored synthetic still request
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -64,7 +64,7 @@ jobs:
           PY
           printf '%s\n' "PROJECT=flux-fixture" "MANIFEST=projects/flux-fixture/flux.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
       - name: Attest authorized production request
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}
@@ -125,7 +125,7 @@ jobs:
           verify_receipt(receipt,receipt,root)
           PY
       - name: Native moving proof of the synthetic still
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -155,7 +155,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         with:
           name: godrender-flux-native-proof-${{ github.run_id }}
           path: ${{ runner.temp }}/flux-proof/

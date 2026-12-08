@@ -4,13 +4,18 @@ Planning is read-only; locking, dispatch and review remain separate explicit act
 No render or specialist dispatch occurs on import or plan creation.
 """
 from __future__ import annotations
-import json,re
+import json,re,threading
 from pathlib import Path
 import server as base
 import production_project,production_generated,specialist_jobs
 from general.reusable.tools import specialist_contract as contract
 from general.reusable.tools.scene_coverage import digest,inventory
 from general.reusable.tools.scene_planner import operations_plan,verify_operations
+from general.reusable.tools import mesh_scheduler
+
+# A single Studio coordinator serializes state updates and admission; hosted workers
+# never share this local state or claim it as a distributed database.
+_dispatch_lock=threading.RLock()
 
 def context(pid,shot):
     if not isinstance(shot,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",shot):raise ValueError("safe shot id required")
@@ -101,19 +106,44 @@ def status(pid,shot):
             request=saved["request_id"];run=specialist_jobs.status(pid,request)
             review=_accepted(pid,request)
             row.update(request_id=request,runner_status=run.get("status"),conclusion=run.get("conclusion"),review=review)
-            row["state"]="accepted" if review["accepted"] else "needs_review" if run.get("conclusion")=="success" else "failed" if run.get("status")=="completed" else "running"
+            row["state"]="accepted" if review["accepted"] else "needs_review" if run.get("conclusion")=="success" else "failed" if run.get("status")=="completed" else "dispatch_unconfirmed" if run.get("status")=="dispatch_unconfirmed" else "running"
             if review["accepted"]:accepted.add(task["id"])
-        elif saved.get("manifest"):row["state"]="staged"
+        elif saved.get("dispatch_pending"):row["state"]="dispatch_pending"
+        elif saved.get("manifest") and row["state"]=="ready":row["state"]="staged"
         rows.append(row)
-    return {"plan":doc,"tasks":rows,"ready":[r["id"] for r in rows if r["state"] in {"ready","staged"}],"creative_approval":False}
+    return {"plan":doc,"tasks":rows,"ready":[r["id"] for r in rows if r["state"] in {"ready","staged"}],"accepted_set":mesh_scheduler.reconcile(doc,rows),"creative_approval":False}
+
+def schedule(pid):
+    current=production_project.status(pid)
+    order=json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes())
+    limits=order.get("mesh_limits") or {}
+    if not isinstance(limits,dict) or set(limits)-{"workers","total_model_bytes"}:raise ValueError("invalid project mesh limits")
+    root=base.PROJECT_ROOT/pid/"scene_orchestration"
+    rows=[]
+    for path in sorted(root.glob("*.plan.json")):
+        shot=path.name.removesuffix(".plan.json");snapshot=status(pid,shot)
+        counts=mesh_scheduler.descendants(snapshot["plan"]["tasks"])
+        for task in snapshot["tasks"]:
+            profile=contract.provider(task["provider"])
+            rows.append(task|{"shot":shot,"downstream_count":counts[task["id"]],"model_bytes":profile.get("model_bytes")})
+    return mesh_scheduler.allocate(rows,workers=limits.get("workers",20),total_model_bytes=limits.get("total_model_bytes"))
 
 def dispatch(pid,args):
+    if args.get("approve_dispatch") is not True or args.get("approve_public_run") is not True:
+        raise PermissionError("explicit worker dispatch and public input/output approval required")
+    with _dispatch_lock:
+        return _dispatch(pid,args)
+
+def _dispatch(pid,args):
     if args.get("approve_dispatch") is not True or args.get("approve_public_run") is not True:raise PermissionError("explicit worker dispatch and public input/output approval required")
     shot=args["shot_id"];doc,state,state_path=_load(pid,shot)
     task=next((t for t in doc["tasks"] if t["id"]==args["task_id"]),None)
     if not task or task["status"]!="selected":raise ValueError("task not selected in locked plan")
     saved=state["tasks"].setdefault(task["id"],{})
     if saved.get("request_id"):return specialist_jobs.status(pid,saved["request_id"])
+    if saved.get("dispatch_pending"):raise RuntimeError("prior submission uncertain; reconcile the existing job before another dispatch")
+    admission=schedule(pid)
+    if not any(x["shot"]==shot and x["task_id"]==task["id"] for x in admission["admitted"]):raise ValueError("task not admitted by project worker/dependency budget")
     reviews={}
     for dependency in task["depends_on"]:
         request=state["tasks"].get(dependency,{}).get("request_id")
@@ -136,8 +166,11 @@ def dispatch(pid,args):
     if not saved.get("manifest"):
         prepared=specialist_jobs.prepare(pid,inputs|{"provider":provider,"approve_public_run":True,"approve_usage":args.get("approve_usage") is True})
         saved["manifest"]=prepared["manifest"];specialist_jobs._store(state_path,state)
+    # Persist ownership before the network call. A crash or uncertain POST does not
+    # authorize another dispatch. Existing specialist_jobs handles exact-request idempotency.
+    saved["dispatch_pending"]=True;specialist_jobs._store(state_path,state)
     job=specialist_jobs.submit(pid,{"provider":provider,"manifest":saved["manifest"],"asset_id":inputs.get("asset_id"),"approve_public_run":True})
-    saved["request_id"]=job["request_id"];specialist_jobs._store(state_path,state)
+    saved["request_id"]=job["request_id"];saved.pop("dispatch_pending",None);specialist_jobs._store(state_path,state)
     return job
 
 def verify_film(pid,film):

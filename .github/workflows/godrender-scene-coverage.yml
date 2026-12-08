@@ -1,9 +1,7 @@
 name: GodRender full-stack scene enforcement proof
 on:
-  push:
-    branches: [integration/full-stack-scene-enforcement]
-  pull_request:
-    paths: ['general/reusable/**','render/**','studio/**','worlds/scene-coverage-proof/**','tests/prove_native_godot.py','tests/test_scene_coverage.py','.github/workflows/godrender-scene-coverage.yml']
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

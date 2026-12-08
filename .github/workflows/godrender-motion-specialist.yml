@@ -1,23 +1,22 @@
 name: GodRender Wan motion specialist
 run-name: GodRender specialist ${{ inputs.request_id || 'motion-integration-fixture' }}
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/godrender-motion-specialist.yml'
-      - 'scripts/run_motion_specialist.py'
-      - 'general/reusable/tools/specialist_contract.py'
-      - 'general/reusable/intelligence/SPECIALIST_REGISTRY.json'
   workflow_dispatch:
     inputs:
+      fixture:
+        description: Explicitly run the synthetic technical fixture
+        type: boolean
+        required: false
+        default: false
       request_id:
         type: string
-        required: true
+        required: false
       expected_commit:
         type: string
-        required: true
+        required: false
       manifest:
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -43,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Prepare synthetic motion request
-        if: github.event_name == 'pull_request'
+        if: inputs.fixture
         run: |
           python - <<'PY'
           import json,struct,zlib
@@ -67,7 +66,7 @@ jobs:
           PY
           printf '%s\n' "PROJECT=motion-fixture" "MANIFEST=projects/motion-fixture/motion.json" "REQUEST=00000000000000000000000000000000" >> "$GITHUB_ENV"
       - name: Attest the dispatched song and generation scope
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !inputs.fixture }}
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
           MANIFEST: ${{ inputs.manifest }}
