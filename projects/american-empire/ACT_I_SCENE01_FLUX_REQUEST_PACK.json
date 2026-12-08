@@ -1,0 +1,165 @@
+{
+  "schema": "godrender.ae.scene01.director-request-pack.v1",
+  "purpose": "Production data only; ten FLUX review candidates, not a native specialist-job manifest or proof of dispatch.",
+  "project": "american-empire",
+  "scene": "scene-01",
+  "title": "5:47 AM, Paris",
+  "engine_main": "201bb63327e93793a6f339da252332ca2acec950",
+  "source_script": {
+    "repository": "SouthPaw302/AIVideoEdit",
+    "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+    "path": "projects/american-empire-act1/SCRIPT.md"
+  },
+  "fps": 24,
+  "total_frames": 1920,
+  "duration_seconds": 80,
+  "source_policy": "Existing approved stills may be copied and newly animated. Prior finished movies reference only; no old footage in new render. Keep locked story and dialogue. New FLUX candidates replace nothing before review.",
+  "continuity": "Shared visual DNA and fixed seed by exterior/interior family, not an image-reference lock. Compare candidates against canonical heroes; use approved still copies where identity or architecture drifts.",
+  "generation": {
+    "provider": "flux-cpu",
+    "width": 512,
+    "height": 512,
+    "steps": 4,
+    "requests": 10,
+    "parallelism_target": 10,
+    "status": "authored_not_dispatched"
+  },
+  "sound": {
+    "score": "Pre-dawn in Paris.wav",
+    "dialogue": "locked original script wording",
+    "new_effects": [
+      "exterior rain",
+      "distant city ambience",
+      "window rain",
+      "phone vibration",
+      "room tone",
+      "thunder",
+      "breathing and cloth movement"
+    ],
+    "policy": "New sound candidates reviewed and mixed with preserved score."
+  },
+  "rows": [
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-01",
+      "shot_ids": [
+        "S01"
+      ],
+      "start_frame": 0,
+      "end_frame": 143,
+      "reference_hero": "H01",
+      "seed": 270546,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Same Haussmann residential district, pre-dawn rain, no foreground people. Wide exterior across wet zinc roofs, chimneys, limestone facades, distant Eiffel Tower, cool mist, rain, scattered amber windows.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-02",
+      "shot_ids": [
+        "S02"
+      ],
+      "start_frame": 144,
+      "end_frame": 287,
+      "reference_hero": "H01",
+      "seed": 270546,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Same Haussmann residential district, pre-dawn rain, no foreground people. Closer view of same Paris facades, wet zinc foreground, isolated warm apartment windows, Eiffel Tower and subdued skyline in rain.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-03",
+      "shot_ids": [
+        "S03",
+        "S04"
+      ],
+      "start_frame": 288,
+      "end_frame": 575,
+      "reference_hero": "H02",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Glowing phone on bedside table foreground, Claire asleep under gray bedding midground, rain beyond window; layered room reveal.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-04",
+      "shot_ids": [
+        "S05"
+      ],
+      "start_frame": 576,
+      "end_frame": 743,
+      "reference_hero": "H03",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Medium close: Claire sits up in bed, phone at ear, alert but restrained, rain-streaked glass behind, warm lamp beside her.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-05",
+      "shot_ids": [
+        "S06"
+      ],
+      "start_frame": 744,
+      "end_frame": 911,
+      "reference_hero": "H03",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Side profile of Claire with phone at ear, foreground curtain edge, midground face, distant Paris through rain-streaked glass.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-06",
+      "shot_ids": [
+        "S07"
+      ],
+      "start_frame": 912,
+      "end_frame": 1079,
+      "reference_hero": "H04",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Intimate warning profile, Claire listening tensely, foreground window edge, amber practical and cold rainy Paris behind.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-07",
+      "shot_ids": [
+        "S08"
+      ],
+      "start_frame": 1080,
+      "end_frame": 1247,
+      "reference_hero": "H04",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Matched listening hold, concerned expression, phone held naturally, glass reflections and city lights, unchanged room geometry.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-08",
+      "shot_ids": [
+        "S09"
+      ],
+      "start_frame": 1248,
+      "end_frame": 1415,
+      "reference_hero": "H05",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Claire at window in three-quarter silhouette; pale lightning illuminates Paris and nearby room surfaces, coherent shadows.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-09",
+      "shot_ids": [
+        "S10"
+      ],
+      "start_frame": 1416,
+      "end_frame": 1583,
+      "reference_hero": "H05",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Same window silhouette after lightning, city returning to cool darkness, amber lamp and rain on glass, quiet aftermath.",
+      "review": "pending"
+    },
+    {
+      "candidate_id": "AE-ACT1-SC01-FLUX-10",
+      "shot_ids": [
+        "S11",
+        "S12"
+      ],
+      "start_frame": 1584,
+      "end_frame": 1919,
+      "reference_hero": "H06",
+      "seed": 270547,
+      "prompt": "French noir graphic novel, fine ink, subtle print grain, blue-gray dawn, limestone, amber lamps, muted cyan, layered depth, no text or logos, widescreen-safe. Claire: adult woman, shoulder-length dark waves, dark eyes, charcoal robe, black phone. Same bedroom: tall French window, iron balcony, amber lamp, gray bedding, dry interior. Claire alone at window, ghosted reflection in rainy glass, phone lowered, dawn barely visible over Paris; final hold.",
+      "review": "pending"
+    }
+  ]
+}

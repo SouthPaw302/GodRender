@@ -1,0 +1,61 @@
+{
+  "schema": "godrender.operating-order.v1",
+  "mission": "Produce a new 80-second Scene 01, 5:47 AM, Paris: all twelve shots with newly executed animation, dialogue, sound design, FX and assembly.",
+  "direction_authority": "user_directed",
+  "production_mode": "hybrid",
+  "canon_lock": {
+    "locked": true,
+    "picture_language": "Preserve the source-approved Paris Act I character appearances, architecture, camera geography, lighting and protected regions. Existing accepted media is input for constructing scenes, not an Observer video gallery. No new visual canon without review.",
+    "items": [
+      "Preserve the existing American Empire fictional world, story, character identity and Scene 01 timeline.",
+      "Do not reuse old finished movie footage or overwrite historical source assets."
+    ]
+  },
+  "accepted_baseline": {
+    "status": "none",
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null
+  },
+  "accepted_source_library": {
+    "status": "none",
+    "role": null,
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null,
+    "content_reuse_authorized": false,
+    "timeline_locked": false
+  },
+  "refinement_scope": {
+    "active": false,
+    "goal": null,
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "restart_authorized": false
+  },
+  "recut_scope": {
+    "active": false,
+    "named_defects": [],
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "source_replacement_authorized": false
+  },
+  "current_user_direction": "Create a native song production branch. Run ten FLUX candidates on CPU runners in locked timeline order. Existing approved stills may be copied and animated; prior finished movie footage is reference only. Preserve story, identity and score. No engine coding.",
+  "exact_next_action": "Boot this native production branch, ingest authorized original stills and score, validate native script and storyboard state, stage the ten FLUX jobs through the native specialist route.",
+  "updated_at_utc": null,
+  "director_supervision": {
+    "required": true,
+    "reviewer_role": "sandbox_director",
+    "checkpoint_file": "DIRECTOR_CHECKPOINTS.json",
+    "execution_ledger_file": "PRODUCTION_EXECUTION_LEDGER.json",
+    "checkpoints": [
+      "media_selection",
+      "representative_proof",
+      "rough_cut",
+      "fx_pass",
+      "final_review"
+    ],
+    "runner_may_choose_art_direction": false,
+    "technical_pass_is_creative_pass": false
+  }
+}

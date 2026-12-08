@@ -1,0 +1,10 @@
+{
+  "schema": "godrender.asset-manifest.v1",
+  "assets": [],
+  "source_catalog": {
+    "repo": "SouthPaw302/GodRender",
+    "commit": "84a543ad715169ccd6cdba39ac124b1229b4d536",
+    "path": "worlds/american-empire/MEDIA_INVENTORY.json"
+  },
+  "media_copy_status": "not_ingested_by_native_project"
+}

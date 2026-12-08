@@ -1,0 +1,11 @@
+{
+  "schema": "godrender.media-plan.v1",
+  "selected_capabilities": [
+    "generated_stills"
+  ],
+  "user_approach_established": false,
+  "production_mode": "hybrid",
+  "production_mode_authority": "user_directed_future_production",
+  "production_mode_locked": false,
+  "bootstrap_note": "FLUX generation selected by user; native media readiness and review are not yet attested."
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "godrender.source-authority.v1",
+  "allow": {
+    "historical_chats": false,
+    "historical_summaries": false,
+    "unrelated_song_branches": false,
+    "prior_project_storyboards": false,
+    "prior_project_visual_dna": false,
+    "prior_project_media": false
+  },
+  "explicit_user_authorizations": [
+    "Current user authorizes the original American Empire screenplay, established identity and existing stills as production source; old finished movies are reference only. Current user requests ten new FLUX candidates."
+  ],
+  "active_project_story_sources": [
+    {
+      "repo": "SouthPaw302/GodRender",
+      "commit": "84a543ad715169ccd6cdba39ac124b1229b4d536",
+      "path": "worlds/american-empire/P8_FILM_BRIDGE.json"
+    },
+    {
+      "repo": "SouthPaw302/AIVideoEdit",
+      "commit": "324077dd1f69b4474f022e2f94a28d3f3f502e09",
+      "path": "projects/american-empire-act1/SCRIPT.md"
+    }
+  ],
+  "media_provenance_manifest": {
+    "repo": "SouthPaw302/GodRender",
+    "commit": "84a543ad715169ccd6cdba39ac124b1229b4d536",
+    "path": "worlds/american-empire/MEDIA_INVENTORY.json"
+  },
+  "media_policy": "Private production source; no automatic ingestion, re-approval or GUI display; verify bytes and stage before using."
+}

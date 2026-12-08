@@ -1,0 +1,7 @@
+# American Empire — Act I — Scene 01 full production
+
+Current user direction: render the complete 80-second opening scene, all 1,920 frames at 24 fps, not merely the first six-second shot. Test the current native production system while making a real film. Use FLUX for ten distinct candidates from the locked timeline; approved existing stills may be copied and newly animated. Previous finished movies are reference only. Preserve Claire, the apartment, story, dialogue and original score. Generate environmental sound and cinematic FX. No changes to engine code or remote branch structure.
+
+The ten authored prompts, frame coverage, seeds and source authority are in ACT_I_SCENE01_FLUX_REQUEST_PACK.json. Two pairs of shots share a plate for crop/hold continuity. The FLUX provider currently has no visual reference conditioning; text and seed cannot guarantee identity. Review against the canonical heroes before using any new image; retain approved still copies if needed.
+
+Native AE boot succeeded on source 96e17c67ad85e580d78801c60932c80017e491a5, protected main 201bb63327e93793a6f339da252332ca2acec950, run 47974480640, using the existing disposable local song alias. This is not production generation. The current FLUX hosted job requires workflow_dispatch on an authorized published song ref and a locked storyboard, valid tracked manifests, and explicit public input/output approval. Do not mislabel the request pack as a dispatched job or bypass these requirements. Do not publish private archival media. Preserve old production separately.
