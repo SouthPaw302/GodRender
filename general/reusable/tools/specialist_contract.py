@@ -18,12 +18,14 @@ MOTION_PROVIDER = "wan-cpu"
 MOTION_PROVIDERS = {MOTION_PROVIDER, "ltx-cpu"}
 MOTION_OUTPUT = "motion.mp4"
 FLUX_PROVIDER = "flux-cpu"
+FLUX_EDIT_PROVIDER = "flux-edit-cpu"
+FLUX_PROVIDERS = {FLUX_PROVIDER, FLUX_EDIT_PROVIDER}
 FLUX_OUTPUT = "generated.png"
-GENERATION_PROVIDERS = dict.fromkeys(MOTION_PROVIDERS, "generated_continuation") | {FLUX_PROVIDER: "generated_stills"}
+GENERATION_PROVIDERS = dict.fromkeys(MOTION_PROVIDERS, "generated_continuation") | dict.fromkeys(FLUX_PROVIDERS, "generated_stills")
 GENERATION_FIELDS = ("shot_id", "generation_request_id", "prompt", "seed")
 FLUX_MEDIA = {"width": 512, "height": 512, "format": "PNG", "mode": "RGB"}
 DERIVATIVE_OUTPUTS = {"rife": "interpolated.mp4", "real-esrgan": "upscaled.png"}
-STILL_PROVIDERS = {*IMAGE_OUTPUTS, *MOTION_PROVIDERS, "real-esrgan"}
+STILL_PROVIDERS = {*IMAGE_OUTPUTS, *MOTION_PROVIDERS, "real-esrgan", FLUX_EDIT_PROVIDER}
 MMAUDIO_PROVIDERS = {"mmaudio", "mmaudio-44k"}
 VIDEO_PROVIDERS = {"rife", *MMAUDIO_PROVIDERS}
 QWEN_PROVIDERS = {"qwen-tts", "qwen-tts-1.7b"}
@@ -34,9 +36,14 @@ TEXT_PROVIDERS = {*AUDIO_PROVIDERS, FLUX_PROVIDER, "fish-s2"}
 AUDIO_FIELDS = (dict.fromkeys(QWEN_PROVIDERS, ("language",)) | dict.fromkeys(MMAUDIO_PROVIDERS, ("prompt", "conditioned"))
                 | {"ace-step": ("bpm", "keyscale"), "fish-s2": ()})
 EXTRA_PROVIDERS = {*DERIVATIVE_OUTPUTS, *RESEARCH_AUDIO, "ltx-cpu", "qwen-tts-1.7b"}
-RESTRICTED_PROVIDERS = {*RESEARCH_AUDIO, FLUX_PROVIDER}
+RESTRICTED_PROVIDERS = {*RESEARCH_AUDIO, *FLUX_PROVIDERS}
 AUDIO_OUTPUT = "stem.wav"
 
+
+def edit_media(size):
+    if (not isinstance(size,list) or len(size)!=2 or any(type(x) is not int or not 256<=x<=1536 or x%16 for x in size) or size[0]*size[1]>1048576):
+        raise ValueError("reference edit size must be 16-aligned, 256..1536 per side, at most 1 Mi pixels")
+    return {"width":size[0],"height":size[1],"format":"PNG","mode":"RGB"}
 
 def source_limit(provider_id):
     if provider_id in TEXT_PROVIDERS:
@@ -103,6 +110,8 @@ def manifest(data, project, provider_id="whisper-cpu"):
                 or not isinstance(data.get("prompt"), str) or not 0 < len(data["prompt"].strip()) <= 500
                 or type(data.get("seed")) is not int or not 0 <= data["seed"] <= 2**31-1):
             raise ValueError("generated media requires a native generation request, shot, prompt and bounded seed")
+    if provider_id == FLUX_EDIT_PROVIDER:
+        edit_media(data.get("edit_size"))
     if provider_id == "sam2":
         box = data.get("box_xyxy")
         if (not isinstance(box, list) or len(box) != 4 or any(type(n) is not int or n < 0 for n in box)
@@ -123,7 +132,7 @@ def require_opt_in(order, provider_id="whisper-cpu"):
 
 
 def result_files(provider_id):
-    if provider_id == FLUX_PROVIDER:
+    if provider_id in FLUX_PROVIDERS:
         return {FLUX_OUTPUT: IMAGE_LIMIT}
     if provider_id in MOTION_PROVIDERS:
         return {MOTION_OUTPUT:16*1024**2}
@@ -150,11 +159,14 @@ def verify_receipt(receipt, request, directory):
         for key in GENERATION_FIELDS:
             if receipt.get(key) != request[key]:
                 raise ValueError(f"generation receipt does not match request field {key}")
-    if request["provider"] == FLUX_PROVIDER:
-        locked = provider(FLUX_PROVIDER)
+    if request["provider"] in FLUX_PROVIDERS:
+        locked = provider(request["provider"])
+        expected_media=FLUX_MEDIA if request["provider"]==FLUX_PROVIDER else edit_media(request.get("edit_size"))
+        if request["provider"]==FLUX_EDIT_PROVIDER and (receipt.get("operation")!="reference_image_edit" or receipt.get("edit_size")!=request["edit_size"] or receipt.get("reference_sha256")!=request["source_sha256"] or receipt.get("usage")!="noncommercial_evaluation"):
+            raise ValueError("FLUX edit must bind the original reference, size, and usage")
         if (receipt.get("engine_sha256") != locked["engine_sha256"]
                 or receipt.get("components") != locked["components"]
-                or receipt.get("media") != FLUX_MEDIA
+                or receipt.get("media") != expected_media
                 or receipt.get("steps") != 4 or receipt.get("device") != "CPU"):
             raise ValueError("FLUX receipt differs from the verified CPU checkpoint and profile")
     if request["provider"] == "rife" and receipt.get("target_fps") != request["target_fps"]:

@@ -11,29 +11,44 @@ import sys
 import time
 from pathlib import Path
 from general.reusable.tools.specialist_contract import (
-    FLUX_PROVIDER, FLUX_OUTPUT, FLUX_MEDIA, GENERATION_FIELDS, IMAGE_LIMIT,
+    FLUX_PROVIDER, FLUX_EDIT_PROVIDER, FLUX_PROVIDERS, FLUX_OUTPUT, FLUX_MEDIA, GENERATION_FIELDS, IMAGE_LIMIT,
+    edit_media, source_limit,
     RECEIPT_SCHEMA, manifest, project_path, provider, sha,
 )
 
 
-def image_metadata(path):
+def image_metadata(path, expected=None):
     """Validate the entire PNG using the existing workstation FFmpeg dependency."""
     path = Path(path)
+    expected=expected or FLUX_MEDIA
+    width,height=expected["width"],expected["height"]
     if not 0 < path.stat().st_size <= IMAGE_LIMIT:
         raise ValueError("FLUX output exceeds the image limit")
     with path.open("rb") as f:
         header = f.read(33)
     if (header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR"
-            or int.from_bytes(header[16:20], "big") != 512
-            or int.from_bytes(header[20:24], "big") != 512
+            or int.from_bytes(header[16:20], "big") != width
+            or int.from_bytes(header[20:24], "big") != height
             or header[24:26] != bytes((8, 2))):
-        raise ValueError("FLUX output must be an 8-bit RGB 512x512 PNG")
+        raise ValueError("FLUX output must be an 8-bit RGB PNG at the declared dimensions")
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-xerror", "-i", str(path),
         "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], timeout=30)
-    if len(raw) != 512*512*3 or max(raw)-min(raw)<20:
+    if len(raw) != width*height*3 or max(raw)-min(raw)<20:
         raise ValueError("FLUX output is invalid or nearly uniform")
-    return dict(FLUX_MEDIA)
+    return dict(expected)
 
+
+def source_dimensions(path):
+    info=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","json",str(path)],timeout=30))
+    row=info["streams"][0];return int(row["width"]),int(row["height"])
+
+def reference_size(path):
+    w,h=source_dimensions(path)
+    scale=min(1.0,1024/max(w,h))
+    size=[max(256,round(v*scale/16)*16) for v in (w,h)]
+    edit_media(size)
+    if abs((size[0]/size[1])/(w/h)-1)>.04:raise ValueError("source aspect ratio cannot fit the bounded edit profile")
+    return size
 
 def verify_components(root, config):
     for name, digest in config["components"].items():
@@ -56,12 +71,25 @@ def main():
     if project not in path.parents or path.stat().st_size > 65536:
         raise ValueError("manifest escaped the selected project or exceeded its limit")
     spec = json.loads(path.read_bytes())
-    name,digest = manifest(spec,args.project,FLUX_PROVIDER)
+    provider_id=spec.get("provider")
+    if provider_id not in FLUX_PROVIDERS:raise ValueError("not a FLUX request")
+    name,digest = manifest(spec,args.project,provider_id)
     source = Path(name).resolve(strict=True)
-    if (project not in source.parents or source.stat().st_size>4096
-            or sha(source)!=digest or source.read_text(encoding="utf-8").strip()!=spec["prompt"].strip()):
-        raise ValueError("FLUX prompt must match the approved project text and request")
-    config = provider(FLUX_PROVIDER)
+    if project not in source.parents or not 0<source.stat().st_size<=source_limit(provider_id) or sha(source)!=digest:
+        raise ValueError("FLUX source must match the approved project input")
+    edit=provider_id==FLUX_EDIT_PROVIDER
+    reference=None
+    if edit:
+        from PIL import Image
+        expected=edit_media(spec["edit_size"])
+        reference=Image.open(source).convert("RGB")
+        w,h=expected["width"],expected["height"]
+        if abs((w/h)/(reference.width/reference.height)-1)>.04:raise ValueError("edit would distort the source aspect ratio")
+        reference=reference.resize((w,h),Image.Resampling.LANCZOS)
+    else:
+        if source.read_text(encoding="utf-8").strip()!=spec["prompt"].strip():raise ValueError("FLUX prompt mismatch")
+        expected=FLUX_MEDIA;w,h=512,512
+    config = provider(provider_id)
     engine = Path(os.environ["FLUX_ENGINE"])
     if sha(engine)!=config["engine_sha256"]:
         raise ValueError("unverified FLUX inference engine")
@@ -82,18 +110,19 @@ def main():
         ov_config={"INFERENCE_NUM_THREADS":min(4,os.cpu_count() or 1)})
     compile_seconds=time.monotonic()-start
     start=time.monotonic()
-    image=pipe(spec["prompt"].strip(),width=512,height=512,num_inference_steps=4,seed=spec["seed"]).images[0].convert("RGB")
+    conditioning={"image":reference} if edit else {}
+    image=pipe(spec["prompt"].strip(),width=w,height=h,num_inference_steps=4,seed=spec["seed"],**conditioning).images[0].convert("RGB")
     generation_seconds=time.monotonic()-start
     pixels=np.asarray(image)
-    if image.size!=(512,512) or not np.isfinite(pixels).all() or pixels.std()<5:
+    if image.size!=(w,h) or not np.isfinite(pixels).all() or pixels.std()<5 or (edit and np.array_equal(pixels,np.asarray(reference))):
         raise ValueError("invalid or nearly uniform FLUX output")
     out=Path(args.out)
     out.mkdir(parents=True,exist_ok=False)
     output=out/FLUX_OUTPUT
     image.save(output)
-    media=image_metadata(output)
+    media=image_metadata(output,expected)
     receipt={"schema":RECEIPT_SCHEMA,"status":"technical_pass","creative_status":"needs_review",
-        "project_id":args.project,"request_id":args.request,"provider":FLUX_PROVIDER,
+        "project_id":args.project,"request_id":args.request,"provider":provider_id,
         "source_commit":os.environ["GITHUB_SHA"],"run_id":int(os.environ["GITHUB_RUN_ID"]),
         "source_sha256":digest,"model_revision":config["revision"],"engine_sha256":sha(engine),
         "engine_revision":config["engine_revision"],"components":config["components"],
@@ -101,6 +130,8 @@ def main():
         "download_seconds":download_seconds,"compile_seconds":compile_seconds,
         "generation_seconds":generation_seconds,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         **{key:spec[key] for key in GENERATION_FIELDS}}
+    if edit:
+        receipt.update(operation="reference_image_edit",reference_sha256=digest,edit_size=spec["edit_size"],usage="noncommercial_evaluation",original_preserved=True)
     (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
     print("GODRENDER FLUX CANDIDATE PASS",json.dumps(receipt))
 
