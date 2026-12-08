@@ -95,3 +95,7 @@ PYTHONPATH=studio python studio/selftest.py
 ```
 
 The GitHub smoke test verifies boot, server endpoints, and sources; this does **not** substitute for a real film with accepted media, audio, FX and Director visual QC.
+
+### FLUX Klein INT4 generated stills
+
+Use the existing Generated media request with the selected `generated_stills` capability and a locked storyboard. Opt into `flux-cpu` in the local and published Operating Orders. In the specialist manifest set `provider` to `flux-cpu`, provide the exact `shot_id`, `generation_request_id`, `prompt`, integer `seed`, and a hash-pinned approved public UTF-8 text file containing the same prompt (up to 500 characters). The runner uses the exact 12 component hashes and engine SHA from [benchmark 47751641121](https://github.com/SouthPaw302/GodRender/actions/runs/47751641121), 512x512, four steps, CPU only. In Finish → Specialist jobs, import and register the still; accept or reject it only via Shots → Generated media. Existing native still FX produce the subsequent moving proof. The owner removed the additional license-review hold for this noncommercial project; upstream checkpoint terms still apply. Metadata reports license "other"; commercial permissions have not been established. No weights are redistributed by GodRender. No source image or locked song is overwritten.

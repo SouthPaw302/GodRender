@@ -25,6 +25,8 @@ PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
 
 
 def _prefix(provider_id):
+    if provider_id == contract.FLUX_PROVIDER:
+        return actions.ROOT + "/actions/workflows/godrender-image-specialist.yml"
     if provider_id == "ace-step":
         return actions.ROOT + "/actions/workflows/godrender-score-specialist.yml"
     if provider_id in contract.AUDIO_PROVIDERS:
@@ -82,9 +84,9 @@ def _tracked(root, commit, path, size_limit):
 def _generation(pid, fields):
     info = production_generated.status(pid)
     request = next((job for job in info["requests"] if job["id"]==fields["generation_request_id"]), None)
-    if (not request or request["shot_id"]!=fields["shot_id"] or request["capability"]!="generated_continuation"
+    if (not request or request["shot_id"]!=fields["shot_id"] or request["capability"]!=contract.GENERATION_PROVIDERS[fields["provider"]]
             or request["prompt"]!=fields["prompt"].strip()):
-        raise ValueError("Wan manifest must match an existing shot-scoped generated continuation request")
+        raise ValueError("manifest must match an existing shot-scoped native generation request")
     return request
 
 
@@ -98,14 +100,14 @@ def submit(pid, args):
         raise RuntimeError("GitHub Actions credentials are required")
     provider_id = args.get("provider")
     visual = isinstance(provider_id, str) and provider_id in contract.STILL_PROVIDERS
-    text_input = isinstance(provider_id, str) and provider_id in contract.AUDIO_PROVIDERS
-    motion = provider_id == contract.MOTION_PROVIDER
+    text_input = isinstance(provider_id, str) and (provider_id in contract.AUDIO_PROVIDERS or provider_id == contract.FLUX_PROVIDER)
+    generation_provider = provider_id in contract.GENERATION_PROVIDERS if isinstance(provider_id, str) else False
     if not visual and not text_input and provider_id != "whisper-cpu":
         raise ValueError("provider has no enabled specialist worker")
     current = production_project.status(pid)
-    stages = ({"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"} if motion
+    stages = ({"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"} if generation_provider
               else {"SHOT_PACKAGES_BUILT","SHOT_PROOFS_ACCEPTED","FX_LOCKED","ASSEMBLED","FINAL_QC_PASSED"})
-    if text_input:
+    if provider_id in contract.AUDIO_PROVIDERS:
         stages = stages | {"STORYBOARD_LOCKED"}
     if current.get("stage") not in stages:
         raise ValueError("specialist request requires the provider's authorized production stage")
@@ -120,11 +122,14 @@ def submit(pid, args):
     contract.require_opt_in(json.loads(_tracked(native["path"], head, f"projects/{pid}/OPERATING_ORDER.json", 64*1024)), provider_id)
     spec = json.loads(_tracked(native["path"], head, path, 64*1024))
     source, source_sha = contract.manifest(spec, pid, provider_id)
-    if motion:
+    if generation_provider:
         _generation(pid,spec)
     limit = 4096 if text_input else contract.IMAGE_LIMIT if visual else contract.MAX_AUDIO_BYTES
-    if hashlib.sha256(_tracked(native["path"],head,source,limit)).hexdigest()!=source_sha:
+    source_bytes = _tracked(native["path"],head,source,limit)
+    if hashlib.sha256(source_bytes).hexdigest()!=source_sha:
         raise ValueError("published source must match the approved hash")
+    if provider_id == contract.FLUX_PROVIDER and source_bytes.decode("utf-8").strip() != spec["prompt"].strip():
+        raise ValueError("published FLUX prompt must match the native generation request")
     if not text_input:
         with base.LOCK:
             asset = dict(base.find_asset(args.get("asset_id")) or {})
@@ -141,9 +146,9 @@ def submit(pid, args):
     job = {"project_id":pid, "provider":provider_id, "request_id":request,
            "source_commit":head, "source_sha256":source_sha, "branch":native["branch"],
            "manifest":path, "status":"dispatch_pending"}
-    if motion:
-        job.update({key:spec[key] for key in ("shot_id","generation_request_id","prompt","seed")})
-    if text_input:
+    if generation_provider:
+        job.update({key:spec[key] for key in contract.GENERATION_FIELDS})
+    if provider_id in contract.AUDIO_PROVIDERS:
         job.update({key:spec[key] for key in contract.AUDIO_FIELDS[provider_id]})
     with base.LOCK:
         if record_path.exists():
@@ -230,6 +235,8 @@ def retrieve(pid, request):
     result = {"receipt":receipt, "review":json.loads(review_path.read_bytes()) if review_path.is_file() else None}
     if job["provider"]==contract.MOTION_PROVIDER:
         return result
+    if job["provider"]==contract.FLUX_PROVIDER:
+        return result | {"image_name":contract.FLUX_OUTPUT,"image_base64":base64.b64encode((results/contract.FLUX_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.AUDIO_PROVIDERS:
         return result | {"audio_base64":base64.b64encode((results/contract.AUDIO_OUTPUT).read_bytes()).decode("ascii")}
     if job["provider"] in contract.IMAGE_OUTPUTS:
@@ -243,8 +250,8 @@ def review(pid, request, decision, instruction):
     if decision not in {"accepted", "rejected"} or not isinstance(instruction, str) or not instruction.strip():
         raise ValueError("an explicit specialist review decision and instruction are required")
     _, job = _read_job(pid, request)
-    if job["provider"]==contract.MOTION_PROVIDER:
-        raise ValueError("review Wan through the native generated media candidate controls")
+    if job["provider"] in contract.GENERATION_PROVIDERS:
+        raise ValueError("review generated assets through the native generated media candidate controls")
     directory = _directory(pid) / request
     if not directory.is_dir():
         raise ValueError("import the verified candidate before reviewing it")
@@ -274,22 +281,38 @@ def approved_visual(pid, request, provider_id, source_sha):
 
 
 def register_motion(pid, request_id):
+    return _register_generation(pid, request_id, contract.MOTION_PROVIDER)
+
+
+def register_still(pid, request_id):
+    return _register_generation(pid, request_id, contract.FLUX_PROVIDER)
+
+
+def _register_generation(pid, request_id, provider_id):
     _, job = _read_job(pid,request_id)
-    if job["provider"] != contract.MOTION_PROVIDER:
-        raise ValueError("this specialist request is not a Wan motion candidate")
+    if job["provider"] != provider_id:
+        raise ValueError("this specialist request is not the selected generated media candidate")
+    motion = provider_id == contract.MOTION_PROVIDER
+    output_name = contract.MOTION_OUTPUT if motion else contract.FLUX_OUTPUT
+    capability = contract.GENERATION_PROVIDERS[provider_id]
     current = production_project.status(pid)
     if current.get("stage") not in {"STORYBOARD_LOCKED","SHOT_PACKAGES_BUILT"}:
-        raise ValueError("register motion before completing the shot proof stage")
+        raise ValueError("register generated media before completing the shot proof stage")
     contract.require_opt_in(json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes()),
-                            contract.MOTION_PROVIDER)
+                            provider_id)
     generation = _generation(pid,job)
     result = retrieve(pid,request_id)
-    source = _directory(pid)/request_id/contract.MOTION_OUTPUT
+    source = _directory(pid)/request_id/output_name
     receipt = result["receipt"]
-    from scripts.run_motion_specialist import motion_metadata
-    if motion_metadata(source)!=receipt.get("media"):
-        raise ValueError("local motion decode differs from the GitHub receipt")
-    digest=receipt["outputs"][contract.MOTION_OUTPUT]
+    if motion:
+        from scripts.run_motion_specialist import motion_metadata
+        media = motion_metadata(source)
+    else:
+        from scripts.run_image_specialist import image_metadata
+        media = image_metadata(source)
+    if media!=receipt.get("media"):
+        raise ValueError("local media decode differs from the GitHub receipt")
+    digest=receipt["outputs"][output_name]
     receipt_hash=contract.sha(source.parent/"receipt.json")
     with base.LOCK:
         asset=next((item for item in base.STATE["assets"] if item.get("project")==pid
@@ -298,18 +321,18 @@ def register_motion(pid, request_id):
             raise RuntimeError("the native generation request already has another candidate")
         if asset:
             if contract.sha(Path(asset["local_path"]))!=digest:
-                raise ValueError("existing Wan candidate differs from the verified output")
+                raise ValueError("existing generated candidate differs from the verified output")
             if generation.get("asset_id")==asset["id"]:
                 return {"asset":base.public_asset(asset),"receipt":receipt}
         else:
             asset_id=uuid.uuid4().hex[:12]
             folder=base.ASSET_ROOT/asset_id
             folder.mkdir(parents=True,exist_ok=False)
-            output=folder/contract.MOTION_OUTPUT
+            output=folder/output_name
             shutil.copyfile(source,output)
             metadata,_=base.ffprobe_metadata(output)
             asset={"id":asset_id,"project":pid,"status":"ready","filename":output.name,
-                   "content_type":"video/mp4","local_path":str(output),"folder":str(folder),
+                   "content_type":"video/mp4" if motion else "image/png","local_path":str(output),"folder":str(folder),
                    "source_url":f"/media/{asset_id}/{output.name}","size_bytes":output.stat().st_size,
                    "created_at":base.now(),"updated_at":base.now(),"metadata":metadata,
                    "sha256":digest,"kind":"runner_workprint","creative_status":"needs_review",
@@ -318,8 +341,8 @@ def register_motion(pid, request_id):
             base.STATE["assets"]=base.STATE["assets"][-base.MAX_ASSETS:]
             base.save_state()
         production_generated.register_generated(
-            pid,asset_id=asset["id"],shot_id=job["shot_id"],capability="generated_continuation",
-            request_id=job["generation_request_id"],provider=contract.MOTION_PROVIDER,
+            pid,asset_id=asset["id"],shot_id=job["shot_id"],capability=capability,
+            request_id=job["generation_request_id"],provider=provider_id,
             model=receipt["model_revision"],prompt=job["prompt"],
             specialist={"request_id":request_id,"receipt_sha256":receipt_hash,"run_id":receipt["run_id"],
                         "input_sha256":receipt["source_sha256"],"source_commit":receipt["source_commit"]},
