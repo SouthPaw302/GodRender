@@ -155,6 +155,10 @@ def verify_receipt(receipt, request, directory):
     }
     if any(receipt.get(key) != value for key, value in expected.items()):
         raise ValueError("specialist receipt does not match this exact request and runner")
+    attempt=request.get("run_attempt")
+    if attempt is not None and (attempt>1 or "run_attempt" in receipt):
+        if receipt.get("run_attempt")!=attempt or not re.fullmatch(r"[a-f0-9]{64}",str(receipt.get("worker_capability_sha256",""))):
+            raise ValueError("specialist receipt belongs to a different runner attempt")
     if request["provider"] in GENERATION_PROVIDERS:
         for key in GENERATION_FIELDS:
             if receipt.get(key) != request[key]:

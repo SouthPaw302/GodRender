@@ -105,19 +105,17 @@ def status(pid,shot):
         if saved.get("request_id"):
             request=saved["request_id"];run=specialist_jobs.status(pid,request)
             review=_accepted(pid,request)
-            row.update(request_id=request,runner_status=run.get("status"),conclusion=run.get("conclusion"),review=review)
+            row.update(request_id=request,run_id=run.get("run_id"),run_attempt=run.get("run_attempt"),runner_status=run.get("status"),conclusion=run.get("conclusion"),review=review)
             row["state"]="accepted" if review["accepted"] else "needs_review" if run.get("conclusion")=="success" else "failed" if run.get("status")=="completed" else "dispatch_unconfirmed" if run.get("status")=="dispatch_unconfirmed" else "running"
+            if row["state"]=="failed" and run.get("retry_pending_attempt") is not None and (run.get("run_attempt") or 0)<=run["retry_pending_attempt"]:
+                row["state"]="dispatch_unconfirmed"
             if review["accepted"]:accepted.add(task["id"])
         elif saved.get("dispatch_pending"):row["state"]="dispatch_pending"
         elif saved.get("manifest") and row["state"]=="ready":row["state"]="staged"
         rows.append(row)
     return {"plan":doc,"tasks":rows,"ready":[r["id"] for r in rows if r["state"] in {"ready","staged"}],"accepted_set":mesh_scheduler.reconcile(doc,rows),"creative_approval":False}
 
-def schedule(pid):
-    current=production_project.status(pid)
-    order=json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes())
-    limits=order.get("mesh_limits") or {}
-    if not isinstance(limits,dict) or set(limits)-{"workers","total_model_bytes"}:raise ValueError("invalid project mesh limits")
+def _rows(pid):
     root=base.PROJECT_ROOT/pid/"scene_orchestration"
     rows=[]
     for path in sorted(root.glob("*.plan.json")):
@@ -126,7 +124,48 @@ def schedule(pid):
         for task in snapshot["tasks"]:
             profile=contract.provider(task["provider"])
             rows.append(task|{"shot":shot,"downstream_count":counts[task["id"]],"model_bytes":profile.get("model_bytes")})
-    return mesh_scheduler.allocate(rows,workers=limits.get("workers",20),total_model_bytes=limits.get("total_model_bytes"))
+    return rows
+
+def hardware(pid):
+    from general.reusable.tools.partition_runtime import compatibility
+    rows=_rows(pid)
+    measurements=[]
+    for task in rows:
+        if task.get("request_id"):
+            measurements.append({"shot":task["shot"],"task_id":task["id"],"provider":task["provider"],**specialist_jobs.hardware(pid,task["request_id"])})
+    return {"workers":measurements,"partition_compatibility":compatibility(),"scope":"observed actual run attempts; not idle reservations","dispatch_authorized":False}
+
+def schedule(pid):
+    current=production_project.status(pid)
+    order=json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes())
+    limits=order.get("mesh_limits") or {}
+    if not isinstance(limits,dict) or set(limits)-{"workers","total_model_bytes"}:raise ValueError("invalid project mesh limits")
+    return mesh_scheduler.allocate(_rows(pid),workers=limits.get("workers",20),total_model_bytes=limits.get("total_model_bytes"))
+
+def recover(pid,args):
+    """Explicitly authorized recovery sweep; no timer or new production plan."""
+    if args.get("approve_recovery") is not True or args.get("approve_public_run") is not True:
+        raise PermissionError("approve bounded failed-worker recovery and public processing")
+    with _dispatch_lock:
+        current=production_project.status(pid)
+        order=json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes())
+        limits=order.get("mesh_limits") or {}
+        if not isinstance(limits,dict) or set(limits)-{"workers","total_model_bytes"}:raise ValueError("invalid project mesh limits")
+        rows=_rows(pid);eligible={};decisions=[]
+        for task in rows:
+            if task["state"]!="failed" or not task.get("request_id"):continue
+            result=specialist_jobs.recovery_status(pid,task["request_id"])
+            decisions.append({"shot":task["shot"],"task_id":task["id"],**result})
+            if result["status"]=="eligible":
+                eligible[(task["shot"],task["id"])]=task
+        admission=mesh_scheduler.allocate([row|{"state":"ready"} if (row["shot"],row["id"]) in eligible else row|{"state":"not_recovery"} if row["state"] in mesh_scheduler.READY else row for row in rows],workers=limits.get("workers",20),total_model_bytes=limits.get("total_model_bytes"))
+        results=[]
+        for item in admission["admitted"]:
+            key=item["shot"],item["task_id"];task=eligible[key]
+            _load(pid,task["shot"])
+            contract.require_opt_in(order,task["provider"])
+            results.append(item|specialist_jobs.recover(pid,task["request_id"]))
+        return {"decisions":decisions,"retries":results,"deferred":admission["deferred"],"max_attempts":2,"creative_approval":False}
 
 def dispatch(pid,args):
     if args.get("approve_dispatch") is not True or args.get("approve_public_run") is not True:

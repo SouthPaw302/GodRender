@@ -19,6 +19,7 @@ import production_project
 import production_generated
 import server as base
 from general.reusable.tools import specialist_contract as contract
+from general.reusable.tools import mesh_worker
 
 WORKFLOW = "godrender-cpu-specialist.yml"
 PREFIX = actions.ROOT + "/actions/workflows/" + WORKFLOW
@@ -279,9 +280,63 @@ def status(pid, request):
                             sorted(_directory(pid).glob("*.json"), key=lambda p:p.stat().st_mtime, reverse=True)[:25]]}
     _, job = _read_job(pid, request)
     run = _run(job)
-    return (job | {"run_id":run["id"], "status":run["status"], "conclusion":run.get("conclusion")}
+    return (job | {"run_id":run["id"], "status":run["status"], "conclusion":run.get("conclusion"),
+                   "run_attempt":run.get("run_attempt")}
             if run else job)
 
+
+def hardware(pid, request):
+    """Read the actual runner's measured capability artifact, never infer idle capacity."""
+    _,job=_read_job(pid,request);run=_run(job)
+    if not run or not isinstance(run.get("run_attempt"),int):
+        return {"status":"not_observed","request_id":request}
+    attempt=run["run_attempt"];run_id=run["id"]
+    name=f"godrender-worker-capability-a{attempt}"
+    artifacts=actions._request("GET",actions.ROOT+f"/actions/runs/{run_id}/artifacts",token=actions._token()).get("artifacts",[])
+    hits=[a for a in artifacts if a.get("name")==name and not a.get("expired")]
+    if not hits:return {"status":"not_observed","request_id":request,"run_id":run_id,"attempt":attempt}
+    if len(hits)!=1:raise ValueError("ambiguous worker advertisement")
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d);actions.download_artifact(run_id,name,root,{"capability.json":16384},131072)
+        path=root/"capability.json";row=json.loads(path.read_text())
+        mesh_worker.verify(row,run_id=run_id,attempt=attempt,commit=job["source_commit"],request=request)
+        return {"status":"observed","measurement":row,"sha256":mesh_worker.file_sha(path),"artifact_id":hits[0]["id"],
+                "capacity":mesh_worker.capacity(row,contract.provider(job["provider"])),"reservation":False}
+
+def recovery_status(pid,request):
+    path,job=_read_job(pid,request);run=_run(job)
+    if not run:return {"status":"run_unconfirmed","request_id":request}
+    supported=False
+    try:
+        native=native_workspaces.status(pid)
+        workflow=".github/workflows/"+_prefix(job["provider"]).rsplit("/",1)[-1]
+        source=_tracked(native["path"],job["source_commit"],workflow,128*1024)
+        supported=b"worker_capabilities.py seal" in source and b"format('-a{0}', github.run_attempt)" in source
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError):
+        supported=False
+    decision=mesh_worker.retry_decision(run,has_import=(_directory(pid)/request).exists(),
+        pending_attempt=job.get("retry_pending_attempt"),supported=supported)
+    return {"status":decision,"request_id":request,"run_id":run["id"],"attempt":run.get("run_attempt"),"conclusion":run.get("conclusion")}
+
+def recover(pid,request):
+    """One bounded rerun of failed jobs on the original immutable GitHub run.
+    Caller must hold the project coordinator lock and have explicit recovery approval.
+    """
+    if not enabled() or not actions._token():raise PermissionError("specialist worker credentials required")
+    path,job=_read_job(pid,request)
+    current=production_project.status(pid)
+    contract.require_opt_in(json.loads((Path(current["project_dir"])/"OPERATING_ORDER.json").read_bytes()),job["provider"])
+    with base.LOCK:
+        observed=recovery_status(pid,request)
+        if observed["status"]!="eligible":return observed
+        job["retry_pending_attempt"]=observed["attempt"]
+        _store(path,job)
+    try:
+        actions._request("POST",actions.ROOT+f"/actions/runs/{observed['run_id']}/rerun-failed-jobs",token=actions._token())
+    except OSError:
+        # A failed connection does not prove GitHub rejected the POST.
+        return observed|{"status":"retry_unconfirmed"}
+    return observed|{"status":"retry_requested","next_attempt":observed["attempt"]+1}
 
 def cancel(pid, request):
     token = actions._token()
@@ -305,10 +360,15 @@ def retrieve(pid, request):
         members = contract.result_files(job["provider"]) | {"receipt.json":contract.MAX_RESULT_BYTES}
         with tempfile.TemporaryDirectory(dir=root) as temp:
             directory = Path(temp)
-            actions.download_artifact(job["run_id"], f"godrender-specialist-{request}", directory,
+            attempt=job.get("run_attempt") or 1
+            actions.download_artifact(job["run_id"],mesh_worker.artifact_name(request,attempt),directory,
                                       members, sum(members.values())+64*1024)
             receipt = json.loads((directory / "receipt.json").read_bytes())
             contract.verify_receipt(receipt, job, directory)
+            if attempt>1 or receipt.get("worker_capability_sha256"):
+                observed=hardware(pid,request)
+                if observed.get("status")!="observed" or observed["sha256"]!=receipt.get("worker_capability_sha256") or receipt.get("run_attempt")!=attempt:
+                    raise ValueError("specialist output is not bound to the current measured runner attempt")
             (directory / "artifact.zip").unlink()
             with base.LOCK:
                 if not results.is_dir():
