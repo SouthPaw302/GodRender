@@ -28,7 +28,7 @@ def template(project_id):
     manifest=_read_json(project_dir/"ASSET_MANIFEST.json",{"assets":[]}); manifest_map={str(x.get("id")):x for x in manifest.get("assets",[]) if isinstance(x,dict) and x.get("id")}
     assets=[]
     for a in _assets(project_id).values():
-        if a.get("status")!="ready" or not a.get("sha256") or a.get("kind")=="runner_workprint":continue
+        if a.get("status")!="ready" or not a.get("sha256") or a.get("kind") in {"runner_workprint", "research_workprint"}:continue
         m=manifest_map.get(str(a.get("id")),{})
         assets.append({"id":a.get("id"),"filename":a.get("filename"),"content_type":a.get("content_type"),"sha256":a.get("sha256"),"thumbnail_url":a.get("thumbnail_url"),"proxy_url":a.get("proxy_url"),"source_url":a.get("source_url"),"origin":a.get("origin") or m.get("origin") or "ingested","kind":a.get("kind") or m.get("kind"),"role":a.get("role") or m.get("role"),"creative_status":a.get("creative_status") or m.get("creative_status") or "available","generation":a.get("generation") or m.get("generation"),"render_shot_id":a.get("render_shot_id")})
     shots=[]
@@ -66,11 +66,15 @@ def build_packages(project_id,assignments):
         for asset_id in asset_ids:
             asset=asset_map.get(str(asset_id))
             if not asset:raise ValueError(f"{shot_id} references unknown project asset {asset_id}")
-            if asset.get("kind")=="runner_workprint":raise ValueError("a full runner workprint is review evidence, not source media")
+            if asset.get("kind") in {"runner_workprint", "research_workprint"}:raise ValueError("a workprint cannot be assigned as shot source media")
             if asset.get("status")!="ready" or not str(asset.get("sha256") or "").strip():raise RuntimeError(f"{shot_id} asset {asset.get('filename') or asset_id} is not ready/hashed")
             if asset.get("creative_status")=="rejected":raise RuntimeError(f"{shot_id} cannot use rejected asset {asset.get('filename') or asset_id}")
             origin=str(asset.get("origin") or "ingested"); evidence_status="generated" if origin=="generated" else str(assignment.get("status") or "ingested")
             used_assets.add(str(asset_id));evidence.append({"asset_id":str(asset_id),"uri":f"godrender://asset/{asset_id}","name":asset.get("filename"),"sha256":asset.get("sha256"),"status":evidence_status,"role":str(assignment.get("role") or asset.get("role") or "scripted_visual_media"),"content_type":asset.get("content_type"),"origin":origin,"creative_status":asset.get("creative_status") or "available"})
+            if asset.get("kind") == "specialist_derivative":
+                evidence[-1]["specialist_provenance"] = {"provider":asset["specialist_provider"],
+                    "request_id":asset["specialist_request_id"],"input_sha256":asset["specialist_source_sha256"],
+                    "receipt_sha256":asset["specialist_receipt_sha256"]}
         prepared.append((shot_id,{"schema":"godrender.shot-package.v1","shot_id":shot_id,"script_entry":entry,"media_evidence":evidence,"build_notes":str(assignment.get("notes") or "").strip(),"built_at":base.now()}))
 
     package_root=project_dir/"shot_packages";state_path=project_dir/"PROJECT_STATE.json"

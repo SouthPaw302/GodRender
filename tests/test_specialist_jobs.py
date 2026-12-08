@@ -106,12 +106,121 @@ class SpecialistTests(unittest.TestCase):
              "public_input_and_outputs_approved":True,
              "source":{"path":"projects/song-a/narration.txt","sha256":"c"*64}}
         self.assertEqual(contract.manifest(job,"song-a","qwen-tts")[0],"projects/song-a/narration.txt")
+        self.assertEqual(contract.manifest(job | {"provider":"qwen-tts-1.7b"},"song-a","qwen-tts-1.7b")[0],
+                         "projects/song-a/narration.txt")
         with self.assertRaises(ValueError):
             contract.manifest(job | {"language":"auto"},"song-a","qwen-tts")
         self.assertEqual(specialist_audio._cue(0.65,-12),(650,-12))
         for start,gain in ((-1,0),(0,1),(float("nan"),0),(0,float("inf"))):
             with self.subTest(start=start,gain=gain), self.assertRaises(ValueError):
                 specialist_audio._cue(start,gain)
+
+    def test_new_workers_use_the_shared_runner_and_their_own_source_types(self):
+        from scripts.run_extra_specialist import WORKERS
+
+        self.assertEqual(set(WORKERS) | {"qwen-tts-1.7b"}, contract.EXTRA_PROVIDERS)
+        fixtures = {
+            "ltx-cpu": ("still.png", {"shot_id":"shot-001", "generation_request_id":"b"*12,
+                                      "prompt":"Waves at dusk", "seed":42}),
+            "fish-s2": ("dialogue.txt", {}),
+            "mmaudio": ("picture.mp4", {"prompt":"Waves at dusk", "conditioned":True}),
+            "mmaudio-44k": ("picture.mp4", {"prompt":"Waves at dusk", "conditioned":False}),
+            "rife": ("picture.mp4", {"target_fps":24}),
+            "real-esrgan": ("still.png", {}),
+            "qwen-tts-1.7b": ("dialogue.txt", {"language":"English"}),
+        }
+        for provider, (name, settings) in fixtures.items():
+            with self.subTest(provider=provider):
+                source = {"path":f"projects/song-a/{name}", "sha256":"c"*64}
+                spec = {"schema":contract.JOB_SCHEMA, "provider":provider, "project_id":"song-a", "source":source,
+                        "public_input_and_outputs_approved":True, **settings}
+                self.assertEqual(contract.manifest(spec, "song-a", provider), (source["path"], source["sha256"]))
+                self.assertTrue(specialist_jobs._prefix(provider).endswith("godrender-extra-specialists.yml"))
+                with self.assertRaises(ValueError):
+                    contract.manifest(spec | {"source":source | {"path":"projects/another/asset.mp4"}},"song-a",provider)
+
+    def test_research_stem_cues_require_documented_usage(self):
+        import specialist_audio
+
+        for provider in contract.RESEARCH_AUDIO:
+            order = {"optional_specialists":[provider]}
+            with self.subTest(provider=provider):
+                with self.assertRaises(PermissionError):
+                    contract.require_opt_in(order, provider)
+                contract.require_opt_in(order | {"specialist_usage":{provider:"noncommercial_evaluation"}},provider)
+        provider = "fish-s2"
+        order = {"optional_specialists":[provider], "specialist_usage":{provider:"noncommercial_evaluation"}}
+        (self.root/"OPERATING_ORDER.json").write_text(json.dumps(order), encoding="utf-8")
+        receipt = {"provider":provider, "role":contract.RESEARCH_AUDIO[provider], "media":{"duration_seconds":1.0},
+                   "outputs":{"stem.wav":"e"*64}}
+        cue = {"request_id":self.job["request_id"], "role":receipt["role"], "receipt_sha256":"d"*64,
+               "source_sha256":"e"*64, "start_ms":500, "gain_db":-15}
+        with patch.object(specialist_audio, "_reviewed", return_value=(self.root/"stem.wav", receipt, "d"*64)):
+            with patch.object(specialist_audio, "_plan", return_value={"stems":[cue]}), self.assertRaises(ValueError):
+                specialist_audio.inputs("song-a", self.root, 2.0)
+            scoped = cue | {"usage":"noncommercial_evaluation"}
+            with patch.object(specialist_audio, "_plan", return_value={"stems":[scoped]}):
+                self.assertEqual(specialist_audio.inputs("song-a", self.root, 2.0)[0][1], scoped)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe are required")
+    def test_research_workprint_does_not_become_the_final_assembly(self):
+        import production_assembly as assembly
+
+        def record(name, fields):
+            path = self.root/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(fields), encoding="utf-8")
+            return path
+
+        video, song = self.root/"shot.mp4", self.root/"song.wav"
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=64x64:r=24:d=1",
+                        "-c:v","libx264",str(video)], check=True)
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=150:duration=1",
+                        "-c:a","pcm_s16le",str(song)], check=True)
+        state_file = record("PROJECT_STATE.json", {"fx_lock_verified":True})
+        before = state_file.read_bytes()
+        lock = record("fx.lock.json", {})
+        record("SCRIPT.json", {"locked":True, "target_fps":24, "total_frames":24,
+                               "entries":[{"shot_id":"shot-001", "start_frame":0, "end_frame":23}]})
+        package = record("shot_packages/shot-001/package.json", {})
+        record("shot_proofs/shot-001.json", {"creative_status":"accepted", "technical_and_mode_checks_passed":True,
+                                            "package_sha256":contract.sha(package),
+                                            "proof_asset":{"asset_id":"video", "sha256":contract.sha(video)}})
+        record("MUSIC_ANALYSIS.json", {"source_asset_id":"song"})
+        assets = [{"id":"song", "project":"song-a", "status":"ready", "local_path":str(song), "sha256":contract.sha(song)},
+                  {"id":"video", "status":"ready", "local_path":str(video), "metadata":{"duration_seconds":1.0}}]
+        with patch.object(assembly,"_project",return_value=({"stage":"FX_LOCKED"},self.root,self.root)), \
+             patch.object(assembly.production_fx,"verify",return_value={"ok":True,"lock_sha256":contract.sha(lock)}), \
+             patch.object(assembly.specialist_audio,"inputs",return_value=[(song,{"start_ms":0,"gain_db":-15,"usage":"noncommercial_evaluation"})]), \
+             patch.object(assembly.base,"STATE",{"assets":assets}), patch.object(assembly.base,"ASSET_ROOT",self.root/"assets"), \
+             patch.object(assembly.base,"save_state"):
+            result = assembly.assemble("song-a", width=64, height=64)
+        self.assertTrue(result["research_workprint"])
+        self.assertEqual(result["asset"]["kind"], "research_workprint")
+        self.assertFalse(result["assembly_complete"])
+        self.assertFalse((self.root/"ASSEMBLY.json").exists())
+        self.assertEqual(state_file.read_bytes(), before)
+        self.assertTrue((self.root/"assets"/result["asset"]["id"]/"research_receipt.json").is_file())
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg and FFprobe are required")
+    def test_rife_output_uses_source_duration_and_requested_frame_count(self):
+        import sys
+        import numpy as np
+        from scripts import run_extra_specialist as extra
+
+        motion = self.root/"source.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=8",
+                        "-frames:v", "3", "-c:v", "libx264", str(motion)], check=True)
+
+        def frame(_outputs, inputs):
+            progress = inputs["timestep"][0]
+            return [np.asarray(inputs["img0"]*(1-progress)+inputs["img1"]*progress, dtype=np.float32)]
+
+        runtime = SimpleNamespace(SessionOptions=SimpleNamespace,
+                                  InferenceSession=lambda *args, **kwargs:SimpleNamespace(run=frame))
+        with patch.dict(sys.modules, {"onnxruntime":runtime}), patch.object(extra,"weights",return_value=self.root):
+            result = extra.rife({}, motion, {"target_fps":24}, self.root/"enhanced.mp4")
+        self.assertEqual(result, {"frames":9,"fps":24,"width":64,"height":64,"duration_seconds":0.375})
 
     def test_score_requires_a_bounded_tempo_and_key(self):
         job={"schema":contract.JOB_SCHEMA,"provider":"ace-step","project_id":"song-a","bpm":72,

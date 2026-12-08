@@ -56,7 +56,7 @@
     },
     {
       "path": "studio/README.md",
-      "git_blob_sha": "fd18855e1818eb04dcd688831d6ac84aea1ea105",
+      "git_blob_sha": "5de781a252b90c559081395bceb3b996b790ece8",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -184,7 +184,7 @@
     },
     {
       "path": "studio/production_assembly.py",
-      "git_blob_sha": "11af2919934a2094f786818b97403e309ea8df01",
+      "git_blob_sha": "6f0e92a5ca2716e2a6b0291c9a009487ceb490d5",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -234,7 +234,7 @@
     },
     {
       "path": "studio/production_project.py",
-      "git_blob_sha": "1f715663e4394fa7960be5f0908c5ae1e3708b71",
+      "git_blob_sha": "bc8322e4142eba7fbde7f9878d754f1ebd2bc39f",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -254,7 +254,7 @@
     },
     {
       "path": "studio/production_shots.py",
-      "git_blob_sha": "e0e6415e52db17f84c38484d3c0fd52f1bf6e390",
+      "git_blob_sha": "64debe0809a5cc605c042325c5e3edb1a6d1767a",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -334,7 +334,7 @@
     },
     {
       "path": "studio/stack.py",
-      "git_blob_sha": "97e3eae1bedefb1a807d7b2d185914e298036325",
+      "git_blob_sha": "382d80cc0375351ba31859b45e542aecc1ac1fd5",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",
@@ -461,7 +461,7 @@
     },
     {
       "path": "studio/tool_api.py",
-      "git_blob_sha": "f3c263c1d3670567c2b08306c1c2bfd6cbdc5a9d",
+      "git_blob_sha": "f8a31cc058e2641b2adc7e96f60fcbedac6ffc96",
       "role": "studio_port",
       "source_repo": "SouthPaw302/AIVideoEdit-MainV2-Lab",
       "source_commit": "900e3e5749ed6fa13ad91524975a9e64661e6649",

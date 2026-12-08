@@ -26,7 +26,7 @@ def _cue(start, gain):
 
 def _reviewed(pid, request):
     _, job=specialist_jobs._read_job(pid,request)
-    if job["provider"] not in contract.AUDIO_PROVIDERS:
+    if job["provider"] not in contract.AUDIO_RESULTS:
         raise ValueError("selected request does not produce a mix stem")
     directory=specialist_jobs._directory(pid)/request
     receipt_path, review_path=directory/"receipt.json", directory/"review.json"
@@ -69,6 +69,8 @@ def place(pid, request, start, gain, remove=False):
             raise ValueError("stem would exceed the locked film duration")
         row={"request_id":request,"start_ms":ms,"gain_db":db,"receipt_sha256":receipt_sha,
              "role":receipt["role"],"source_sha256":receipt["outputs"][contract.AUDIO_OUTPUT]}
+        if receipt["provider"] in contract.RESEARCH_AUDIO:
+            row["usage"] = "noncommercial_evaluation"
     with base.LOCK:
         plan=_plan(project)
         plan["stems"]=[item for item in plan["stems"] if item["request_id"]!=request]
@@ -92,8 +94,9 @@ def inputs(pid, project, duration):
         source, receipt, receipt_hash=_reviewed(pid,row["request_id"])
         contract.require_opt_in(order,receipt["provider"])
         start, gain=_cue(row["start_ms"]/1000,row["gain_db"])
+        usage = "noncommercial_evaluation" if receipt["provider"] in contract.RESEARCH_AUDIO else None
         if (row["receipt_sha256"]!=receipt_hash or row["source_sha256"]!=receipt["outputs"][contract.AUDIO_OUTPUT]
-                or row["role"]!=receipt["role"]
+                or row["role"]!=receipt["role"] or row.get("usage") != usage
                 or start/1000+receipt["media"]["duration_seconds"]>duration+1e-6):
             raise ValueError("approved stem changed or its cue exceeds the locked duration")
         inputs.append((source,row | {"start_ms":start,"gain_db":gain}))

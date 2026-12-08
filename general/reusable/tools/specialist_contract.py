@@ -15,16 +15,33 @@ OUTPUTS = ("subtitles.srt", "transcript.json")
 IMAGE_LIMIT = 4 * 1024**2
 IMAGE_OUTPUTS = {"depth-anything": "depth.png", "sam2": "mask.png"}
 MOTION_PROVIDER = "wan-cpu"
+MOTION_PROVIDERS = {MOTION_PROVIDER, "ltx-cpu"}
 MOTION_OUTPUT = "motion.mp4"
 FLUX_PROVIDER = "flux-cpu"
 FLUX_OUTPUT = "generated.png"
-GENERATION_PROVIDERS = {MOTION_PROVIDER: "generated_continuation", FLUX_PROVIDER: "generated_stills"}
+GENERATION_PROVIDERS = dict.fromkeys(MOTION_PROVIDERS, "generated_continuation") | {FLUX_PROVIDER: "generated_stills"}
 GENERATION_FIELDS = ("shot_id", "generation_request_id", "prompt", "seed")
 FLUX_MEDIA = {"width": 512, "height": 512, "format": "PNG", "mode": "RGB"}
-STILL_PROVIDERS = {*IMAGE_OUTPUTS, MOTION_PROVIDER}
-AUDIO_PROVIDERS = {"qwen-tts": "narration", "ace-step": "score"}
-AUDIO_FIELDS = {"qwen-tts": ("language",), "ace-step": ("bpm", "keyscale")}
+DERIVATIVE_OUTPUTS = {"rife": "interpolated.mp4", "real-esrgan": "upscaled.png"}
+STILL_PROVIDERS = {*IMAGE_OUTPUTS, *MOTION_PROVIDERS, "real-esrgan"}
+MMAUDIO_PROVIDERS = {"mmaudio", "mmaudio-44k"}
+VIDEO_PROVIDERS = {"rife", *MMAUDIO_PROVIDERS}
+QWEN_PROVIDERS = {"qwen-tts", "qwen-tts-1.7b"}
+AUDIO_PROVIDERS = dict.fromkeys(QWEN_PROVIDERS, "narration") | {"ace-step": "score"}
+RESEARCH_AUDIO = dict.fromkeys(MMAUDIO_PROVIDERS, "research_environment") | {"fish-s2": "research_dialogue"}
+AUDIO_RESULTS = AUDIO_PROVIDERS | RESEARCH_AUDIO
+TEXT_PROVIDERS = {*AUDIO_PROVIDERS, FLUX_PROVIDER, "fish-s2"}
+AUDIO_FIELDS = (dict.fromkeys(QWEN_PROVIDERS, ("language",)) | dict.fromkeys(MMAUDIO_PROVIDERS, ("prompt", "conditioned"))
+                | {"ace-step": ("bpm", "keyscale"), "fish-s2": ()})
+EXTRA_PROVIDERS = {*DERIVATIVE_OUTPUTS, *RESEARCH_AUDIO, "ltx-cpu", "qwen-tts-1.7b"}
+RESTRICTED_PROVIDERS = {*RESEARCH_AUDIO, FLUX_PROVIDER}
 AUDIO_OUTPUT = "stem.wav"
+
+
+def source_limit(provider_id):
+    if provider_id in TEXT_PROVIDERS:
+        return 4096
+    return IMAGE_LIMIT if provider_id in STILL_PROVIDERS else MAX_AUDIO_BYTES
 
 
 def catalog():
@@ -56,7 +73,7 @@ def project_path(project, path, suffixes):
 
 
 def manifest(data, project, provider_id="whisper-cpu"):
-    if provider_id not in {*STILL_PROVIDERS, *AUDIO_PROVIDERS, FLUX_PROVIDER, "whisper-cpu"}:
+    if provider_id not in {*STILL_PROVIDERS, *VIDEO_PROVIDERS, *TEXT_PROVIDERS, "whisper-cpu"}:
         raise ValueError("provider has no registered specialist worker")
     if (not isinstance(data, dict) or data.get("schema") != JOB_SCHEMA
             or data.get("project_id") != project or data.get("provider") != provider_id
@@ -66,15 +83,20 @@ def manifest(data, project, provider_id="whisper-cpu"):
     if not isinstance(source, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(source.get("sha256", ""))):
         raise ValueError("source must declare its SHA-256")
     suffixes = {".png", ".jpg", ".jpeg"} if provider_id in STILL_PROVIDERS else {".wav", ".mp3", ".m4a", ".flac"}
-    if provider_id in AUDIO_PROVIDERS:
+    if provider_id in VIDEO_PROVIDERS:
+        suffixes = {".mp4"}
+    if provider_id in TEXT_PROVIDERS:
         suffixes = {".txt"}
-        if provider_id == "qwen-tts" and data.get("language") not in ("English","Spanish"):
+        if provider_id in QWEN_PROVIDERS and data.get("language") not in ("English","Spanish"):
             raise ValueError("Qwen pilot requires the tested English or Spanish preset")
         if provider_id == "ace-step" and (type(data.get("bpm")) is not int or not 60<=data["bpm"]<=130
                 or not re.fullmatch(r"[A-G][#b]? (major|minor)", str(data.get("keyscale","")))):
             raise ValueError("ACE-Step requires a tempo of 60–130 BPM and an explicit major or minor key")
-    if provider_id == FLUX_PROVIDER:
-        suffixes = {".txt"}
+    if provider_id == "rife" and (type(data.get("target_fps")) is not int or data["target_fps"] not in {24, 48}):
+        raise ValueError("RIFE requires the tested 24 or 48 fps output profile")
+    if provider_id in MMAUDIO_PROVIDERS and (type(data.get("conditioned")) is not bool
+            or not isinstance(data.get("prompt"), str) or not 0 < len(data["prompt"].strip()) <= 500):
+        raise ValueError("MMAudio requires an environmental prompt and explicit video conditioning choice")
     if provider_id in GENERATION_PROVIDERS:
         if (not re.fullmatch(r"[a-f0-9]{12}", str(data.get("generation_request_id", "")))
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(data.get("shot_id", "")))
@@ -93,14 +115,21 @@ def require_opt_in(order, provider_id="whisper-cpu"):
     flags = order.get("optional_specialists") if isinstance(order, dict) else None
     if not isinstance(flags, list) or provider_id not in flags:
         raise PermissionError(f"the project Operating Order must explicitly opt into {provider_id}")
+    if provider_id in RESTRICTED_PROVIDERS or provider_id == "ltx-cpu":
+        uses = order.get("specialist_usage")
+        required = "checkpoint_terms_accepted" if provider_id == "ltx-cpu" else "noncommercial_evaluation"
+        if not isinstance(uses, dict) or uses.get(provider_id) != required:
+            raise PermissionError(f"set the {provider_id} specialist_usage to {required!r} in the authorized Operating Order")
 
 
 def result_files(provider_id):
     if provider_id == FLUX_PROVIDER:
         return {FLUX_OUTPUT: IMAGE_LIMIT}
-    if provider_id == MOTION_PROVIDER:
+    if provider_id in MOTION_PROVIDERS:
         return {MOTION_OUTPUT:16*1024**2}
-    if provider_id in AUDIO_PROVIDERS:
+    if provider_id in DERIVATIVE_OUTPUTS:
+        return {DERIVATIVE_OUTPUTS[provider_id]:16*1024**2}
+    if provider_id in AUDIO_RESULTS:
         return {AUDIO_OUTPUT:8*1024**2}
     if provider_id in IMAGE_OUTPUTS:
         return {IMAGE_OUTPUTS[provider_id]: IMAGE_LIMIT}
@@ -128,9 +157,13 @@ def verify_receipt(receipt, request, directory):
                 or receipt.get("media") != FLUX_MEDIA
                 or receipt.get("steps") != 4 or receipt.get("device") != "CPU"):
             raise ValueError("FLUX receipt differs from the verified CPU checkpoint and profile")
-    if request["provider"] in AUDIO_PROVIDERS:
+    if request["provider"] == "rife" and receipt.get("target_fps") != request["target_fps"]:
+        raise ValueError("RIFE receipt does not match the requested delivery frame rate")
+    if request["provider"] in RESEARCH_AUDIO and receipt.get("usage") != "noncommercial_evaluation":
+        raise ValueError("research receipt must carry its noncommercial scope")
+    if request["provider"] in AUDIO_RESULTS:
         pid=request["provider"]
-        if receipt.get("role") != AUDIO_PROVIDERS[pid] or any(receipt.get(key)!=request[key] for key in AUDIO_FIELDS[pid]):
+        if receipt.get("role") != AUDIO_RESULTS[pid] or any(receipt.get(key)!=request[key] for key in AUDIO_FIELDS[pid]):
             raise ValueError("audio receipt role or settings differ from the approved request")
     for name, limit in result_files(request["provider"]).items():
         path = directory / name

@@ -27,16 +27,16 @@
     let availability = null, assets = [];
     let verifiedResult = null;
     const call = (name, args = {}) => {
-      if (pid !== projectId()) throw new Error('Reopen subtitle jobs for the selected project.');
+      if (pid !== projectId()) throw new Error('Reopen specialist jobs for the selected project.');
       return toolCall(name, {project_id:pid, ...args});
     };
     const request = () => ({request_id:at('[data-request]').value});
     function loadSources() {
       const selected = at('[data-provider]').value;
-      const kind = selected === 'whisper-cpu' ? 'audio/' : 'image/';
+      const kind = selected === 'whisper-cpu' ? 'audio/' : ['rife','mmaudio','mmaudio-44k'].includes(selected) ? 'video/' : 'image/';
       const select = at('[data-source]');
       select.replaceChildren();
-      select.disabled = ['qwen-tts','ace-step','flux-cpu'].includes(selected);
+      select.disabled = ['qwen-tts','qwen-tts-1.7b','ace-step','flux-cpu','fish-s2'].includes(selected);
       if (select.disabled) {
         select.add(new Option('Approved text file in the manifest', ''));
         return;
@@ -83,7 +83,7 @@
     at('[data-request]').addEventListener('change', clearResult);
     button('[data-submit]', 'Queue specialist', async () => {
       if (!availability?.enabled || !availability?.credentials_ready)
-        throw new Error('Subtitle jobs need the workstation opt-in and GitHub Actions credentials.');
+        throw new Error('Specialist jobs need the workstation opt-in and GitHub Actions credentials.');
       if (!at('[data-public]').checked) throw new Error('Confirm approval for public processing first.');
       const job = await call('specialists.submit', {provider:at('[data-provider]').value, asset_id:at('[data-source]').value,
         manifest:at('[data-manifest]').value.trim(), approve_public_run:true});
@@ -99,7 +99,7 @@
         .filter(Boolean).join(' · ');
     });
     button('[data-actions]', 'Cancel run', async () => {
-      if (!confirm('Cancel the selected subtitle run?')) return;
+      if (!confirm('Cancel the selected specialist run?')) return;
       await call('specialists.cancel', request());
       message.textContent = 'Cancellation requested.';
     });
@@ -112,6 +112,9 @@
       if (data.image_base64) {
         at('[data-image]').src = 'data:image/png;base64,' + data.image_base64;
         at('[data-image]').hidden = false;
+      } else if (data.video_base64) {
+        at('[data-motion]').src = 'data:video/mp4;base64,' + data.video_base64;
+        at('[data-motion]').hidden = false;
       } else if (data.audio_base64) {
         at('[data-stem]').src = 'data:audio/wav;base64,' + data.audio_base64;
         at('[data-stem]').hidden = false;
@@ -125,24 +128,27 @@
     });
     button('[data-actions]', 'Download candidate', async () => {
       if (!verifiedResult) throw new Error('Import a verified candidate first.');
-      if (!verifiedResult.image_base64 && !verifiedResult.subtitles && !verifiedResult.audio_base64)
+      if (!verifiedResult.image_base64 && !verifiedResult.subtitles && !verifiedResult.audio_base64 && !verifiedResult.video_base64)
         throw new Error('Register the verified motion in Generated media to play it.');
       const image = verifiedResult.image_base64;
       const stem = verifiedResult.audio_base64;
-      const url = image ? 'data:image/png;base64,' + image : stem ? 'data:audio/wav;base64,' + stem
+      const video = verifiedResult.video_base64;
+      const url = image ? 'data:image/png;base64,' + image : video ? 'data:video/mp4;base64,' + video : stem ? 'data:audio/wav;base64,' + stem
         : URL.createObjectURL(new Blob([verifiedResult.subtitles], {type:'text/plain;charset=utf-8'}));
       const link = document.createElement('a');
       link.href = url;
-      link.download = image ? verifiedResult.image_name : stem ? 'specialist-stem.wav' : 'subtitles-' + verifiedResult.receipt.request_id + '.srt';
+      link.download = image ? verifiedResult.image_name : video ? verifiedResult.video_name : stem ? 'specialist-stem.wav' : 'subtitles-' + verifiedResult.receipt.request_id + '.srt';
       link.click();
-      if (!image && !stem) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!image && !video && !stem) setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     button('[data-stem-actions]', 'Place accepted stem', async () => {
       const start = at('[data-start]').valueAsNumber;
       const gain = at('[data-gain]').valueAsNumber;
       if (!Number.isFinite(start) || !Number.isFinite(gain)) throw new Error('Enter a valid cue and gain.');
       await call('specialists.place_audio', {...request(), start, gain});
-      message.textContent = 'Stem placement saved for the next workprint.';
+      message.textContent = verifiedResult?.receipt.usage === 'noncommercial_evaluation'
+        ? 'Stem placed for a noncommercial workprint in Media.'
+        : 'Stem placement saved for the next workprint.';
     });
     button('[data-stem-actions]', 'Remove from mix', async () => {
       await call('specialists.place_audio', {...request(), remove:true});
@@ -166,10 +172,14 @@
       at('[data-image]').hidden = false;
       message.textContent = 'Still registered. Open Shots → Generated media to review the candidate.';
     });
+    button('[data-actions]', 'Add accepted derivative to Media', async () => {
+      const data = await call('specialists.register_derivative', request());
+      message.textContent = data.asset.filename + ' is available as a separate project asset.';
+    });
     for (const decision of ['accepted', 'rejected']) {
       button('[data-actions]', decision === 'accepted' ? 'Accept candidate' : 'Reject candidate', async () => {
         if (!verifiedResult) throw new Error('Import a verified candidate first.');
-        if (['wan-cpu','flux-cpu'].includes(verifiedResult.receipt.provider))
+        if (['wan-cpu','ltx-cpu','flux-cpu'].includes(verifiedResult.receipt.provider))
           throw new Error('Review registered generation through the shot’s Generated media controls.');
         const instruction = prompt('Record the reason for your review decision.');
         if (!instruction?.trim()) return;
@@ -186,8 +196,8 @@
       at('[data-availability]').textContent = catalog.enabled && catalog.credentials_ready
         ? 'CPU runners ready for authorized public media'
         : 'Workstation opt-in or GitHub Actions credentials needed';
-      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','flux-cpu':'FLUX Klein generated still','qwen-tts':'Qwen narration','ace-step':'ACE-Step instrumental score'};
-      for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && item.state === 'runner_candidate'))
+      const labels = {'whisper-cpu':'Whisper subtitles','depth-anything':'Depth Anything relative depth','sam2':'SAM 2 object mask','wan-cpu':'Wan short motion','ltx-cpu':'LTX short motion','flux-cpu':'FLUX Klein generated still','qwen-tts':'Qwen narration (0.6B)','qwen-tts-1.7b':'Qwen narration (1.7B)','ace-step':'ACE-Step instrumental score','fish-s2':'Fish S2 dialogue (research)','mmaudio':'MMAudio 16 kHz (research)','mmaudio-44k':'MMAudio 44.1 kHz (research)','rife':'RIFE frame interpolation','real-esrgan':'Real-ESRGAN 4× upscaling'};
+      for (const provider of catalog.providers.filter(item => Object.hasOwn(labels,item.id) && ['runner_candidate','research_runner'].includes(item.state)))
         at('[data-provider]').add(new Option(labels[provider.id],provider.id));
       assets = media.assets;
       loadSources();

@@ -98,4 +98,23 @@ The GitHub smoke test verifies boot, server endpoints, and sources; this does **
 
 ### FLUX Klein INT4 generated stills
 
-Use the existing Generated media request with the selected `generated_stills` capability and a locked storyboard. Opt into `flux-cpu` in the local and published Operating Orders. In the specialist manifest set `provider` to `flux-cpu`, provide the exact `shot_id`, `generation_request_id`, `prompt`, integer `seed`, and a hash-pinned approved public UTF-8 text file containing the same prompt (up to 500 characters). The runner uses the exact 12 component hashes and engine SHA from [benchmark 47751641121](https://github.com/SouthPaw302/GodRender/actions/runs/47751641121), 512x512, four steps, CPU only. In Finish → Specialist jobs, import and register the still; accept or reject it only via Shots → Generated media. Existing native still FX produce the subsequent moving proof. The owner removed the additional license-review hold for this noncommercial project; upstream checkpoint terms still apply. Metadata reports license "other"; commercial permissions have not been established. No weights are redistributed by GodRender. No source image or locked song is overwritten.
+Use a Generated media request with the selected `generated_stills` capability and a locked storyboard. Opt into `flux-cpu` in the local and published Operating Orders and set `specialist_usage.flux-cpu` to `noncommercial_evaluation`. The manifest requires the exact `shot_id`, `generation_request_id`, `prompt`, integer `seed`, and a hash-pinned public UTF-8 file containing the same prompt (up to 500 characters). The pinned runner produces a four-step, 512 × 512 CPU still. Import and register the still in **Finish → Specialist jobs**, then review it in **Shots → Generated media**. [Original FLUX CPU benchmark](https://github.com/SouthPaw302/GodRender/actions/runs/47751641121) · [Checkpoint terms](https://huggingface.co/rupeshs/flux3-image-klein-int4-ov/blob/3a667e7e53b2dc2256ff362cb9b32a6f2c460029/LICENSE.md)
+
+### Additional short-motion, voice, and enhancement profiles
+
+Use the existing public specialist manifest, matching Studio asset, published song branch, and opt-in in both Operating Orders. Jobs run on the pinned CPU profiles and produce separate review candidates.
+
+| Provider | Manifest and review |
+| --- | --- |
+| `ltx-cpu` | Opt in and record `specialist_usage.ltx-cpu` as `checkpoint_terms_accepted` after reviewing the pinned checkpoint terms. Use the same still, shot, prompt, generation request ID and seed fields as Wan. The original LTX-Video 2B INT8 profile produces nine 256 × 256 frames at 8 fps. Register and review it in Generated media. |
+| `qwen-tts-1.7b` | Use the same approved narration text and English or Spanish preset as the 0.6B provider. Review, accept and place it on the same stem controls. |
+| `fish-s2` | Set `specialist_usage.fish-s2` to `noncommercial_evaluation`. Provide approved dialogue text up to 240 characters. The result is available for audition, review and research export. |
+| `mmaudio`, `mmaudio-44k` | Set the selected provider's `specialist_usage` to `noncommercial_evaluation`. Provide an approved MP4 and environmental `prompt`. Set `conditioned` to `true` to use its first 2.56 seconds as the conditioning source, or `false` for text-only inference with that project anchor. The 16 kHz and 44.1 kHz profiles support research audition, review and export. |
+| `rife` | Select a silent 8 fps MP4 with 2–25 frames and even dimensions from 64 to 512 pixels. Set `target_fps` to `24` or `48`. The result keeps the original dimensions and duration. |
+| `real-esrgan` | Select a PNG or JPEG from 64 to 512 pixels per side. The tiled x4plus profile outputs a separate 4× PNG. |
+
+For RIFE and Real-ESRGAN, import and accept the candidate, then select **Add accepted derivative to Media** while the storyboard is locked. Assign the new asset when building shot packages. The package records the source hash and receipt.
+
+You can place accepted Fish S2 and MMAudio stems as cues for noncommercial evaluation. Assembling with one of these cues adds a separate `research-workprint.mp4` to **Media**, along with its local render receipt. Remove the research cues before assembling a cut for final QC or release.
+
+Built with Fish Audio. [Fish Audio Research License](https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md) · [MMAudio checkpoint terms](https://huggingface.co/hkchengrex/MMAudio)
