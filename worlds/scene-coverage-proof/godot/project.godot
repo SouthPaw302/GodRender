@@ -1,0 +1,12 @@
+config_version=5
+[application]
+config/name="GodRender graphical integration proof"
+run/main_scene="res://proof.tscn"
+[display]
+window/size/viewport_width=320
+window/size/viewport_height=180
+window/size/window_width_override=320
+window/size/window_height_override=180
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
