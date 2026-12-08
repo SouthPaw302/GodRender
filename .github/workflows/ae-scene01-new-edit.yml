@@ -34,7 +34,7 @@ jobs:
           python -m pip install transformers==4.57.3 numpy==1.26.4 opencv-python-headless==4.11.0.86
       - name: Actual pinned Qwen choices and NeuralMesh admission
         id: plan
-        run: python projects/american-empire/new-edit/render.py plan --out "$RUNNER_TEMP/choices"
+        run: python projects/american-empire/new-edit/native_edit.py plan --out "$RUNNER_TEMP/choices"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ae-new-edit-qwen
@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           analysis="$(find "$RUNNER_TEMP/spatial" -name analysis.json -type f -print -quit)"
           test -n "$analysis"
-          python projects/american-empire/new-edit/render.py render --hero "$HERO" --analysis "$(dirname "$analysis")" --variant "$RUNNER_TEMP/variant" --choices "$RUNNER_TEMP/choices/choices.json" --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/new-edit"
+          python projects/american-empire/new-edit/native_edit.py render --hero "$HERO" --analysis "$(dirname "$analysis")" --variant "$RUNNER_TEMP/variant" --choices "$RUNNER_TEMP/choices/choices.json" --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/new-edit"
           cp "$RUNNER_TEMP/capability.json" "$RUNNER_TEMP/new-edit/worker-capability.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -124,7 +124,7 @@ jobs:
           pattern: ae-new-edit-H*
           path: ${{ runner.temp }}/shots
       - name: Independently reconcile all 1920 frames and assemble new picture
-        run: python projects/american-empire/new-edit/render.py assemble --root "$RUNNER_TEMP/shots" --out "$RUNNER_TEMP/picture"
+        run: python projects/american-empire/new-edit/native_edit.py assemble --root "$RUNNER_TEMP/shots" --out "$RUNNER_TEMP/picture"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ae-scene01-new-edit-picture
