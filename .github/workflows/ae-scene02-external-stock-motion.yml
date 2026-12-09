@@ -1,4 +1,4 @@
-name: American Empire — Scene 02 external stock motion
+name: American Empire — Scene 02 external stock motion recovery
 on:
   workflow_dispatch:
   push:
@@ -14,16 +14,17 @@ env:
   HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
   HF_HUB_DISABLE_TELEMETRY: '1'
   HF_HUB_DISABLE_XET: '1'
+  GODRENDER_WAN_PROFILE: stock-recovery
   GODRENDER_PROJECT_DIR: projects/american-empire-scene02-new-edit
 jobs:
   motion:
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 75
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix:
-        task: [stock-11, stock-12, stock-13, stock-14, stock-20]
+        task: [stock-11, stock-14]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -68,7 +69,7 @@ jobs:
         run: python projects/american-empire-scene02-new-edit/external_stock_motion.py --task "$TASK" --out "$RUNNER_TEMP/motion"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ae-s2-external-motion-${{ matrix.task }}
+          name: ae-s2-external-motion-recovery-${{ matrix.task }}
           path: ${{ runner.temp }}/motion/
           retention-days: 7
           if-no-files-found: error
