@@ -1,3 +1,3 @@
-# Scene 02 — original voices synthesized
+# Scene 02 — audio-only final assembly
 
-All 15 original-settings recordings rendered and receipts verified from runs 48244973658 (Claire) and 48245626755 (Daniel recovery). Six existing lines match the previous archive exactly. Audio assembly lock binds both source runs, all cue hashes, original score/FX and approved picture. Dialogue mastering submitted to GitHub; native stem mixer, original room/phone EQ and natural speaking speed. Final private soundtrack/mux code prepared; private score and FX archive must be staged through authorized private execution, not published to public Actions. No image renders, no voice cloning, no Scene 03. Audition pending.
+Fifteen original settings voice recordings complete. Reuse existing Nordic B03 authenticated Drive transport (GDRIVE_SERVICE_ACCOUNT_JSON or existing GDRIVE OAuth secrets) for immutable original score and archive; exact byte size and hashes verified before mix. Final assembly submitted; no source images, video re-encoding, voice cloning, or original score/FX publication as separate artifacts. Final review export only; no creative approval claimed. Scene 03 on hold.
