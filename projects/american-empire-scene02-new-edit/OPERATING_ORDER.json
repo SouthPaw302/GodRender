@@ -29,20 +29,10 @@
     "timeline_locked": false
   },
   "refinement_scope": {
-    "active": true,
-    "goal": "Restore cinematic pacing and stable native camera movement",
-    "allowed_changes": [
-      "native camera curves and framing within source bounds",
-      "restore original shot cadence",
-      "proof-gated native rerender"
-    ],
-    "forbidden_changes": [
-      "rapid stock inserts",
-      "rejected WAN/RIFE media",
-      "source artwork replacement",
-      "audio or subtitle changes",
-      "Scene 03 or main changes"
-    ],
+    "active": false,
+    "goal": null,
+    "allowed_changes": [],
+    "forbidden_changes": [],
     "restart_authorized": false
   },
   "recut_scope": {
@@ -83,5 +73,21 @@
     "mmaudio": "noncommercial_evaluation",
     "flux-edit-cpu": "noncommercial_evaluation"
   },
-  "project_animation_policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json"
+  "project_animation_policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json",
+  "candidate_revision_scope": {
+    "goal": "Restore cinematic pacing and stable native camera movement",
+    "allowed_changes": [
+      "native camera curves and framing within source bounds",
+      "restore original shot cadence",
+      "proof-gated native rerender"
+    ],
+    "forbidden_changes": [
+      "rapid stock inserts",
+      "rejected WAN/RIFE media",
+      "source artwork replacement",
+      "audio or subtitle changes",
+      "Scene 03 or main changes"
+    ],
+    "reason": "Prior review explicitly rejected; no accepted baseline. Render an unaccepted storyboard-locked candidate without promoting any source or master."
+  }
 }

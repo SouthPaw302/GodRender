@@ -2,7 +2,7 @@ name: American Empire — Scene 02 stable native recut
 on:
   push:
     branches: [song/american-empire-scene02-new-edit]
-    paths: ['.github/workflows/ae-scene02-stable-recut.yml']
+    paths: ['.github/workflows/ae-scene02-stable-recut.yml', 'projects/american-empire-scene02-new-edit/OPERATING_ORDER.json']
 permissions:
   contents: read
   actions: read
