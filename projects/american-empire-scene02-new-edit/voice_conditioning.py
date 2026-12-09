@@ -7,6 +7,7 @@ import torch
 import torchaudio
 from huggingface_hub import snapshot_download
 from qwen_tts import Qwen3TTSModel
+from speechbrain.inference.speaker import SpeakerRecognition
 
 ROOT=Path("projects/american-empire-scene02-new-edit")
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -45,15 +46,30 @@ def main():
         c=cfg["characters"][name];ids=c["conditioning"]
         x=np.concatenate([v for i,id in enumerate(ids) for v in ([np.zeros(3600,dtype=np.float32),refs[id]] if i else [refs[id]])])
         return (x,24000)," ".join(cfg["reference_clips"][id]["text"] for id in ids)
+    gate=cfg["technical_gate"]
+    verifier_path=Path(snapshot_download(gate["verifier"],revision=gate["verifier_revision"],token=False,allow_patterns=["*.yaml","*.ckpt","*.txt"]))
+    assert verifier_path.name.startswith(gate["verifier_revision"])
+    verifier=SpeakerRecognition.from_hparams(source=str(verifier_path),savedir=os.path.join(os.environ["RUNNER_TEMP"],"ecapa-verifier"),overrides={"pretrained_path":str(verifier_path)},run_opts={"device":"cpu"})
     def embedding(audio):
-        return model.create_voice_clone_prompt(ref_audio=audio,x_vector_only_mode=True)[0].ref_spk_embedding
+        x,sr=audio
+        signal=torch.as_tensor(x,dtype=torch.float32)
+        if sr!=16000:signal=torchaudio.functional.resample(signal,sr,16000)
+        with torch.inference_mode():
+            return verifier.encode_batch(signal[None,:]).flatten()
+    # Compare individual takes, not just concatenated reference embeddings.
+    individual={id:embedding((x,24000)) for id,x in refs.items()}
+    print(json.dumps({"verifier_revision":verifier_path.name,"original_pairwise_cosines":{i:{j:cosine(v,w) for j,w in individual.items()} for i,v in individual.items()}},indent=2))
     other="Daniel" if a.speaker=="Claire" else "Claire"
     ref,text=reference(a.speaker);otherref,_=reference(other)
     own=embedding(ref);opposite=embedding(otherref)
     hold=embedding((refs[cfg["characters"][a.speaker]["held_out"]],24000))
     baseline=cosine(own,hold);cross=cosine(own,opposite)
     gate=cfg["technical_gate"]
-    assert baseline>cross,("original speaker separation failed",baseline,cross)
+    held_cross=cosine(hold,opposite)
+    a.out.mkdir(parents=True,exist_ok=False)
+    calibration={"speaker":a.speaker,"verifier_revision":verifier_path.name,"original_heldout_cosine":baseline,"original_cross_cosine":cross,"heldout_other_cosine":held_cross,"pairwise":{i:{j:cosine(v,w) for j,w in individual.items()} for i,v in individual.items()}}
+    save(a.out/"calibration.json",calibration)
+    assert baseline>=gate["minimum_cosine"] and baseline-held_cross>=gate["minimum_cross_speaker_margin"],("original speaker separation failed",calibration)
     prompt=model.create_voice_clone_prompt(ref_audio=ref,ref_text=text,x_vector_only_mode=False)
     selected=[x for x in dialogue if x["speaker"]==a.speaker]
     if a.phase=="proof":
@@ -61,8 +77,7 @@ def main():
     else:
         assert a.proof is not None
         proof=json.loads(a.proof.read_text())
-        assert proof["speaker"]==a.speaker and proof["model_revision"]==cfg["revision"] and proof["source_commit"]==os.environ["GITHUB_SHA"] and proof["run_id"]==int(os.environ["GITHUB_RUN_ID"]) and proof["technical_pass"] is True
-    a.out.mkdir(parents=True,exist_ok=False)
+        assert proof["speaker"]==a.speaker and proof["model_revision"]==cfg["revision"] and proof["source_commit"]==os.environ["GITHUB_SHA"] and proof["run_id"]==int(os.environ["GITHUB_RUN_ID"]) and proof["technical_pass"] is True and proof["verifier_revision"]==verifier_path.name
     rows=[]
     for cue in selected:
         torch.manual_seed(cfg["seed"])
@@ -71,11 +86,11 @@ def main():
         x=np.asarray(wavs[0],dtype=np.float32).reshape(-1)
         assert sr==24000 and np.isfinite(x).all() and .35<=len(x)/sr<=15 and np.max(np.abs(x))>.01
         v=embedding((x,sr));same=cosine(v,own);held=cosine(v,hold);different=cosine(v,opposite)
-        passed=same>=gate["minimum_cosine"] and same-different>=gate["minimum_cross_speaker_margin"] and held>different
+        passed=same>=gate["minimum_cosine"] and same-different>=gate["minimum_cross_speaker_margin"] and held>=gate["minimum_cosine"] and held-different>=gate["minimum_cross_speaker_margin"]
         f=a.out/(cue["id"]+".wav")
         sf.write(f,np.clip(x,-.98,.98),sr,subtype="PCM_16")
         rows.append({"id":cue["id"],"text":cue["text"],"sha256":sha(f),"seconds":len(x)/sr,"slot_seconds":cue["end"]-cue["start"],"needs_timing_review":len(x)/sr>cue["end"]-cue["start"],"own_cosine":same,"heldout_cosine":held,"other_cosine":different,"technical_pass":passed})
-    receipt={"schema":"godrender.ae.voice-reference-receipt.v1","speaker":a.speaker,"phase":a.phase,"source_commit":os.environ["GITHUB_SHA"],"run_id":int(os.environ["GITHUB_RUN_ID"]),"model":cfg["model"],"model_revision":cfg["revision"],"reference_source_run":cfg["source_run"],"reference_hashes":{i:cfg["reference_clips"][i]["sha256"] for i in cfg["characters"][a.speaker]["conditioning"]},"original_heldout_cosine":baseline,"original_cross_cosine":cross,"picture_sha256":lock["sha256"],"technical_pass":all(r["technical_pass"] for r in rows),"creative_approval":False,"rows":rows}
+    receipt={"schema":"godrender.ae.voice-reference-receipt.v1","speaker":a.speaker,"phase":a.phase,"source_commit":os.environ["GITHUB_SHA"],"run_id":int(os.environ["GITHUB_RUN_ID"]),"model":cfg["model"],"model_revision":cfg["revision"],"reference_source_run":cfg["source_run"],"reference_hashes":{i:cfg["reference_clips"][i]["sha256"] for i in cfg["characters"][a.speaker]["conditioning"]},"original_heldout_cosine":baseline,"original_cross_cosine":cross,"picture_sha256":lock["sha256"],"verifier_revision":verifier_path.name,"calibration":calibration,"technical_pass":all(r["technical_pass"] for r in rows),"creative_approval":False,"rows":rows}
     save(a.out/"receipt.json",receipt);print(json.dumps(receipt,indent=2))
     assert receipt["technical_pass"],"speaker similarity screen failed; do not use these candidates"
 if __name__=="__main__":main()

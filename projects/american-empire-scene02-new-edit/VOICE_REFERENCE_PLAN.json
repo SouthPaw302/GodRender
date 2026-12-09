@@ -64,9 +64,13 @@
     }
   },
   "technical_gate": {
-    "minimum_cosine": 0.65,
-    "minimum_cross_speaker_margin": 0.05,
-    "description": "Provisional same-model speaker-embedding screening, not independent identity verification or creative approval."
+    "verifier": "speechbrain/spkrec-ecapa-voxceleb",
+    "verifier_revision": "0f99f2d",
+    "minimum_cosine": 0.45,
+    "minimum_cross_speaker_margin": 0.1,
+    "description": "Independent ECAPA embeddings; original held-out take must score at least 0.45 and exceed opposite reference by 0.10 before synthesizing. Every candidate must meet the same separation and match held-out take at >=0.45. Project-local conservative provisional screening, not human approval."
   },
-  "approval": "Human audition required; no automatic acceptance; no substitute voices."
+  "approval": "Human audition required; no automatic acceptance; no substitute voices.",
+  "previous_failed_run": 48236261954,
+  "previous_failure": "Qwen internal conditioning embedding failed original Claire cross-speaker calibration; Daniel candidate margin 0.045 below 0.05. No relaxation of prior gate; replace unsuitable verifier with independent ECAPA and recalibrate on original voices."
 }
