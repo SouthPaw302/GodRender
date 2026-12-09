@@ -1,0 +1,156 @@
+{
+  "schema": "godrender.ae.scene02.dialogue-revision.v1",
+  "status": "script_ready_voice_generation_pending",
+  "picture_lock": "PICTURE_LOCK.json",
+  "voice_authority": "VOICE_CONTINUITY.json",
+  "duration": 96,
+  "original_cues_preserved": 6,
+  "new_cues": 9,
+  "total_cues": 15,
+  "dialogue": [
+    {
+      "id": "X01",
+      "start": 12.5,
+      "end": 15.3,
+      "speaker": "Claire",
+      "text": "Daniel, the lights just changed.",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "X02",
+      "start": 17,
+      "end": 18.8,
+      "speaker": "Daniel",
+      "text": "Don't touch anything.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "X03",
+      "start": 21,
+      "end": 23.8,
+      "speaker": "Claire",
+      "text": "I haven't. It's doing it on its own.",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "X04",
+      "start": 28,
+      "end": 30.4,
+      "speaker": "Daniel",
+      "text": "Are the screens still on?",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "X05",
+      "start": 35,
+      "end": 37.4,
+      "speaker": "Claire",
+      "text": "Yes. Even across the street.",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "X06",
+      "start": 39.5,
+      "end": 42,
+      "speaker": "Daniel",
+      "text": "Stay where you can see them.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "X07",
+      "start": 46,
+      "end": 48.5,
+      "speaker": "Claire",
+      "text": "They're changing together.",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "D01",
+      "start": 57,
+      "end": 59.7,
+      "speaker": "Claire",
+      "text": "Daniel... what is happening?",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "D02",
+      "start": 60,
+      "end": 61.5,
+      "speaker": "Daniel",
+      "text": "Look at the city.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "D03",
+      "start": 63,
+      "end": 67.5,
+      "speaker": "Daniel",
+      "text": "Those systems aren't failing. They're changing authority.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "D04",
+      "start": 68,
+      "end": 69.3,
+      "speaker": "Claire",
+      "text": "To who?",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "D05",
+      "start": 73,
+      "end": 75.3,
+      "speaker": "Daniel",
+      "text": "The people who were waiting.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "X08",
+      "start": 78,
+      "end": 80.4,
+      "speaker": "Claire",
+      "text": "You knew this could happen?",
+      "voice_reference": "claire",
+      "delivery": "natural, restrained fear, room perspective"
+    },
+    {
+      "id": "X09",
+      "start": 81,
+      "end": 83,
+      "speaker": "Daniel",
+      "text": "Not this fast.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    },
+    {
+      "id": "D06",
+      "start": 85.8,
+      "end": 88,
+      "speaker": "Daniel",
+      "text": "Claire. You need to move.",
+      "voice_reference": "daniel",
+      "delivery": "controlled urgency, original telephone perspective"
+    }
+  ],
+  "requirements": [
+    "No voice substitutions",
+    "No cue spill beyond slot; no pitch shift to force fit",
+    "Preserve first 96s original score, adjust dialogue ducking only",
+    "Retain storm and FX beds",
+    "Update captions to match approved new words",
+    "Mux by copying original video packets"
+  ],
+  "creative_approval": false
+}

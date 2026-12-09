@@ -1,0 +1,27 @@
+{
+  "schema": "godrender.ae.voice-continuity.v1",
+  "status": "original_references_byte_verified_synthesis_pending",
+  "authority": "User requires exact Episode 01 voices for both characters; no substitution",
+  "source": {
+    "archive_sha256": "94aedb8de27984b53cac29bb8b22c1d02f1dc805437b388ce9cbdaf8c72ee4c4"
+  },
+  "voices": {
+    "claire": {
+      "member": "claire.flac",
+      "sha256": "e3c1a772e97f8fc63d31ecb90bf363428226613e962b3673a5e5026944d2bac1"
+    },
+    "daniel": {
+      "member": "daniel.flac",
+      "sha256": "9218f6c581f5749341d6a0255bd2fd58878e87b1da8b446621262933ce06b27f"
+    }
+  },
+  "rules": [
+    "Preserve original actor identity throughout series",
+    "No preset or unconditioned synthesis",
+    "Require reference-conditioned backend and speaker-specific proof against original stem",
+    "Separate telephone processing from speaker identity; match Episode 01 EQ",
+    "Private references never stored in public repository",
+    "No final audio claim until voice and full mix audition"
+  ],
+  "blocker": "Existing Qwen CustomVoice runner hardcodes Ryan, and existing stock Fish outputs do not establish original reference conditioning. Private runner input staging and qualified reference-conditioned backend required."
+}

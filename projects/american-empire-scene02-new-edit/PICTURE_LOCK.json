@@ -1,0 +1,17 @@
+{
+  "schema": "godrender.ae.picture-lock.v1",
+  "director_picture_accepted": true,
+  "director_audio_accepted": false,
+  "run_id": 48226685741,
+  "artifact_id": 16247194530,
+  "source_commit": "fb0b6af9a2ec03f9c497289c20499c6a4fc9fef3",
+  "movie": "AE_Scene02_CINEMATOGRAPHY_CANDIDATE.mp4",
+  "sha256": "80de531aa9bb2d72031c86beb9176ab2826ca57c3c926e4e4d23536283f6e923",
+  "frames": 2304,
+  "fps": 24,
+  "width": 1600,
+  "height": 900,
+  "duration": 96,
+  "scope": "picture only",
+  "preserve_video_packets": true
+}

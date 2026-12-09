@@ -14,10 +14,10 @@
     ]
   },
   "accepted_baseline": {
-    "status": "none",
-    "file_or_locator": null,
-    "sha256": null,
-    "user_acceptance_statement": null
+    "status": "accepted",
+    "file_or_locator": "https://github.com/SouthPaw302/GodRender/actions/runs/48226685741/artifacts/16247194530",
+    "sha256": "80de531aa9bb2d72031c86beb9176ab2826ca57c3c926e4e4d23536283f6e923",
+    "user_acceptance_statement": "That is a pass. (Director approval applies to the stable native picture only; dialogue and final audiovisual acceptance remain pending.)"
   },
   "accepted_source_library": {
     "status": "none",
@@ -29,10 +29,21 @@
     "timeline_locked": false
   },
   "refinement_scope": {
-    "active": false,
-    "goal": null,
-    "allowed_changes": [],
-    "forbidden_changes": [],
+    "active": true,
+    "goal": "Audio-only refinement: same Episode 01 voices and expanded natural conversation",
+    "allowed_changes": [
+      "new dialogue words and timing within locked 96-second picture",
+      "voice reference conditioning with verified Episode 01 stems",
+      "dialogue EQ, score ducking and caption updates",
+      "lossless video packet copy into audio review export"
+    ],
+    "forbidden_changes": [
+      "picture re-render, crop, camera movement, cuts or timing changes",
+      "new cast, generic voice presets, unverified voices",
+      "changing original score composition or replacing approved sound effects",
+      "publishing private voice reference media",
+      "Scene 03 and main changes"
+    ],
     "restart_authorized": false
   },
   "recut_scope": {
@@ -42,8 +53,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Director rejected final review: transitions too fast and shaky. Rerender in the GodRender repository stack on GitHub CPU runners; no sandbox production. Retain original artwork, score, 96-second timeline; Scene 03 hold.",
-  "exact_next_action": "Run native Godot proofs A01 A05 A06, measure camera stability, then render remaining native shots and assemble only original 12 shot holds. No creative acceptance without director review.",
+  "current_user_direction": "Director approved stable picture. Use Claire and phone caller Daniel's exact original Episode 01 voices, no invented voices; add more conversation.",
+  "exact_next_action": "Verify and privately stage original voice references; qualify reference-conditioned repository audio backend on a short proof with both voices. Only then synthesize expanded dialogue, mix, caption, packet-copy approved picture and submit audio review.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
