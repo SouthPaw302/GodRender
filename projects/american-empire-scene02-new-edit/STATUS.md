@@ -1,5 +1,3 @@
-# Scene 02 — picture accepted, dialogue revision
+# Scene 02 — approved picture; original voice conditioning
 
-Director passed native picture from run 48226685741. Twelve shots, 2304 frames, camera QC all passed. Exact MP4 SHA-256 verified against runner receipt and locked in PICTURE_LOCK.json. No further picture changes authorized.
-
-Original Episode 01 Claire and Daniel FLAC stems recovered; archive and both stems match Episode 01 receipt. VOICE_CONTINUITY.json records hashes and prohibits substitute voices. DIALOGUE_REVISION.json expands 6 original cues to 15 without changing the picture clock. Private reference media are not committed. Existing preset voice pipeline does not meet reference conditioning requirement. Voice proof, expanded dialogue render, audio mix and review pending; do not substitute or claim completion. Scene 03 on hold.
+Picture accepted and locked to run 48226685741 (no rerender). Original Episode 01 archive and individual raw dialogue hashes traced to run 47977933642. Claire originated from Fish S2 speaker 0 seed 42; Daniel from Qwen CustomVoice Ryan seed 42. Voice reference proof uses original dry takes, transcriptions and Qwen3-TTS Base CPU, pinned model revision. Technical speaker-embedding screen compares held-out original takes and the other speaker; only successful proofs admit expanded dialogue candidates. No claim of creative voice match before audition. Sound mixing and mux pending. Scene 03 on hold.

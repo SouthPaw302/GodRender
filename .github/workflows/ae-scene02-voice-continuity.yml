@@ -1,0 +1,170 @@
+name: American Empire — Scene 02 original voice conditioning
+on:
+  push:
+    branches: [song/american-empire-scene02-new-edit]
+    paths: ['.github/workflows/ae-scene02-voice-continuity.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_XET: '1'
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        speaker: [Claire, Daniel]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native project boot and integrity
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/american-empire-scene02-new-edit | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER OS BOOTSTRAP: PASS' "$RUNNER_TEMP/boot.log"
+      - name: Install pinned CPU voice runtime
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1
+          printf '%s\n' 'torch==2.9.1+cpu' 'torchvision==0.24.1+cpu' 'torchaudio==2.9.1+cpu' > "$RUNNER_TEMP/cpu-constraints.txt"
+          python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" numpy==1.26.4 qwen-tts==0.1.1 transformers==4.57.3 accelerate==1.12.0 soundfile==0.13.1 huggingface-hub==0.36.0
+          python -m pip check
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C02-933f6e267a255dccb77570b9337c68d8
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C02
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C04-afcb672f0fae220650922f32703170ab
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C04
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C06-6711085ed44e2aceffd72f6069ac7811
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C06
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C03-799c033257c463c92b7128dde927c6dd
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C03
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C07-504ead4d0c0805fd478bed124a7501cb
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C07
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C08-d18e9cc46c04a0d311e3bd99591a67e8
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C08
+      - name: Condition on original Episode 01 dry takes and screen speaker similarity
+        run: python projects/american-empire-scene02-new-edit/voice_conditioning.py --speaker "${{ matrix.speaker }}" --refs "$RUNNER_TEMP/voice-refs" --out "$RUNNER_TEMP/voice-output" --phase proof
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ae-s2-voice-proof-${{ matrix.speaker }}
+          path: ${{ runner.temp }}/voice-output/
+          retention-days: 7
+          if-no-files-found: warn
+  generate:
+    needs: proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        speaker: [Claire, Daniel]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native project boot and integrity
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/american-empire-scene02-new-edit | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER OS BOOTSTRAP: PASS' "$RUNNER_TEMP/boot.log"
+      - name: Install pinned CPU voice runtime
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1 torchaudio==2.9.1
+          printf '%s\n' 'torch==2.9.1+cpu' 'torchvision==0.24.1+cpu' 'torchaudio==2.9.1+cpu' > "$RUNNER_TEMP/cpu-constraints.txt"
+          python -m pip install -c "$RUNNER_TEMP/cpu-constraints.txt" numpy==1.26.4 qwen-tts==0.1.1 transformers==4.57.3 accelerate==1.12.0 soundfile==0.13.1 huggingface-hub==0.36.0
+          python -m pip check
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C02-933f6e267a255dccb77570b9337c68d8
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C02
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C04-afcb672f0fae220650922f32703170ab
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C04
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C06-6711085ed44e2aceffd72f6069ac7811
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C06
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C03-799c033257c463c92b7128dde927c6dd
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C03
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C07-504ead4d0c0805fd478bed124a7501cb
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C07
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene01-dialogue-C08-d18e9cc46c04a0d311e3bd99591a67e8
+          run-id: 47977933642
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/voice-refs/C08
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-s2-voice-proof-${{ matrix.speaker }}
+          path: ${{ runner.temp }}/voice-proof
+      - name: Generate expanded dialogue with same verified reference conditioning
+        run: python projects/american-empire-scene02-new-edit/voice_conditioning.py --speaker "${{ matrix.speaker }}" --refs "$RUNNER_TEMP/voice-refs" --out "$RUNNER_TEMP/voice-output" --phase generate --proof "$RUNNER_TEMP/voice-proof/receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ae-s2-voice-dialogue-${{ matrix.speaker }}
+          path: ${{ runner.temp }}/voice-output/
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,6 +1,6 @@
 {
   "schema": "godrender.ae.voice-continuity.v1",
-  "status": "original_references_byte_verified_synthesis_pending",
+  "status": "reference_conditioned_proof_workflow_submitted",
   "authority": "User requires exact Episode 01 voices for both characters; no substitution",
   "source": {
     "archive_sha256": "94aedb8de27984b53cac29bb8b22c1d02f1dc805437b388ce9cbdaf8c72ee4c4"
@@ -23,5 +23,10 @@
     "Private references never stored in public repository",
     "No final audio claim until voice and full mix audition"
   ],
-  "blocker": "Existing Qwen CustomVoice runner hardcodes Ryan, and existing stock Fish outputs do not establish original reference conditioning. Private runner input staging and qualified reference-conditioned backend required."
+  "blocker": "Reference-conditioned candidates require successful technical proof and human audition; no final mix before approval.",
+  "original_synthesis": {
+    "Claire": "fish-s2 speaker 0 seed 42",
+    "Daniel": "qwen-tts-1.7b Ryan seed 42"
+  },
+  "reference_plan": "VOICE_REFERENCE_PLAN.json"
 }

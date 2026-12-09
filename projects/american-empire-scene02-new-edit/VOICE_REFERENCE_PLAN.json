@@ -1,0 +1,72 @@
+{
+  "schema": "godrender.ae.reference-conditioned-voice.v1",
+  "source_run": 47977933642,
+  "source_commit": "9888c18e5c2d0ad3ec54ff399d9fe805e1b87e4b",
+  "model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "revision": "66a960d7f823df409e44137959e090203d85eb56",
+  "seed": 42,
+  "reference_clips": {
+    "C02": {
+      "speaker": "Claire",
+      "artifact": "ae-scene01-dialogue-C02-933f6e267a255dccb77570b9337c68d8",
+      "sha256": "df9d7aaab20581d8a343354f560e6be2bdb83f81e66065e633ac710e9457f427",
+      "text": "Daniel?"
+    },
+    "C04": {
+      "speaker": "Claire",
+      "artifact": "ae-scene01-dialogue-C04-afcb672f0fae220650922f32703170ab",
+      "sha256": "d8541fcd488af8b039fb4a57d57b501574b75c821a49223580b6d9d4125ddf5a",
+      "text": "That conspiracy theory?"
+    },
+    "C06": {
+      "speaker": "Claire",
+      "artifact": "ae-scene01-dialogue-C06-6711085ed44e2aceffd72f6069ac7811",
+      "sha256": "4ab896736a8f7eefac7af7dc94ec5c12492e542c703d1ab7d6cc22702a962126",
+      "text": "About what?"
+    },
+    "C03": {
+      "speaker": "Daniel",
+      "artifact": "ae-scene01-dialogue-C03-799c033257c463c92b7128dde927c6dd",
+      "sha256": "7635be82352275f67ebe5b01ad684a75d9cce5784f3ad581accd31b86ed855df",
+      "text": "You remember what I told you about continuity government?"
+    },
+    "C07": {
+      "speaker": "Daniel",
+      "artifact": "ae-scene01-dialogue-C07-504ead4d0c0805fd478bed124a7501cb",
+      "sha256": "de225e06a354c741b8a0693c69546e7be9e2718f6fd2ca891c27468d3087579d",
+      "text": "It's not the government that survives the collapse."
+    },
+    "C08": {
+      "speaker": "Daniel",
+      "artifact": "ae-scene01-dialogue-C08-d18e9cc46c04a0d311e3bd99591a67e8",
+      "sha256": "b2d8370f56bba1c6b465a55c0af4c68d7c2aadb599d400a08b7430e93403267f",
+      "text": "It's the government that was waiting for it."
+    }
+  },
+  "characters": {
+    "Claire": {
+      "conditioning": [
+        "C02",
+        "C04"
+      ],
+      "held_out": "C06",
+      "proof": "X01",
+      "original_synthesis": "fish-s2 speaker 0 seed 42"
+    },
+    "Daniel": {
+      "conditioning": [
+        "C03",
+        "C07"
+      ],
+      "held_out": "C08",
+      "proof": "X02",
+      "original_synthesis": "qwen-tts-1.7b Ryan seed 42"
+    }
+  },
+  "technical_gate": {
+    "minimum_cosine": 0.65,
+    "minimum_cross_speaker_margin": 0.05,
+    "description": "Provisional same-model speaker-embedding screening, not independent identity verification or creative approval."
+  },
+  "approval": "Human audition required; no automatic acceptance; no substitute voices."
+}
