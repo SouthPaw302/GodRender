@@ -1,0 +1,45 @@
+{
+  "schema": "godrender.scene02.audio-assembly.v1",
+  "picture_run": 48226685741,
+  "picture_artifact": 16247194530,
+  "picture_sha256": "80de531aa9bb2d72031c86beb9176ab2826ca57c3c926e4e4d23536283f6e923",
+  "duration": 96,
+  "fps": 24,
+  "source_runs": {
+    "Claire": {
+      "run": 48244973658,
+      "artifact": 16256904945,
+      "commit": "a7edc326e0d2379ade67a3816e6f5e260fd20e75"
+    },
+    "Daniel": {
+      "run": 48245626755,
+      "artifact": 16256553262,
+      "commit": "bc343702044203062cf405858591b488815d175e"
+    }
+  },
+  "dialogue_sha256": {
+    "X01": "b6bd33adfa6abcd9f18a1ecfd5508a46c929bd7864e8f8340f73704a8a88fe0c",
+    "X02": "7a12660d9da3d7436af84e5d71f888b0ec913f9c09bf7406867675c46ae9881a",
+    "X03": "27be0319dfc0c12f280c573447ec485dc2eaee37ec6534ad5d9d4fca3abcceda",
+    "X04": "c0cdbe7c025a2c503ae437a82d62393d9286402b452e69f2252698715cc8a5b8",
+    "X05": "f4cec6e8647af6cd7d2da5c4fc818f1901eb20aaed0ecaf9bc6c5ca0aa676b83",
+    "X06": "a2b767cb8dfcdf0409eedf11e1ee65ef934074d1a7750bf9e9ca2053671e6f24",
+    "X07": "491e3511766910159270d1048eb8b612a4c2f941e5e7cceaa7582c4fd0733290",
+    "D01": "c6bf2be0685f7d558c6f8378c2b336c69a1a44a395c4c23bcd63cd4de4ab1f88",
+    "D02": "59f619fbd0552a46ebb0a5b70f450297dda107c40bf0e0bc29fc551d70606349",
+    "D03": "1b973a65af374de78835158c80ea3ff57266e001b2c6069542c4a94ac44ae69b",
+    "D04": "dc373d1372cd766ee371fb22b5389af9f94abb08c1bac54701a9dc63e9896ecb",
+    "D05": "cbc84a9c9c6d94e2991f9fd9495677c02c953e391f101a94ff2ab85873984c35",
+    "X08": "8afad4d6638936aeb77ea08fecc5ae392d36565d5d59317f703fc875c13375e3",
+    "X09": "a3146e68a9663fe5f70e9c8cb6a6e94d6d9052e55cd8288ee59235dcd13ffec4",
+    "D06": "b64122c9f199d1d6d3a736e3510e41302a2a8db1dbe7bf44765707219f6a475f"
+  },
+  "score_sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+  "archive_sha256": "f3bbdaf347e9a7e516e60ae07bbda7d966e25fcdd1b91be928d6df924d0d3b79",
+  "fx_sha256": {
+    "Rain_Ambience.wav": "3ebedabbb027c8386150f190cd99c57e49d398f6c0ea6f64624f20cceeab0a79",
+    "Sound_Effects.wav": "507c45f96597ccf32531dbc1de1891eece6b7f99c24b5adf170b0242a02c2b6e"
+  },
+  "creative_approval": false,
+  "private_source_policy": "Do not publish original score or archived buses; final mastering requires authorized private staging."
+}

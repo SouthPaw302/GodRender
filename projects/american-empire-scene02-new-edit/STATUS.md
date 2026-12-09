@@ -1,5 +1,3 @@
-# Scene 02 — original voice settings restored
+# Scene 02 — original voices synthesized
 
-Project-wide VOICE_SETTINGS.json locks exact Episode 01 synthesis settings. User rejects cloning; prior reference-conditioned candidates superseded and prohibited. Fifteen dialogue cues submitted via original specialist functions, pinned model weights and original runtime settings. Picture and score/FX locked. Audition and final mix pending. Scene 03 on hold.
-
-Phone voice recovery: run 48244973658 generated X02 with original Qwen settings, then failed reinitializing PyTorch interop threads for the next line. Recovery isolates each cue in a fresh process, preserving exact original specialist scripts and model settings. Claire's existing worker remains untouched. No reference conditioning; no picture change.
+All 15 original-settings recordings rendered and receipts verified from runs 48244973658 (Claire) and 48245626755 (Daniel recovery). Six existing lines match the previous archive exactly. Audio assembly lock binds both source runs, all cue hashes, original score/FX and approved picture. Dialogue mastering submitted to GitHub; native stem mixer, original room/phone EQ and natural speaking speed. Final private soundtrack/mux code prepared; private score and FX archive must be staged through authorized private execution, not published to public Actions. No image renders, no voice cloning, no Scene 03. Audition pending.
