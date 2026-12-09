@@ -1,0 +1,39 @@
+{
+  "status": "technical_av_pass_creative_review_pending",
+  "picture_run": 48226685741,
+  "picture_artifact": 16247194530,
+  "dialogue_run": 48249476332,
+  "dialogue_artifact": 16258478361,
+  "assembly": "Private native stem_mix.py and FFmpeg packet-copy mux using GitHub runner-rendered picture and dialogue; uploaded source score/FX verified. Public final workflow 48250286620 failed on missing Drive auth, not used.",
+  "picture_sha256": "80de531aa9bb2d72031c86beb9176ab2826ca57c3c926e4e4d23536283f6e923",
+  "score_sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+  "archive_sha256": "f3bbdaf347e9a7e516e60ae07bbda7d966e25fcdd1b91be928d6df924d0d3b79",
+  "dialogue_sha256": "8b0ac50e9addb61f2cd5a20bf304d2650a51da699f9ea0ebcac110d35d892765",
+  "video_packet_sha256": "e80fe480eca457e5efe9244683c46c3a3447be12e01047449f786601fbcf78db",
+  "video_packets_preserved": true,
+  "full_decode_pass": true,
+  "duration": 96,
+  "frames": 2304,
+  "fps": 24,
+  "dimensions": [
+    1600,
+    900
+  ],
+  "mix_peak_dbfs": -2,
+  "aac_peak_dbfs": -2.01331437042715,
+  "common_gain_db": -0.24906485605898562,
+  "final_sha256": "cc8ba5529365bf521d933b53af4f6648aa27334dd5671b9304a2c13670a463e0",
+  "final_bytes": 105691823,
+  "drive_review": {
+    "sha256": "911a7cf418d83450c7893f9212ba06b8f94ac927a540ff66dda975bbfd873996",
+    "bytes": 104187354,
+    "audio_kbps": 192,
+    "video_packets_preserved": true,
+    "full_decode_pass": true,
+    "drive_id": "1c2sjXwT50GMd5ZqpzPTXc60GPgi9XRZs",
+    "drive_hash_verified": true,
+    "private": true
+  },
+  "creative_approval": false,
+  "scene03": "hold"
+}
