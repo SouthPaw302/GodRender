@@ -1,0 +1,74 @@
+{
+  "additional_sources": [
+    {
+      "id": "stock-01",
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_01_phone_reading.png",
+      "sha256": "ff0e10f11975d0028a27ae58a42ca9860ddc98e292184b133d61553042da4da4",
+      "bytes": 2288068
+    },
+    {
+      "id": "stock-08",
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_08_blue_light.png",
+      "sha256": "c81a9b01c2c05af4ecd921ecefd5daf4f1dec9f478b29f7bdc5c7120ba476d34",
+      "bytes": 2292834
+    },
+    {
+      "id": "stock-17",
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_17_table_low_angle.png",
+      "sha256": "fbb17304f286e5c77c2d20764d5515ecfe3106ebae807bc6f1150eb984f07ba9",
+      "bytes": 2479346
+    }
+  ],
+  "inserts": [
+    {
+      "id": "stock-14",
+      "start": 24,
+      "end": 60,
+      "shot": "S01"
+    },
+    {
+      "id": "stock-01",
+      "start": 72,
+      "end": 120,
+      "shot": "S01",
+      "crop": "1040:584:80:0"
+    },
+    {
+      "id": "stock-20",
+      "start": 128,
+      "end": 164,
+      "shot": "S01"
+    },
+    {
+      "id": "stock-12",
+      "start": 816,
+      "end": 864,
+      "shot": "S05"
+    },
+    {
+      "id": "stock-11",
+      "start": 1464,
+      "end": 1500,
+      "shot": "S07",
+      "crop": "960:540:125:0"
+    },
+    {
+      "id": "stock-13",
+      "start": 1800,
+      "end": 1848,
+      "shot": "S09"
+    },
+    {
+      "id": "stock-17",
+      "start": 1896,
+      "end": 1932,
+      "shot": "S09"
+    },
+    {
+      "id": "stock-08",
+      "start": 1956,
+      "end": 1992,
+      "shot": "S09"
+    }
+  ]
+}

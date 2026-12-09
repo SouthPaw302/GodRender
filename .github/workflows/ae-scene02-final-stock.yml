@@ -1,0 +1,48 @@
+name: American Empire — Scene 02 final stock editorial render
+on:
+  workflow_dispatch:
+  push:
+    branches: [song/american-empire-scene02-new-edit]
+    paths: ['.github/workflows/ae-scene02-final-stock.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  GODRENDER_PROJECT_DIR: projects/american-empire-scene02-new-edit
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Verify native production guard
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "$GODRENDER_PROJECT_DIR" | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER OS BOOTSTRAP: PASS' "$RUNNER_TEMP/boot.log"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ae-scene02-cinematography-candidate
+          run-id: 48178365444
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native
+      - name: Render full 96-second stock editorial cut
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y ffmpeg; }
+          python projects/american-empire-scene02-new-edit/final_stock_edit.py --native "$RUNNER_TEMP/native/AE_Scene02_CINEMATOGRAPHY_CANDIDATE.mp4" --out "$RUNNER_TEMP/final"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-scene02-final-stock-picture
+          path: ${{ runner.temp }}/final/
+          retention-days: 7
+          if-no-files-found: error
