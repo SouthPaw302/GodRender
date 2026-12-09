@@ -1,0 +1,66 @@
+{
+  "schema": "godrender.scene02.stock-visual-review.v1",
+  "run_id": 48211754326,
+  "source_commit": "152d6de361460fd19e00915a735baa1a8301af5f",
+  "review_method": "Decoded source WAN and RIFE frames, compared frame 0,8,17,26 to conditioning crop. All WAN/RIFE/condition hashes match lineage; 27 frames at 24 fps per RIFE output.",
+  "creative_status": "rejected",
+  "human_director_approval": false,
+  "master_changed": false,
+  "scene03": "hold",
+  "findings": [
+    {
+      "id": "stock-11",
+      "artifact_id": 16242373975,
+      "reason": "Blue color collapse",
+      "raw_wan_last_frame_mean_abs_difference": 72.5,
+      "technical_pass": true,
+      "creative_pass": false
+    },
+    {
+      "id": "stock-12",
+      "artifact_id": 16242007399,
+      "reason": "Structural distortion",
+      "raw_wan_last_frame_mean_abs_difference": 41.7,
+      "technical_pass": true,
+      "creative_pass": false
+    },
+    {
+      "id": "stock-13",
+      "artifact_id": 16241029314,
+      "reason": "Loss of artwork detail",
+      "raw_wan_last_frame_mean_abs_difference": 41,
+      "technical_pass": true,
+      "creative_pass": false
+    },
+    {
+      "id": "stock-14",
+      "artifact_id": 16243285289,
+      "reason": "Severe color and form distortion",
+      "raw_wan_last_frame_mean_abs_difference": 46,
+      "technical_pass": true,
+      "creative_pass": false
+    },
+    {
+      "id": "stock-20",
+      "artifact_id": 16242299364,
+      "reason": "Character deformation",
+      "raw_wan_last_frame_mean_abs_difference": 46.1,
+      "technical_pass": true,
+      "creative_pass": false
+    }
+  ],
+  "recovery": {
+    "commit": "fea8b794b3731225b6caa7dc65d669580469b877",
+    "profile": {
+      "steps": 8,
+      "flow_shift": 8,
+      "cfg_scale": 1,
+      "sampler": "euler"
+    },
+    "controls": [
+      "stock-11",
+      "stock-14"
+    ],
+    "hypothesis": "Four-step shift-3 tiny profile is inadequate or mismatched for this input; root cause not isolated. No approval until visual QC."
+  }
+}
