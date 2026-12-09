@@ -74,12 +74,18 @@ def main():
         if sha(decoder)!=config["decoder"]["sha256"]:
             raise ValueError("Wan decoder hash verification failed")
         raw=scratch/"motion.mp4"
+        # Candidate-only controlled sampling experiment; preserve the existing tiny default.
+        profile=os.environ.get("GODRENDER_WAN_PROFILE","tiny")
+        profiles={"tiny":("4","3.0"),"stock-recovery":("8","8.0")}
+        if profile not in profiles:
+            raise ValueError("unregistered WAN sampling profile")
+        steps,shift=profiles[profile]
         command=[os.environ["WAN_CLI"],"-M","vid_gen","--diffusion-model",str(files[0]),
                  "--t5xxl",str(files[1]),"--taesd",str(decoder),"-i",str(condition),
-                 "-p",spec["prompt"],"-W","256","-H","256","--steps","4","--cfg-scale","1.0",
-                 "--sampling-method","euler","--flow-shift","3.0","--video-frames","9","--fps","8",
+                 "-p",spec["prompt"],"-W","256","-H","256","--steps",steps,"--cfg-scale","1.0",
+                 "--sampling-method","euler","--flow-shift",shift,"--video-frames","9","--fps","8",
                  "-s",str(spec["seed"]),"-t","4","--vae-tiling","-o",str(raw)]
-        subprocess.run(command,check=True,timeout=12*60)
+        subprocess.run(command,check=True,timeout=(30 if profile=="stock-recovery" else 12)*60)
         meta=motion_metadata(raw)
         out=Path(args.out)
         out.mkdir(parents=True,exist_ok=False)
@@ -91,6 +97,7 @@ def main():
             "model_revision":config["revision"],"source_sha256":digest,"condition_sha256":sha(condition),
             "condition_transform":"exif_transpose_center_crop_lanczos_256x256",
             "outputs":{MOTION_OUTPUT:sha(out/MOTION_OUTPUT)},"media":meta,
+            "sampling_profile":{"id":profile,"steps":int(steps),"flow_shift":float(shift),"cfg_scale":1.0,"sampler":"euler"},
             **{key:spec[key] for key in ("shot_id","generation_request_id","prompt","seed")},
         }
         (out/"receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
