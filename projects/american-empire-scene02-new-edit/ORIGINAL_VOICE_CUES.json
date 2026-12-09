@@ -1,0 +1,189 @@
+{
+  "schema": "godrender.scene02.audio-cues.v1",
+  "picture_sha256": "80de531aa9bb2d72031c86beb9176ab2826ca57c3c926e4e4d23536283f6e923",
+  "score_sha256": "8cf5f7996eada426f625eaf001b3de2d02327dec6dc7d6206d6cfd437a27a0a1",
+  "score_range_seconds": [
+    0,
+    96
+  ],
+  "duration": 96,
+  "fps": 24,
+  "dialogue_source": "DIALOGUE_REVISION.json and shared VOICE_SETTINGS.json",
+  "tasks": [
+    {
+      "id": "X01",
+      "start": 12.5,
+      "end": 15.3,
+      "speaker": "Claire",
+      "text": "Daniel, the lights just changed.",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X02",
+      "start": 17,
+      "end": 18.8,
+      "speaker": "Daniel",
+      "text": "Don't touch anything.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X03",
+      "start": 21,
+      "end": 23.8,
+      "speaker": "Claire",
+      "text": "I haven't. It's doing it on its own.",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X04",
+      "start": 28,
+      "end": 30.4,
+      "speaker": "Daniel",
+      "text": "Are the screens still on?",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X05",
+      "start": 35,
+      "end": 37.4,
+      "speaker": "Claire",
+      "text": "Yes. Even across the street.",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X06",
+      "start": 39.5,
+      "end": 42,
+      "speaker": "Daniel",
+      "text": "Stay where you can see them.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X07",
+      "start": 46,
+      "end": 48.5,
+      "speaker": "Claire",
+      "text": "They're changing together.",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D01",
+      "start": 57,
+      "end": 59.7,
+      "speaker": "Claire",
+      "text": "Daniel... what is happening?",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D02",
+      "start": 60,
+      "end": 61.5,
+      "speaker": "Daniel",
+      "text": "Look at the city.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D03",
+      "start": 63,
+      "end": 67.5,
+      "speaker": "Daniel",
+      "text": "Those systems aren't failing. They're changing authority.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D04",
+      "start": 68,
+      "end": 69.3,
+      "speaker": "Claire",
+      "text": "To who?",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D05",
+      "start": 73,
+      "end": 75.3,
+      "speaker": "Daniel",
+      "text": "The people who were waiting.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X08",
+      "start": 78,
+      "end": 80.4,
+      "speaker": "Claire",
+      "text": "You knew this could happen?",
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire",
+      "provider": "fish-s2",
+      "kind": "dialogue"
+    },
+    {
+      "id": "X09",
+      "start": 81,
+      "end": 83,
+      "speaker": "Daniel",
+      "text": "Not this fast.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    },
+    {
+      "id": "D06",
+      "start": 85.8,
+      "end": 88,
+      "speaker": "Daniel",
+      "text": "Claire. You need to move.",
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel",
+      "provider": "qwen-tts-1.7b",
+      "kind": "dialogue"
+    }
+  ],
+  "design": {
+    "score_duck": "S07 and all spoken cues, smooth attack/release; S08 short attenuation; score returns S09",
+    "rain": "Crossfaded room-perspective bed throughout; attenuation S08",
+    "thunder": "Sparse distant rumble on S06 visual event; no close strike",
+    "device": "Sparse physical clicks at S02/S04/S09, no loud alarm",
+    "foley": "Cloth/bag handling 84–96s, align to poses",
+    "phone": "Original caller profile and telephone EQ; preserve score and FX"
+  },
+  "usage": "noncommercial_evaluation",
+  "human_approval": false
+}

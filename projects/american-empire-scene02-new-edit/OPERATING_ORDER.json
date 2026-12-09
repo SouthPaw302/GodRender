@@ -33,7 +33,7 @@
     "goal": "Audio-only refinement: same Episode 01 voices and expanded natural conversation",
     "allowed_changes": [
       "new dialogue words and timing within locked 96-second picture",
-      "voice reference conditioning with verified Episode 01 stems",
+      "reuse original Episode 01 locked synthesis settings",
       "dialogue EQ, score ducking and caption updates",
       "lossless video packet copy into audio review export"
     ],
@@ -42,7 +42,8 @@
       "new cast, generic voice presets, unverified voices",
       "changing original score composition or replacing approved sound effects",
       "publishing private voice reference media",
-      "Scene 03 and main changes"
+      "Scene 03 and main changes",
+      "voice cloning or reference-conditioned synthesis"
     ],
     "restart_authorized": false
   },
@@ -53,8 +54,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Director approved stable picture. Use Claire and phone caller Daniel's exact original Episode 01 voices, no invented voices; add more conversation.",
-  "exact_next_action": "Verify and privately stage original voice references; qualify reference-conditioned repository audio backend on a short proof with both voices. Only then synthesize expanded dialogue, mix, caption, packet-copy approved picture and submit audio review.",
+  "current_user_direction": "Exact Episode 01 settings across entire project; no voice cloning or invented names. Expanded dialogue only; approved picture locked.",
+  "exact_next_action": "Generate fifteen dialogue cues with original unchanged specialist scripts and pinned model settings, verify receipts and audition before mixing.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
@@ -85,20 +86,5 @@
     "flux-edit-cpu": "noncommercial_evaluation"
   },
   "project_animation_policy": "projects/american-empire/ANIMATION_STOCK_POLICY.json",
-  "candidate_revision_scope": {
-    "goal": "Restore cinematic pacing and stable native camera movement",
-    "allowed_changes": [
-      "native camera curves and framing within source bounds",
-      "restore original shot cadence",
-      "proof-gated native rerender"
-    ],
-    "forbidden_changes": [
-      "rapid stock inserts",
-      "rejected WAN/RIFE media",
-      "source artwork replacement",
-      "audio or subtitle changes",
-      "Scene 03 or main changes"
-    ],
-    "reason": "Prior review explicitly rejected; no accepted baseline. Render an unaccepted storyboard-locked candidate without promoting any source or master."
-  }
+  "project_voice_policy": "projects/american-empire/VOICE_SETTINGS.json"
 }

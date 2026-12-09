@@ -1,8 +1,8 @@
 {
   "schema": "godrender.ae.scene02.dialogue-revision.v1",
-  "status": "script_ready_voice_generation_pending",
+  "status": "original_settings_generation_pending",
   "picture_lock": "PICTURE_LOCK.json",
-  "voice_authority": "VOICE_CONTINUITY.json",
+  "voice_authority": "projects/american-empire/VOICE_SETTINGS.json",
   "duration": 96,
   "original_cues_preserved": 6,
   "new_cues": 9,
@@ -14,8 +14,8 @@
       "end": 15.3,
       "speaker": "Claire",
       "text": "Daniel, the lights just changed.",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "X02",
@@ -23,8 +23,8 @@
       "end": 18.8,
       "speaker": "Daniel",
       "text": "Don't touch anything.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "X03",
@@ -32,8 +32,8 @@
       "end": 23.8,
       "speaker": "Claire",
       "text": "I haven't. It's doing it on its own.",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "X04",
@@ -41,8 +41,8 @@
       "end": 30.4,
       "speaker": "Daniel",
       "text": "Are the screens still on?",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "X05",
@@ -50,8 +50,8 @@
       "end": 37.4,
       "speaker": "Claire",
       "text": "Yes. Even across the street.",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "X06",
@@ -59,8 +59,8 @@
       "end": 42,
       "speaker": "Daniel",
       "text": "Stay where you can see them.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "X07",
@@ -68,8 +68,8 @@
       "end": 48.5,
       "speaker": "Claire",
       "text": "They're changing together.",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "D01",
@@ -77,8 +77,8 @@
       "end": 59.7,
       "speaker": "Claire",
       "text": "Daniel... what is happening?",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "D02",
@@ -86,8 +86,8 @@
       "end": 61.5,
       "speaker": "Daniel",
       "text": "Look at the city.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "D03",
@@ -95,8 +95,8 @@
       "end": 67.5,
       "speaker": "Daniel",
       "text": "Those systems aren't failing. They're changing authority.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "D04",
@@ -104,8 +104,8 @@
       "end": 69.3,
       "speaker": "Claire",
       "text": "To who?",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "D05",
@@ -113,8 +113,8 @@
       "end": 75.3,
       "speaker": "Daniel",
       "text": "The people who were waiting.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "X08",
@@ -122,8 +122,8 @@
       "end": 80.4,
       "speaker": "Claire",
       "text": "You knew this could happen?",
-      "voice_reference": "claire",
-      "delivery": "natural, restrained fear, room perspective"
+      "delivery": "natural, restrained fear, room perspective",
+      "voice_profile": "Claire"
     },
     {
       "id": "X09",
@@ -131,8 +131,8 @@
       "end": 83,
       "speaker": "Daniel",
       "text": "Not this fast.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     },
     {
       "id": "D06",
@@ -140,8 +140,8 @@
       "end": 88,
       "speaker": "Daniel",
       "text": "Claire. You need to move.",
-      "voice_reference": "daniel",
-      "delivery": "controlled urgency, original telephone perspective"
+      "delivery": "controlled urgency, original telephone perspective",
+      "voice_profile": "Daniel"
     }
   ],
   "requirements": [

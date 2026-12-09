@@ -1,0 +1,70 @@
+{
+  "schema": "godrender.american-empire.voice-settings.v1",
+  "scope": "All American Empire episodes",
+  "source_run": 47977933642,
+  "source_commit": "9888c18e5c2d0ad3ec54ff399d9fe805e1b87e4b",
+  "characters": {
+    "Claire": {
+      "provider": "fish-s2",
+      "model": {
+        "id": "fish-s2",
+        "state": "research_runner",
+        "benchmark_run": 47785729399,
+        "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+        "source_path": "experiments/final-models/fish.py",
+        "model": "ggml-org/s2-pro-GGUF",
+        "revision": "9328989ae2daa49da5ae2da76d63c75a06f26c25",
+        "components": {
+          "s2-pro-Q8_0.gguf": "b7dc9183a192b2a0314d938fa7ead37ed8527fd55800d213681a8fdd07be21d6",
+          "mmproj-s2-pro-BF16.gguf": "ecb53fd8d0ca3df51b92983bbb5b69da2589a1e30dceb3da02dd5c04f16ab883"
+        },
+        "engine_revision": "dd3417bdc5072487e8d3b2e2e631de29eefd3c23",
+        "license": "Fish Audio Research License",
+        "license_url": "https://huggingface.co/fishaudio/s2-pro/blob/main/LICENSE.md"
+      },
+      "speaker_token": "<|speaker:0|>",
+      "seed": 42,
+      "threads": 4,
+      "max_tokens": 350,
+      "gpu_layers": 0,
+      "sample_rate": 44100,
+      "gain_db": -3,
+      "script": "scripts/run_extra_specialist.py",
+      "script_git_blob": "e458a15c53d9c7e8c577142d2b7123eb52ba7325"
+    },
+    "Daniel": {
+      "role": "original telephone caller",
+      "provider": "qwen-tts-1.7b",
+      "model": {
+        "id": "qwen-tts-1.7b",
+        "benchmark_run": 47768852266,
+        "source_commit": "5978a3d4e09b047bbe131a1cb55aa66680624d66",
+        "source_path": "experiments/qwen-tts/probe.py",
+        "state": "runner_candidate",
+        "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+        "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "components": {
+          "model.safetensors": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+          "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+        },
+        "license": "Apache-2.0",
+        "capability": "spoken_narration_stem"
+      },
+      "speaker": "Ryan",
+      "seed": 42,
+      "threads": 4,
+      "max_tokens": 256,
+      "sample_rate": 24000,
+      "language": "English",
+      "dtype": "float32",
+      "attention": "sdpa",
+      "script": "scripts/run_audio_specialist.py",
+      "script_git_blob": "8b8793d46834b0ed65a90e39c27ec21b4d579e79"
+    }
+  },
+  "policy": [
+    "Exact Episode 01 settings; only dialogue text changes.",
+    "No cloning, reference-conditioned synthesis, substitute voices or invented character names.",
+    "Audition against original episode before accepting. Identical settings alone do not guarantee identical timbre."
+  ]
+}
