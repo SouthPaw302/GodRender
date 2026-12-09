@@ -29,10 +29,20 @@
     "timeline_locked": false
   },
   "refinement_scope": {
-    "active": false,
-    "goal": null,
-    "allowed_changes": [],
-    "forbidden_changes": [],
+    "active": true,
+    "goal": "Restore cinematic pacing and stable native camera movement",
+    "allowed_changes": [
+      "native camera curves and framing within source bounds",
+      "restore original shot cadence",
+      "proof-gated native rerender"
+    ],
+    "forbidden_changes": [
+      "rapid stock inserts",
+      "rejected WAN/RIFE media",
+      "source artwork replacement",
+      "audio or subtitle changes",
+      "Scene 03 or main changes"
+    ],
     "restart_authorized": false
   },
   "recut_scope": {
@@ -42,8 +52,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Right an use flux to edit existing assets for stock like animation. That should be a rule for the rest of the project. Animate her. Scene 02 only for now; do not begin Scene 03.",
-  "exact_next_action": "Generate 14 source-conditioned FLUX stock anchors and WAN short motion candidates, refine cadence with RIFE, review identity and action continuity before Godot compositing. Preserve prior workprint and audio.",
+  "current_user_direction": "Director rejected final review: transitions too fast and shaky. Rerender in the GodRender repository stack on GitHub CPU runners; no sandbox production. Retain original artwork, score, 96-second timeline; Scene 03 hold.",
+  "exact_next_action": "Run native Godot proofs A01 A05 A06, measure camera stability, then render remaining native shots and assemble only original 12 shot holds. No creative acceptance without director review.",
   "updated_at_utc": null,
   "director_supervision": {
     "required": true,
