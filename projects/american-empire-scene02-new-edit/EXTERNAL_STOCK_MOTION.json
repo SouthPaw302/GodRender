@@ -1,0 +1,94 @@
+{
+  "schema": "godrender.external-stock-motion.v1",
+  "source": "user-directed ChatGPT stills, stored in project Drive",
+  "drive_folder": "1jlyoRt_qQXIq-_ndmROCmHEsQnmkdKV_",
+  "review_required": true,
+  "baseline_unchanged": true,
+  "tasks": [
+    {
+      "id": "stock-11",
+      "shot": "S07",
+      "seed": 460,
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_11_phone_close.png",
+      "blob": "c9ebf12911bc4cf65b667542d02574f7737490c5",
+      "sha256": "5bdfbaabfdfc7b04778657c661ed7fd27c297122ee1cbb6a2465e88231678f19",
+      "drive_id": "1CyeifNLzvqHh7EFgzyQwHq5vI-yaUpVJ",
+      "bytes": 2256964,
+      "crop": [
+        100,
+        0,
+        1041,
+        941
+      ],
+      "motion": "Natural breathing, blink once, slightly adjust phone grip and glance down at the existing phone."
+    },
+    {
+      "id": "stock-12",
+      "shot": "S12",
+      "seed": 461,
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_12_window_stand.png",
+      "blob": "b4abc1e6dc67a42d84a99af31f92278e4d41c828",
+      "sha256": "069c058d6fe456f929d8da68db7a855eb7e70652adf3cbed7ae68452395c7497",
+      "drive_id": "1c4_sheDJDA34dWobXq8yLCEWXaxRf8lM",
+      "bytes": 2336936,
+      "crop": [
+        110,
+        0,
+        1051,
+        941
+      ],
+      "motion": "Standing beside window, gently shift weight and turn gaze toward rainy city. Phone remains by her side."
+    },
+    {
+      "id": "stock-13",
+      "shot": "S09",
+      "seed": 462,
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_13_lean_forward.png",
+      "blob": "54c28f6ddaa8ed1f41c51c321bbc19b1f355868f",
+      "sha256": "1b238caf1a3ad30a46ca8b7e57cfce0f59e730bf5842fda8ab751f5eeb4d16b7",
+      "drive_id": "1qkTNZvcAtxXuJSq2_Fpk9GQE_IxOwOJK",
+      "bytes": 2354495,
+      "crop": [
+        0,
+        0,
+        941,
+        941
+      ],
+      "motion": "Lean slightly forward, blink and look attentively toward the television, keeping her hand under her chin."
+    },
+    {
+      "id": "stock-14",
+      "shot": "S01",
+      "seed": 463,
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_14_coffee_touch.png",
+      "blob": "b59730a750e8c1737ac2caaf031adbda835a342e",
+      "sha256": "b37b1df085489132594ccf17f9cbcfef1b6eadbcfe6d98635fec481e43cc5855",
+      "drive_id": "1fVn8O7x9PwViebzOVec-N4PNlRu6WvuU",
+      "bytes": 2321679,
+      "crop": [
+        0,
+        0,
+        941,
+        941
+      ],
+      "motion": "Fingers gently settle on the existing coffee cup handle; subtle breathing and gaze shift. Do not lift or invent objects."
+    },
+    {
+      "id": "stock-20",
+      "shot": "S01",
+      "seed": 464,
+      "source": "projects/american-empire-scene02-new-edit/stock_external/S02_Claire_Stock_20_recline_look_up.png",
+      "blob": "6bcbdedf23c580d264b973709f6bce1a232bc9b2",
+      "sha256": "8e972c471830398ddb7bcaa057891a713da31b1fce62463dc64a60e74524ef92",
+      "drive_id": "1cE4gIsCii5yCSUNPZlKRo3sqffrhBtMj",
+      "bytes": 2283103,
+      "crop": [
+        0,
+        0,
+        941,
+        941
+      ],
+      "motion": "Reclining on sofa, gently exhale, blink, tilt gaze upward a few degrees, holding existing phone."
+    }
+  ]
+}

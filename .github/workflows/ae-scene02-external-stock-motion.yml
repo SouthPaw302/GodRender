@@ -1,0 +1,74 @@
+name: American Empire — Scene 02 external stock motion
+on:
+  workflow_dispatch:
+  push:
+    branches: [song/american-empire-scene02-new-edit]
+    paths: ['.github/workflows/ae-scene02-external-stock-motion.yml', 'projects/american-empire-scene02-new-edit/EXTERNAL_STOCK_MOTION.json']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_XET: '1'
+  GODRENDER_PROJECT_DIR: projects/american-empire-scene02-new-edit
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        task: [stock-11, stock-12, stock-13, stock-14, stock-20]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native boot and project guard
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "$GODRENDER_PROJECT_DIR" | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER OS BOOTSTRAP: PASS' "$RUNNER_TEMP/boot.log"
+      - name: Build the pinned CPU engine
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null && command -v cmake >/dev/null || {
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg cmake build-essential
+          }
+          python -m pip install huggingface_hub==1.33.0 Pillow==11.3.0
+          revision="$(python -c 'from general.reusable.tools.specialist_contract import provider; print(provider("wan-cpu")["engine_revision"])')"
+          engine="$RUNNER_TEMP/sdcpp"
+          git init "$engine"
+          git -C "$engine" remote add origin https://github.com/leejet/stable-diffusion.cpp.git
+          git -C "$engine" fetch --depth=1 origin "$revision"
+          git -C "$engine" checkout --detach FETCH_HEAD
+          test "$(git -C "$engine" rev-parse HEAD)" = "$revision"
+          git -C "$engine" submodule update --init --recursive --depth=1
+          cmake -S "$engine" -B "$engine/build" -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=OFF -DSD_HIPBLAS=OFF -DSD_VULKAN=OFF -DSD_METAL=OFF
+          cmake --build "$engine/build" --config Release -j 4 --target sd-cli
+          cli="$(find "$engine/build" -type f -name sd-cli -perm -111 -print -quit)"
+          test -x "$cli"
+          printf 'WAN_CLI=%s\nWAN_REVISION=%s\n' "$cli" "$revision" >> "$GITHUB_ENV"
+      - name: Install pinned RIFE CPU runtime
+        run: python -m pip install numpy==1.26.4 onnxruntime==1.23.2
+      - name: Execute source-bound WAN animation and RIFE cadence
+        env:
+          TASK: ${{ matrix.task }}
+        run: python projects/american-empire-scene02-new-edit/external_stock_motion.py --task "$TASK" --out "$RUNNER_TEMP/motion"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ae-s2-external-motion-${{ matrix.task }}
+          path: ${{ runner.temp }}/motion/
+          retention-days: 7
+          if-no-files-found: error
