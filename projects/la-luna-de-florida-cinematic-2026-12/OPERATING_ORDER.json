@@ -24,10 +24,21 @@
     "timeline_locked": false
   },
   "refinement_scope": {
-    "active": false,
-    "goal": null,
-    "allowed_changes": [],
-    "forbidden_changes": [],
+    "active": true,
+    "goal": "coastal cinematic revision",
+    "allowed_changes": [
+      "mountain source replacement",
+      "registered FX",
+      "GIF animation",
+      "native Godot environmental FX",
+      "transitions",
+      "channel titles"
+    ],
+    "forbidden_changes": [
+      "modify main",
+      "replace soundtrack",
+      "publish without approval"
+    ],
     "restart_authorized": false
   },
   "recut_scope": {
@@ -37,8 +48,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "User supplied complete Spanish lyrics including 12 labeled sections; lyrics now direct narrative and instrument imagery. Prior new cinematic production and FX inspection instructions remain.",
-  "exact_next_action": "Reboot native GodRender from current main and active song branch; rerun Whisper and Beat This ONNX on original hash-verified WAV using private authorized staging. Do not use old detector outputs.",
+  "current_user_direction": "Refine native workprint: remove mountain scenes, more native FX/GIF animation, smoother transitions, Montaña Negra intro/outro, native Godot environmental FX like American Empire. Preserve original audio and duration; produce execution receipts.",
+  "exact_next_action": "Native boot, representative moving proof, ten parallel render shards, transition assembly and technical QC.",
   "updated_at_utc": "2026-12-12",
   "director_supervision": {
     "required": true,
