@@ -38,11 +38,18 @@
     "status": "unresolved_by_signal_only"
   },
   "lyrics": {
-    "status": "unresolved",
-    "text_file": null
+    "status": "present",
+    "source": "current_user_supplied_full_lyrics",
+    "directing_use": "primary",
+    "text_file": null,
+    "note": "Full text retained in user conversation; public repository stores nonverbatim section cues only pending permission to publish lyrics."
   },
   "genre": {
-    "status": "unresolved"
+    "status": "inferred_from_user_lyrics",
+    "label": "Appalachian folk / Spanish fandango / boom-bap fusion",
+    "source": "explicit instrument and genre references in supplied lyrics",
+    "confidence": null,
+    "note": "Creative genre direction; actual sonic genre verification pending."
   },
   "loudness": {
     "integrated_lufs": -15.5,
@@ -294,56 +301,159 @@
       "id": "S1",
       "start_seconds": 0,
       "end_seconds": 27.67,
-      "narrative_function": "Waterfront introduction",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S2",
       "start_seconds": 27.67,
       "end_seconds": 68.69,
-      "narrative_function": "Arrival at dance hall",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S3",
       "start_seconds": 68.69,
       "end_seconds": 130.78,
-      "narrative_function": "Guitarist and emerging memories",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S4",
       "start_seconds": 130.78,
       "end_seconds": 177.14,
-      "narrative_function": "Remembered relationship",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S5",
       "start_seconds": 177.14,
       "end_seconds": 219.3,
-      "narrative_function": "Solitude and emotional tension",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S6",
       "start_seconds": 219.3,
       "end_seconds": 277.2,
-      "narrative_function": "Reunion through memory",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     },
     {
       "id": "S7",
       "start_seconds": 277.2,
       "end_seconds": 321.16,
-      "narrative_function": "Final dance and sunrise resolution",
-      "status": "director_proposal_not_lyric_verified"
+      "status": "spectral_boundary_candidate_only"
     }
   ],
   "narrative_function": {
-    "status": "provisional",
-    "note": "New treatment mapped to measured candidate changes; not verified verse/chorus labels."
+    "status": "revised_from_user_lyrics",
+    "note": "One night of living romance and shared music; no closure or lost-love flashback imposed. Exact section timestamps pending alignment."
   },
   "target_fps": 24,
-  "target_frames": 7708
+  "target_frames": 7708,
+  "lyric_section_map": [
+    {
+      "id": "L01",
+      "section": "Intro",
+      "meaning": "Moonlit harbor; guitar, port, anticipation",
+      "direction": "Establish geography, boats rocking, practical amber tavern lights, tactile guitar strings.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L02",
+      "section": "Verse 1",
+      "meaning": "Intimacy, wine, fandango, castanets",
+      "direction": "Introduce couple, dancing together; cut from castanets to footsteps and guitar.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L03",
+      "section": "Chorus 1",
+      "meaning": "Dance until dawn, joyous defiance of time",
+      "direction": "Moving wide coverage of couple and community; rhythmic closeups and floor-level shots.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L04",
+      "section": "Verse 2",
+      "meaning": "Tide, bread, tavern keeper, closeness",
+      "direction": "Tide and fresh bread inserts; bartender smiles; partner holds waist; dance continuity.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L05",
+      "section": "Rap 1",
+      "meaning": "Dock, mountain traveler, boots, rhythmic identity",
+      "direction": "Match cut dock boards to mountain path and cabin timber; boot strikes and percussion; dress turns in wind.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L06",
+      "section": "Chorus 2",
+      "meaning": "Renewed celebration",
+      "direction": "Return to established floor and characters; broaden ensemble movement.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L07",
+      "section": "Verse 3",
+      "meaning": "Fiddle, clapping, sailors, travelers, renewed love",
+      "direction": "Fiddle bow, boots, hands clapping, travelers and sailors; two lovers find each other's gaze.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L08",
+      "section": "Rap 2",
+      "meaning": "Street rhythm, banjo, percussion, Carolina and Appalachia",
+      "direction": "Cut between banjo and instruments; mountains, forest, coastal boardwalk connected by wood and rhythm.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L09",
+      "section": "Bridge",
+      "meaning": "Fleeting night, last dance, approaching dawn",
+      "direction": "Reduce camera movement; intimate partner exchange; blue morning light begins through windows.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L10",
+      "section": "Breakdown",
+      "meaning": "Fiddle, strings, boots, turns",
+      "direction": "Articulated close-ups of hands, bow, boot impact, two bounded turns; musical action must align to measured cues.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L11",
+      "section": "Final chorus",
+      "meaning": "Celebration at emotional and musical peak",
+      "direction": "Full ensemble and couple dance, increasingly warm dawn light; coherent camera geography.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L12",
+      "section": "Outro",
+      "meaning": "Tavern echo, wineglass, sunrise, promise to dance again",
+      "direction": "Empty floor, glass and quiet instruments; sun over ocean; no death or estrangement implied.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    }
+  ]
 }

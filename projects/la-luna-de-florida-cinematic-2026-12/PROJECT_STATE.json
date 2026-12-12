@@ -6,7 +6,7 @@
   "source_ingest_complete": true,
   "reference_analysis_complete": false,
   "music_analysis_complete": false,
-  "lyrics_status_resolved": false,
+  "lyrics_status_resolved": true,
   "genre_authority_resolved": false,
   "visual_approach_established": false,
   "storyboard_locked": false,

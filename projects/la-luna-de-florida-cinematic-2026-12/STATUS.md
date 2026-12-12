@@ -1,2 +1,2 @@
 # Status
-SOURCE_INGESTED: original soundtrack bytes verified in private workspace. Signal analysis complete; lyrics, genre, meter and visual inspection unresolved. No render or locked edit. Song bootstrap run 48948542926 passed.
+SOURCE_INGESTED. Full user lyrics received; section cues and revised screenplay saved. Audio alignment, genre verification and visual reference review pending. No render or locked script.

@@ -1,0 +1,116 @@
+{
+  "schema": "godrender.lyric-cue-map.draft.v1",
+  "source": "current user supplied lyrics",
+  "section_count": 12,
+  "alignment_complete": false,
+  "sections": [
+    {
+      "id": "L01",
+      "section": "Intro",
+      "meaning": "Moonlit harbor; guitar, port, anticipation",
+      "direction": "Establish geography, boats rocking, practical amber tavern lights, tactile guitar strings.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L02",
+      "section": "Verse 1",
+      "meaning": "Intimacy, wine, fandango, castanets",
+      "direction": "Introduce couple, dancing together; cut from castanets to footsteps and guitar.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L03",
+      "section": "Chorus 1",
+      "meaning": "Dance until dawn, joyous defiance of time",
+      "direction": "Moving wide coverage of couple and community; rhythmic closeups and floor-level shots.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L04",
+      "section": "Verse 2",
+      "meaning": "Tide, bread, tavern keeper, closeness",
+      "direction": "Tide and fresh bread inserts; bartender smiles; partner holds waist; dance continuity.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L05",
+      "section": "Rap 1",
+      "meaning": "Dock, mountain traveler, boots, rhythmic identity",
+      "direction": "Match cut dock boards to mountain path and cabin timber; boot strikes and percussion; dress turns in wind.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L06",
+      "section": "Chorus 2",
+      "meaning": "Renewed celebration",
+      "direction": "Return to established floor and characters; broaden ensemble movement.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L07",
+      "section": "Verse 3",
+      "meaning": "Fiddle, clapping, sailors, travelers, renewed love",
+      "direction": "Fiddle bow, boots, hands clapping, travelers and sailors; two lovers find each other's gaze.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L08",
+      "section": "Rap 2",
+      "meaning": "Street rhythm, banjo, percussion, Carolina and Appalachia",
+      "direction": "Cut between banjo and instruments; mountains, forest, coastal boardwalk connected by wood and rhythm.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L09",
+      "section": "Bridge",
+      "meaning": "Fleeting night, last dance, approaching dawn",
+      "direction": "Reduce camera movement; intimate partner exchange; blue morning light begins through windows.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L10",
+      "section": "Breakdown",
+      "meaning": "Fiddle, strings, boots, turns",
+      "direction": "Articulated close-ups of hands, bow, boot impact, two bounded turns; musical action must align to measured cues.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L11",
+      "section": "Final chorus",
+      "meaning": "Celebration at emotional and musical peak",
+      "direction": "Full ensemble and couple dance, increasingly warm dawn light; coherent camera geography.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    },
+    {
+      "id": "L12",
+      "section": "Outro",
+      "meaning": "Tavern echo, wineglass, sunrise, promise to dance again",
+      "direction": "Empty floor, glass and quiet instruments; sun over ocean; no death or estrangement implied.",
+      "start_seconds": null,
+      "end_seconds": null,
+      "alignment_status": "pending_audio_alignment"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "schema": "godrender.operating-order.v1",
-  "mission": "Create a new cinematic music video for La Luna de Florida, using original song and newly directed coverage.",
+  "mission": "Direct a new cinematic music video about two lovers dancing through a Florida port night, Appalachian/fandango/boom-bap cultural fusion, and a dawn resolution, following supplied lyrics.",
   "direction_authority": "music_led",
   "production_mode": "cinematic",
   "canon_lock": {
     "locked": false,
-    "picture_language": "Provisional: waterfront dance hall, indigo and amber, dawn resolution; not locked.",
+    "picture_language": "Provisional: coastal tavern romance, warm practicals against indigo night; wood as connecting motif between Appalachian roots and Florida; dawn resolution. Not locked.",
     "items": []
   },
   "accepted_baseline": {
@@ -37,8 +37,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Create a new cinematic music video and script, use Drive media and Second Brain, direct and inspect all FX passes. Number the steps and move on.",
-  "exact_next_action": "Resolve lyrics and genre, inspect selected visual reference pixels, then lock the frame-aligned script. Signal evidence is recorded, full analysis not yet complete.",
+  "current_user_direction": "User supplied complete Spanish lyrics including 12 labeled sections; lyrics now direct narrative and instrument imagery. Prior new cinematic production and FX inspection instructions remain.",
+  "exact_next_action": "Align supplied lyrical sections to original WAV, verify sonic genre and visually inspect candidate Drive media; then produce frame-accurate script.",
   "updated_at_utc": "2026-12-12",
   "director_supervision": {
     "required": true,

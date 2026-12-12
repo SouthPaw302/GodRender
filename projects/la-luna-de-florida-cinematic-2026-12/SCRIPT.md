@@ -1,2 +1,3 @@
-# Script
-Draft treatment in DIRECTOR_TREATMENT.md; frame-accurate script not locked until audio analysis.
+# Script — lyric-led draft
+
+See DIRECTOR_TREATMENT_LYRIC_LED.md and LYRIC_CUE_MAP.json. This supersedes the prior narrative draft. No locked frame ranges until vocal alignment.
