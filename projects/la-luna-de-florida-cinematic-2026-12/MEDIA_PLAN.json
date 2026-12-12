@@ -1,0 +1,8 @@
+{
+  "schema": "godrender.media-plan.v1",
+  "selected_capabilities": [],
+  "user_approach_established": false,
+  "production_mode": "cinematic",
+  "production_mode_authority": "current_user_instruction",
+  "production_mode_locked": false
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "godrender.source-authority.v1",
+  "allow": {
+    "historical_chats": false,
+    "historical_summaries": false,
+    "unrelated_song_branches": false,
+    "prior_project_storyboards": false,
+    "prior_project_visual_dna": false,
+    "prior_project_media": false
+  },
+  "explicit_user_authorizations": [],
+  "current_project_authorization": "User permits selective use of Drive media for this new production; public publication not inferred."
+}

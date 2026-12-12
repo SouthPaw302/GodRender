@@ -1,0 +1,58 @@
+{
+  "schema": "godrender.operating-order.v1",
+  "mission": "Create a new cinematic music video for La Luna de Florida, using original song and newly directed coverage.",
+  "direction_authority": "music_led",
+  "production_mode": "cinematic",
+  "canon_lock": {
+    "locked": false,
+    "picture_language": "Provisional: waterfront dance hall, indigo and amber, dawn resolution; not locked.",
+    "items": []
+  },
+  "accepted_baseline": {
+    "status": "none",
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null
+  },
+  "accepted_source_library": {
+    "status": "none",
+    "role": null,
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null,
+    "content_reuse_authorized": false,
+    "timeline_locked": false
+  },
+  "refinement_scope": {
+    "active": false,
+    "goal": null,
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "restart_authorized": false
+  },
+  "recut_scope": {
+    "active": false,
+    "named_defects": [],
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "source_replacement_authorized": false
+  },
+  "current_user_direction": "Create a new cinematic music video and script, use Drive media and Second Brain, direct and inspect all FX passes. Number the steps and move on.",
+  "exact_next_action": "Verify song branch bootstrap, then privately stage original audio and visually inspect source media before locking any shot.",
+  "updated_at_utc": "2026-12-12",
+  "director_supervision": {
+    "required": true,
+    "reviewer_role": "sandbox_director",
+    "checkpoint_file": "DIRECTOR_CHECKPOINTS.json",
+    "execution_ledger_file": "PRODUCTION_EXECUTION_LEDGER.json",
+    "checkpoints": [
+      "media_selection",
+      "representative_proof",
+      "rough_cut",
+      "fx_pass",
+      "final_review"
+    ],
+    "runner_may_choose_art_direction": false,
+    "technical_pass_is_creative_pass": false
+  }
+}
