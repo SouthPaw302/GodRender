@@ -1,4 +1,4 @@
-name: La Luna fresh native audio analysis
+name: La Luna fresh native audio analysis and music workprint
 on:
   push:
     branches: [song/la-luna-de-florida-cinematic-2026-12]
@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 env:
   PYTHONPATH: .
   OMP_NUM_THREADS: '4'
@@ -46,8 +47,7 @@ jobs:
       - name: Stage user-authorized original WAV, never substitute older analysis
         run: |
           set -euo pipefail
-          python -m pip install gdown==5.2.0
-          gdown 'https://drive.google.com/uc?id=18DlMA-MUfdL5rO0DYmU0pTLlYdqsJdCX' -O "$RUNNER_TEMP/original.wav"
+          curl --fail --location --retry 3 --connect-timeout 20 'https://github.com/SouthPaw302/AIVideoEdit-MainV2-Lab/releases/download/la-luna-source-stage-20261016/La_Luna_original.wav' -o "$RUNNER_TEMP/original.wav"
           printf '%s  %s\n' '1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10' "$RUNNER_TEMP/original.wav" | sha256sum -c -
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
           mkdir -p "$RUNNER_TEMP/fresh-audio"
@@ -114,3 +114,56 @@ jobs:
           path: ${{ runner.temp }}/fresh-audio/
           if-no-files-found: error
           retention-days: 7
+
+  mux:
+    name: Recover exact original audio and mux verified native picture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49014477767
+          name: La-Luna-native-workprint-49014477767
+          path: ${{ runner.temp }}/picture
+      - name: Download and verify original release audio
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --connect-timeout 20 'https://github.com/SouthPaw302/AIVideoEdit-MainV2-Lab/releases/download/la-luna-source-stage-20261016/La_Luna_original.wav' -o "$RUNNER_TEMP/original.wav"
+          printf '%s  %s\n' '1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10' "$RUNNER_TEMP/original.wav" | sha256sum -c -
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Mux original stereo music without re-encoding native video and verify
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,hashlib,subprocess
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          picture=root/"picture"/"La_Luna_Native_Picture.mp4"
+          prior=json.loads((root/"picture"/"RENDER_RECEIPT.json").read_text())
+          audio=root/"original.wav"
+          sha=lambda p:hashlib.file_digest(p.open("rb"),"sha256").hexdigest()
+          assert sha(picture)==prior["picture_sha256"]
+          assert prior["frames"]==7708 and prior["shots"]==50
+          assert sha(audio)=="1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10"
+          out=root/"music-workprint";out.mkdir()
+          master=out/"La_Luna_Native_Music_Workprint.mp4"
+          def run(*args): subprocess.run(list(map(str,args)),check=True)
+          def probe(path):
+              return json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_streams","-show_format","-of","json",str(path)]))
+          run("ffmpeg","-v","error","-xerror","-y","-i",picture,"-i",audio,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","320k","-movflags","+faststart",master)
+          m=probe(master); v=next(x for x in m["streams"] if x["codec_type"]=="video"); a=next(x for x in m["streams"] if x["codec_type"]=="audio")
+          assert int(v["nb_read_frames"])==7708
+          assert a["channels"]==2 and a["sample_rate"]=="48000"
+          assert abs(float(a["duration"])-float(v["duration"]))<0.1
+          run("ffmpeg","-v","error","-xerror","-i",master,"-f","null","-")
+          prior.update(status="TECHNICAL_MUSIC_WORKPRINT_PASS_VISUAL_REVIEW_PENDING",master_sha256=sha(master),audio_sha256=sha(audio),source_picture_run=49014477767,source_audio_url="https://github.com/SouthPaw302/AIVideoEdit-MainV2-Lab/releases/download/la-luna-source-stage-20261016/La_Luna_original.wav",mux_run=os.environ["GITHUB_RUN_ID"],fresh_analysis_applied=False,creative_approval=False,media_probe=m)
+          (out/"RENDER_RECEIPT.json").write_text(json.dumps(prior,indent=2))
+          print("MUSIC WORKPRINT PASS",7708,sha(master))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: La-Luna-native-music-workprint-${{ github.run_id }}
+          path: ${{ runner.temp }}/music-workprint/
+          retention-days: 7
+          if-no-files-found: error
