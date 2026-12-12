@@ -1,1 +1,349 @@
-{}
+{
+  "schema": "godrender.music-analysis.v1",
+  "source_asset_id": "original-wav",
+  "source_sha256": "1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10",
+  "duration_seconds": 321.16,
+  "analysis_complete": false,
+  "signal_analysis_complete": true,
+  "analysis_method": "Actual local WAV bytes SHA-256; FFprobe; FFmpeg ebur128; SciPy spectral-flux autocorrelation (12 kHz mono, STFT 1024, 120-sample hop, log magnitude); spectral novelty from 4-second smoothed band/RMS features; stereo RMS windows.",
+  "model_evidence": {
+    "engine": "DSP",
+    "beat_model_executed": false,
+    "lyric_model_executed": false
+  },
+  "rhythm_or_pulse": {
+    "estimated_bpm": 93.75,
+    "status": "estimated",
+    "autocorrelation_peaks": [
+      {
+        "bpm": 187.5,
+        "score": 0.679
+      },
+      {
+        "bpm": 93.75,
+        "score": 0.643
+      },
+      {
+        "bpm": 62.5,
+        "score": 0.601
+      }
+    ],
+    "note": "Pulse choice provisional; octave/metrical ambiguity, not downbeat certification."
+  },
+  "tempo_or_non_metric_status": {
+    "status": "estimated_metric",
+    "estimated_bpm": 93.75
+  },
+  "meter_or_groove": {
+    "status": "unresolved_by_signal_only"
+  },
+  "lyrics": {
+    "status": "unresolved",
+    "text_file": null
+  },
+  "genre": {
+    "status": "unresolved"
+  },
+  "loudness": {
+    "integrated_lufs": -15.5,
+    "lra_lu": 4.9,
+    "true_peak_dbtp": -3.1,
+    "whole_rms_dbfs": -17.1574
+  },
+  "energy_curve": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 10,
+      "rms_dbfs": -23.9
+    },
+    {
+      "start_seconds": 10,
+      "end_seconds": 20,
+      "rms_dbfs": -24.9
+    },
+    {
+      "start_seconds": 20,
+      "end_seconds": 30,
+      "rms_dbfs": -22.42
+    },
+    {
+      "start_seconds": 30,
+      "end_seconds": 40,
+      "rms_dbfs": -18.16
+    },
+    {
+      "start_seconds": 40,
+      "end_seconds": 50,
+      "rms_dbfs": -17.43
+    },
+    {
+      "start_seconds": 50,
+      "end_seconds": 60,
+      "rms_dbfs": -17.77
+    },
+    {
+      "start_seconds": 60,
+      "end_seconds": 70,
+      "rms_dbfs": -18.96
+    },
+    {
+      "start_seconds": 70,
+      "end_seconds": 80,
+      "rms_dbfs": -16.93
+    },
+    {
+      "start_seconds": 80,
+      "end_seconds": 90,
+      "rms_dbfs": -17.63
+    },
+    {
+      "start_seconds": 90,
+      "end_seconds": 100,
+      "rms_dbfs": -17
+    },
+    {
+      "start_seconds": 100,
+      "end_seconds": 110,
+      "rms_dbfs": -17.57
+    },
+    {
+      "start_seconds": 110,
+      "end_seconds": 120,
+      "rms_dbfs": -18.47
+    },
+    {
+      "start_seconds": 120,
+      "end_seconds": 130,
+      "rms_dbfs": -16.13
+    },
+    {
+      "start_seconds": 130,
+      "end_seconds": 140,
+      "rms_dbfs": -18.17
+    },
+    {
+      "start_seconds": 140,
+      "end_seconds": 150,
+      "rms_dbfs": -15.66
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 160,
+      "rms_dbfs": -16.77
+    },
+    {
+      "start_seconds": 160,
+      "end_seconds": 170,
+      "rms_dbfs": -19.72
+    },
+    {
+      "start_seconds": 170,
+      "end_seconds": 180,
+      "rms_dbfs": -18.22
+    },
+    {
+      "start_seconds": 180,
+      "end_seconds": 190,
+      "rms_dbfs": -15.81
+    },
+    {
+      "start_seconds": 190,
+      "end_seconds": 200,
+      "rms_dbfs": -16.58
+    },
+    {
+      "start_seconds": 200,
+      "end_seconds": 210,
+      "rms_dbfs": -16.18
+    },
+    {
+      "start_seconds": 210,
+      "end_seconds": 220,
+      "rms_dbfs": -15.5
+    },
+    {
+      "start_seconds": 220,
+      "end_seconds": 230,
+      "rms_dbfs": -17.44
+    },
+    {
+      "start_seconds": 230,
+      "end_seconds": 240,
+      "rms_dbfs": -19.87
+    },
+    {
+      "start_seconds": 240,
+      "end_seconds": 250,
+      "rms_dbfs": -15.73
+    },
+    {
+      "start_seconds": 250,
+      "end_seconds": 260,
+      "rms_dbfs": -19.59
+    },
+    {
+      "start_seconds": 260,
+      "end_seconds": 270,
+      "rms_dbfs": -15.22
+    },
+    {
+      "start_seconds": 270,
+      "end_seconds": 280,
+      "rms_dbfs": -15.95
+    },
+    {
+      "start_seconds": 280,
+      "end_seconds": 290,
+      "rms_dbfs": -17.99
+    },
+    {
+      "start_seconds": 290,
+      "end_seconds": 300,
+      "rms_dbfs": -15.96
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 310,
+      "rms_dbfs": -14.45
+    },
+    {
+      "start_seconds": 310,
+      "end_seconds": 320,
+      "rms_dbfs": -14.03
+    },
+    {
+      "start_seconds": 320,
+      "end_seconds": 321.16,
+      "rms_dbfs": -21.95
+    }
+  ],
+  "musical_cues": [
+    {
+      "seconds": 10.78,
+      "novelty": 2.07,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 27.67,
+      "novelty": 3.1,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 68.69,
+      "novelty": 2.79,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 86.48,
+      "novelty": 1.55,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 105.35,
+      "novelty": 1.09,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 130.78,
+      "novelty": 2.36,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 156.12,
+      "novelty": 2.82,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 177.14,
+      "novelty": 1.92,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 206.05,
+      "novelty": 1.89,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 219.3,
+      "novelty": 2.32,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 238.86,
+      "novelty": 1.77,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 259.39,
+      "novelty": 2.15,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 277.2,
+      "novelty": 2.22,
+      "type": "spectral_change_candidate"
+    },
+    {
+      "seconds": 301.64,
+      "novelty": 2.3,
+      "type": "spectral_change_candidate"
+    }
+  ],
+  "section_map": [
+    {
+      "id": "S1",
+      "start_seconds": 0,
+      "end_seconds": 27.67,
+      "narrative_function": "Waterfront introduction",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S2",
+      "start_seconds": 27.67,
+      "end_seconds": 68.69,
+      "narrative_function": "Arrival at dance hall",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S3",
+      "start_seconds": 68.69,
+      "end_seconds": 130.78,
+      "narrative_function": "Guitarist and emerging memories",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S4",
+      "start_seconds": 130.78,
+      "end_seconds": 177.14,
+      "narrative_function": "Remembered relationship",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S5",
+      "start_seconds": 177.14,
+      "end_seconds": 219.3,
+      "narrative_function": "Solitude and emotional tension",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S6",
+      "start_seconds": 219.3,
+      "end_seconds": 277.2,
+      "narrative_function": "Reunion through memory",
+      "status": "director_proposal_not_lyric_verified"
+    },
+    {
+      "id": "S7",
+      "start_seconds": 277.2,
+      "end_seconds": 321.16,
+      "narrative_function": "Final dance and sunrise resolution",
+      "status": "director_proposal_not_lyric_verified"
+    }
+  ],
+  "narrative_function": {
+    "status": "provisional",
+    "note": "New treatment mapped to measured candidate changes; not verified verse/chorus labels."
+  },
+  "target_fps": 24,
+  "target_frames": 7708
+}

@@ -1,4 +1,20 @@
 {
   "schema": "godrender.asset-manifest.v1",
-  "assets": []
+  "assets": [
+    {
+      "id": "original-wav",
+      "name": "La luna de Florida.wav",
+      "sha256": "1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10",
+      "content_type": "audio/x-wav",
+      "size_bytes": 61676560,
+      "duration_seconds": 321.16,
+      "sample_rate": 48000,
+      "channels": 2,
+      "codec": "pcm_s16le",
+      "origin": "user_supplied_drive",
+      "status": "byte_verified",
+      "authority": "current_project_user_supplied",
+      "storage": "private Drive; no public locator in public repository"
+    }
+  ]
 }

@@ -1,9 +1,9 @@
 {
   "schema": "godrender.project-state.v1",
   "branch": "song/la-luna-de-florida-cinematic-2026-12",
-  "stage": "INITIALIZED",
+  "stage": "SOURCE_INGESTED",
   "director_brain_version": 3,
-  "source_ingest_complete": false,
+  "source_ingest_complete": true,
   "reference_analysis_complete": false,
   "music_analysis_complete": false,
   "lyrics_status_resolved": false,
@@ -16,5 +16,6 @@
   "fx_lock_verified": false,
   "assembly_complete": false,
   "final_qc_passed": false,
-  "archive_complete": false
+  "archive_complete": false,
+  "music_signal_analysis_complete": true
 }
