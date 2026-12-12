@@ -1,0 +1,483 @@
+{
+  "schema": "godrender.native-picture-workprint.v1",
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "frames": 7708,
+  "audio_sha256": "1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10",
+  "timing": "New local signal-based onset editorial cut; not fresh Whisper-aligned. User-requested workprint only; not approved final.",
+  "packs": {
+    "harbor10.mp4": {
+      "sha256": "54443de11f4b1466002d157f6f3c5d5686c4f03b6ddc31ab358707f9bab894a1",
+      "parts": 5
+    },
+    "finaldance20.mp4": {
+      "sha256": "9a9ab750324489c6f75659e3eca54108a97724a90973f0395c57652c98aedbac",
+      "parts": 10
+    },
+    "B03.zip": {
+      "sha256": "da7b54eef5373b2d6b4db69eac0c497e4e9443facbc8fd78db29baecbc565252",
+      "parts": 9
+    },
+    "B04.zip": {
+      "sha256": "4905a120d08dd6d5eaca1b7f18d53188af5523abe5be3e30bb5be0f174e1a5df",
+      "parts": 10
+    },
+    "B05.zip": {
+      "sha256": "dbbc3a1a72af40dcdb9afa26ea032dd5bdc2ef448a3508464a562e78ad5cf596",
+      "parts": 11
+    }
+  },
+  "shots": [
+    {
+      "id": "S001",
+      "name": "harbor10.mp4",
+      "sha256": "54443de11f4b1466002d157f6f3c5d5686c4f03b6ddc31ab358707f9bab894a1",
+      "frames": 240,
+      "start_frame": 0,
+      "end_frame_exclusive": 240,
+      "source_start": 0
+    },
+    {
+      "id": "S002",
+      "name": "B03-S01.png",
+      "sha256": "f20f3f2a2d00441c53ee1d14b4277348da73d2f4f26e1a7b73facb1e29e038e1",
+      "frames": 145,
+      "start_frame": 240,
+      "end_frame_exclusive": 385,
+      "source_start": 0
+    },
+    {
+      "id": "S003",
+      "name": "B03-S06.png",
+      "sha256": "316b053c868012593f32638dce3fc1bb8096781120ed6e3dad281b4f8d575b27",
+      "frames": 124,
+      "start_frame": 385,
+      "end_frame_exclusive": 509,
+      "source_start": 0
+    },
+    {
+      "id": "S004",
+      "name": "B03-S03.png",
+      "sha256": "70bf7fcf0c8ecede25cfc15ecc95360caea171e4fd74b8fb6acb508239d8de56",
+      "frames": 151,
+      "start_frame": 509,
+      "end_frame_exclusive": 660,
+      "source_start": 0
+    },
+    {
+      "id": "S005",
+      "name": "B03-S02.png",
+      "sha256": "fde4e91b252944969366e3b379710c3f0b46bd5db99ef89231aa6ed6f38911c2",
+      "frames": 145,
+      "start_frame": 660,
+      "end_frame_exclusive": 805,
+      "source_start": 0
+    },
+    {
+      "id": "S006",
+      "name": "ensemble.png",
+      "sha256": "bcaa7b9b943e276edd2596e0010859fde5567662005885c3a0e951d40a6c7b43",
+      "frames": 176,
+      "start_frame": 805,
+      "end_frame_exclusive": 981,
+      "source_start": 0
+    },
+    {
+      "id": "S007",
+      "name": "B04-S02.png",
+      "sha256": "3f08a83cdb977cc50a8b11e88e0aed2839cb1c81d88657c0675b40918041454a",
+      "frames": 150,
+      "start_frame": 981,
+      "end_frame_exclusive": 1131,
+      "source_start": 0
+    },
+    {
+      "id": "S008",
+      "name": "B03-S05.png",
+      "sha256": "94a0873152c2df251b77a127c8e1451e759d01f67433e13de5a6bf58c75679d7",
+      "frames": 126,
+      "start_frame": 1131,
+      "end_frame_exclusive": 1257,
+      "source_start": 0
+    },
+    {
+      "id": "S009",
+      "name": "dance.mp4",
+      "sha256": "3d05e8dc50fad543d063a5356c959999d9fc33f0906c4ad45de01dcecaa99c3f",
+      "frames": 108,
+      "start_frame": 1257,
+      "end_frame_exclusive": 1365,
+      "source_start": 0
+    },
+    {
+      "id": "S010",
+      "name": "B04-S04.png",
+      "sha256": "60c7f4bb6fb1dd0efe67cd590c97a67b59270a77351653b0788306f8d7f61619",
+      "frames": 146,
+      "start_frame": 1365,
+      "end_frame_exclusive": 1511,
+      "source_start": 0
+    },
+    {
+      "id": "S011",
+      "name": "B04-S09.png",
+      "sha256": "5129baa4d6f250937551890024e24c9cb808fdf6a5493a1318312c0255331024",
+      "frames": 146,
+      "start_frame": 1511,
+      "end_frame_exclusive": 1657,
+      "source_start": 0
+    },
+    {
+      "id": "S012",
+      "name": "turn.png",
+      "sha256": "2f010fa3431f2bc331b0cb64d6bcadde04b1b3a452009cb090048512bdbc2172",
+      "frames": 146,
+      "start_frame": 1657,
+      "end_frame_exclusive": 1803,
+      "source_start": 0
+    },
+    {
+      "id": "S013",
+      "name": "B04-S03.png",
+      "sha256": "d0bf85d4e4eddd4e7f4a42d7e779f0104d6454b44b77cac92aca15c1ec6d8397",
+      "frames": 146,
+      "start_frame": 1803,
+      "end_frame_exclusive": 1949,
+      "source_start": 0
+    },
+    {
+      "id": "S014",
+      "name": "B03-S08.png",
+      "sha256": "1a337a41b88bf7f604a72e95345619cdc64e8954c32c79448a0c394d7edd40b5",
+      "frames": 172,
+      "start_frame": 1949,
+      "end_frame_exclusive": 2121,
+      "source_start": 0
+    },
+    {
+      "id": "S015",
+      "name": "B04-S05.png",
+      "sha256": "35e2e75214bfca7a5f92bf14080265b03bd2f4544d2158a9651d7828acd773cc",
+      "frames": 151,
+      "start_frame": 2121,
+      "end_frame_exclusive": 2272,
+      "source_start": 0
+    },
+    {
+      "id": "S016",
+      "name": "B03-S09.png",
+      "sha256": "975750f344e73561e266af1ecc046127c0a1251eb8ecfccf2605e5c31ac3a778",
+      "frames": 147,
+      "start_frame": 2272,
+      "end_frame_exclusive": 2419,
+      "source_start": 0
+    },
+    {
+      "id": "S017",
+      "name": "harbor.mp4",
+      "sha256": "823580a44dd3fc61ace42c01e1a5998e3e8ba5bef3f647cb232a1f80ffec906b",
+      "frames": 114,
+      "start_frame": 2419,
+      "end_frame_exclusive": 2533,
+      "source_start": 0
+    },
+    {
+      "id": "S018",
+      "name": "B03-S01.png",
+      "sha256": "f20f3f2a2d00441c53ee1d14b4277348da73d2f4f26e1a7b73facb1e29e038e1",
+      "frames": 148,
+      "start_frame": 2533,
+      "end_frame_exclusive": 2681,
+      "source_start": 0
+    },
+    {
+      "id": "S019",
+      "name": "B03-S07.png",
+      "sha256": "8d5e3f6b16dab97f120b531dac5e5b3358cc153e5df6a590d4cc7e7652c92877",
+      "frames": 169,
+      "start_frame": 2681,
+      "end_frame_exclusive": 2850,
+      "source_start": 0
+    },
+    {
+      "id": "S020",
+      "name": "road.png",
+      "sha256": "d1fdc3324ed091dd3d3beb5ed8a2eca6cb593f108ad934fa061cac0d34ec0c9b",
+      "frames": 144,
+      "start_frame": 2850,
+      "end_frame_exclusive": 2994,
+      "source_start": 0
+    },
+    {
+      "id": "S021",
+      "name": "B03-S05.png",
+      "sha256": "94a0873152c2df251b77a127c8e1451e759d01f67433e13de5a6bf58c75679d7",
+      "frames": 126,
+      "start_frame": 2994,
+      "end_frame_exclusive": 3120,
+      "source_start": 0
+    },
+    {
+      "id": "S022",
+      "name": "B03-S04.png",
+      "sha256": "b5cb3aba6a606cdc75fe5c6c41f760b659356371947fd06e7c1f6db844336a9b",
+      "frames": 150,
+      "start_frame": 3120,
+      "end_frame_exclusive": 3270,
+      "source_start": 0
+    },
+    {
+      "id": "S023",
+      "name": "B03-S06.png",
+      "sha256": "316b053c868012593f32638dce3fc1bb8096781120ed6e3dad281b4f8d575b27",
+      "frames": 119,
+      "start_frame": 3270,
+      "end_frame_exclusive": 3389,
+      "source_start": 0
+    },
+    {
+      "id": "S024",
+      "name": "B04-S06.png",
+      "sha256": "457fa59d958254ea0af02c2eeb3b5e31e4f619087256cf68db447f91d21fd7a9",
+      "frames": 146,
+      "start_frame": 3389,
+      "end_frame_exclusive": 3535,
+      "source_start": 0
+    },
+    {
+      "id": "S025",
+      "name": "finaldance20.mp4",
+      "sha256": "9a9ab750324489c6f75659e3eca54108a97724a90973f0395c57652c98aedbac",
+      "frames": 240,
+      "start_frame": 3535,
+      "end_frame_exclusive": 3775,
+      "source_start": 0
+    },
+    {
+      "id": "S026",
+      "name": "B04-S10.png",
+      "sha256": "ea3f3a4476321f9c6003fcbc5d8e59302490de4865906f9a1c73c9a8eaf3b4d2",
+      "frames": 147,
+      "start_frame": 3775,
+      "end_frame_exclusive": 3922,
+      "source_start": 0
+    },
+    {
+      "id": "S027",
+      "name": "footwork.png",
+      "sha256": "0fdc83768fa672f6f464114ff35119d7b90fb1134ec8989938f613a9dfde84e4",
+      "frames": 145,
+      "start_frame": 3922,
+      "end_frame_exclusive": 4067,
+      "source_start": 0
+    },
+    {
+      "id": "S028",
+      "name": "B04-S01.png",
+      "sha256": "cd3817357668012d3599bf19c5f3609503648c94c078f65a8477c42135a91c3b",
+      "frames": 148,
+      "start_frame": 4067,
+      "end_frame_exclusive": 4215,
+      "source_start": 0
+    },
+    {
+      "id": "S029",
+      "name": "B05-S04.png",
+      "sha256": "cabe919a31493f4ce169f106153c36f1f496ff4ee8eee2db10ee8373998117ab",
+      "frames": 145,
+      "start_frame": 4215,
+      "end_frame_exclusive": 4360,
+      "source_start": 0
+    },
+    {
+      "id": "S030",
+      "name": "B05-S01.png",
+      "sha256": "6da10b14c200f70d8c06070ff48fdc8e02627669715285dd8b1404eefedb9f6a",
+      "frames": 146,
+      "start_frame": 4360,
+      "end_frame_exclusive": 4506,
+      "source_start": 0
+    },
+    {
+      "id": "S031",
+      "name": "B04-S07.png",
+      "sha256": "11cab50e63948aae1ec6a7f49ed58f80c5aa573180d4fe5f2620040b4fba2538",
+      "frames": 147,
+      "start_frame": 4506,
+      "end_frame_exclusive": 4653,
+      "source_start": 0
+    },
+    {
+      "id": "S032",
+      "name": "B04-S08.png",
+      "sha256": "fbe620791dedd88ca7098980fcee4582db866465924c5d2b6c648ab57422969e",
+      "frames": 151,
+      "start_frame": 4653,
+      "end_frame_exclusive": 4804,
+      "source_start": 0
+    },
+    {
+      "id": "S033",
+      "name": "B03-S07.png",
+      "sha256": "8d5e3f6b16dab97f120b531dac5e5b3358cc153e5df6a590d4cc7e7652c92877",
+      "frames": 173,
+      "start_frame": 4804,
+      "end_frame_exclusive": 4977,
+      "source_start": 0
+    },
+    {
+      "id": "S034",
+      "name": "B05-S06.png",
+      "sha256": "b405cf8d2df65942fe323fdc52939d8ec63bc37bf4ae9b7815dba46c7654e7aa",
+      "frames": 147,
+      "start_frame": 4977,
+      "end_frame_exclusive": 5124,
+      "source_start": 0
+    },
+    {
+      "id": "S035",
+      "name": "B03-S06.png",
+      "sha256": "316b053c868012593f32638dce3fc1bb8096781120ed6e3dad281b4f8d575b27",
+      "frames": 125,
+      "start_frame": 5124,
+      "end_frame_exclusive": 5249,
+      "source_start": 0
+    },
+    {
+      "id": "S036",
+      "name": "B04-S09.png",
+      "sha256": "5129baa4d6f250937551890024e24c9cb808fdf6a5493a1318312c0255331024",
+      "frames": 149,
+      "start_frame": 5249,
+      "end_frame_exclusive": 5398,
+      "source_start": 0
+    },
+    {
+      "id": "S037",
+      "name": "fiddle.png",
+      "sha256": "594ff1efad5cddec87cfa408d8b68d5e5a2bd0cd13e7da2849c89887ea5b470d",
+      "frames": 146,
+      "start_frame": 5398,
+      "end_frame_exclusive": 5544,
+      "source_start": 0
+    },
+    {
+      "id": "S038",
+      "name": "B05-S03.png",
+      "sha256": "f707d5be41d4f738720225372c814e02fbd046e0a64ae6b623c32c0e936db07f",
+      "frames": 152,
+      "start_frame": 5544,
+      "end_frame_exclusive": 5696,
+      "source_start": 0
+    },
+    {
+      "id": "S039",
+      "name": "close.png",
+      "sha256": "6e6d8034f28e5c8fd4f5ad9a228597a03e0dd04543900b0f6419005c6fa2b547",
+      "frames": 176,
+      "start_frame": 5696,
+      "end_frame_exclusive": 5872,
+      "source_start": 0
+    },
+    {
+      "id": "S040",
+      "name": "B05-S07.png",
+      "sha256": "1958b6d706d40555a13795d3b227658b1dc497b8c368d4e46ba83e0fcf9b6919",
+      "frames": 177,
+      "start_frame": 5872,
+      "end_frame_exclusive": 6049,
+      "source_start": 0
+    },
+    {
+      "id": "S041",
+      "name": "predawn.png",
+      "sha256": "a9d9ca541c4579bdb773e5da523fabfe3cf942b22ff6974ed632a3fe53d47284",
+      "frames": 147,
+      "start_frame": 6049,
+      "end_frame_exclusive": 6196,
+      "source_start": 0
+    },
+    {
+      "id": "S042",
+      "name": "footwork.png",
+      "sha256": "0fdc83768fa672f6f464114ff35119d7b90fb1134ec8989938f613a9dfde84e4",
+      "frames": 123,
+      "start_frame": 6196,
+      "end_frame_exclusive": 6319,
+      "source_start": 0
+    },
+    {
+      "id": "S043",
+      "name": "B04-S02.png",
+      "sha256": "3f08a83cdb977cc50a8b11e88e0aed2839cb1c81d88657c0675b40918041454a",
+      "frames": 147,
+      "start_frame": 6319,
+      "end_frame_exclusive": 6466,
+      "source_start": 0
+    },
+    {
+      "id": "S044",
+      "name": "finaldance20.mp4",
+      "sha256": "9a9ab750324489c6f75659e3eca54108a97724a90973f0395c57652c98aedbac",
+      "frames": 240,
+      "start_frame": 6466,
+      "end_frame_exclusive": 6706,
+      "source_start": 10
+    },
+    {
+      "id": "S045",
+      "name": "B05-S02.png",
+      "sha256": "de97ab7bd4e750273fb019093ac640f724755310b8686a537a4d8e44d7f1c54e",
+      "frames": 150,
+      "start_frame": 6706,
+      "end_frame_exclusive": 6856,
+      "source_start": 0
+    },
+    {
+      "id": "S046",
+      "name": "B05-S08.png",
+      "sha256": "ec6fe9ec0c4161ba27063cfcf0243cc6257a81f6b4d57ae6a60fc08ffdc8e090",
+      "frames": 152,
+      "start_frame": 6856,
+      "end_frame_exclusive": 7008,
+      "source_start": 0
+    },
+    {
+      "id": "S047",
+      "name": "B05-S09.png",
+      "sha256": "36c4dc8c1c96bb3b779c6c76e21e41612614df27cdb3178f94ee044495137188",
+      "frames": 174,
+      "start_frame": 7008,
+      "end_frame_exclusive": 7182,
+      "source_start": 0
+    },
+    {
+      "id": "S048",
+      "name": "B05-S10.png",
+      "sha256": "4faf6b7dcc1a5dba470593031b1dc10ebc52560513e7a6ffe8a0d81384b7bc16",
+      "frames": 171,
+      "start_frame": 7182,
+      "end_frame_exclusive": 7353,
+      "source_start": 0
+    },
+    {
+      "id": "S049",
+      "name": "morningdance.png",
+      "sha256": "556896619a859c11a9e598601f2e5ab9bc6ac2198139a225fb61fe3ff573a622",
+      "frames": 177,
+      "start_frame": 7353,
+      "end_frame_exclusive": 7530,
+      "source_start": 0
+    },
+    {
+      "id": "S050",
+      "name": "sunrise.png",
+      "sha256": "d561d4461e4fc0087c20c11284cba5cfc27a51532859dbce4010ff7e85984079",
+      "frames": 178,
+      "start_frame": 7530,
+      "end_frame_exclusive": 7708,
+      "source_start": 0
+    }
+  ]
+}

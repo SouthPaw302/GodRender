@@ -1,0 +1,86 @@
+name: La Luna full native picture workprint
+on:
+  push:
+    branches: [song/la-luna-de-florida-cinematic-2026-12]
+    paths: ['.github/workflows/la-luna-full-native-workprint.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+jobs:
+  picture:
+    name: Native picture shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Boot main and guarded song workspace
+        env:
+          GODRENDER_RUNTIME: ${{ runner.temp }}/godrender-core
+          GODRENDER_CORE_REF: main
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/la-luna-de-florida-cinematic-2026-12"
+          cat .godrender/SECOND_BRAIN.md
+          python .godrender/os/general/reusable/tools/production_guard.py --branch "$GITHUB_REF_NAME"
+      - name: Install native pixel tools
+        run: |
+          python -m pip install numpy opencv-python-headless
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Render five real shots with native GodRender
+        run: python "projects/la-luna-de-florida-cinematic-2026-12/render_native_workprint.py" "${{ matrix.shard }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: la-luna-picture-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard/
+          retention-days: 3
+          if-no-files-found: error
+  assemble:
+    name: Assemble complete 7708-frame picture and attempt source-audio mux
+    needs: picture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: la-luna-picture-shard-*
+          path: ${{ runner.temp }}/shards
+      - name: Attempt authorized exact source audio download
+        continue-on-error: true
+        run: |
+          python -m pip install gdown==5.2.0
+          gdown 'https://drive.google.com/uc?id=18DlMA-MUfdL5rO0DYmU0pTLlYdqsJdCX' -O "$RUNNER_TEMP/original.wav"
+          printf '%s  %s\n' '1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10' "$RUNNER_TEMP/original.wav" | sha256sum -c -
+      - name: Assemble verify and mux only if exact WAV is available
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python "projects/la-luna-de-florida-cinematic-2026-12/render_native_workprint.py" assemble
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: La-Luna-native-workprint-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          retention-days: 7
+          if-no-files-found: error
