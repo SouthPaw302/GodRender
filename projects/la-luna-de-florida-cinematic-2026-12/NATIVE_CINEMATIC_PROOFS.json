@@ -1,0 +1,126 @@
+{
+  "schema": "godrender.project-native-proofs.v1",
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "id": "marina",
+      "mode": "still_fx",
+      "seconds": 5,
+      "image": {
+        "path": "projects/la-luna-de-florida-cinematic-2026-12/runner_media/marina.png",
+        "sha256": "77fb98807e6a754752e48e76f2f8489ed690bfb28352a41ece82fbc430234768"
+      },
+      "camera_move": [
+        [
+          1.01,
+          0.5,
+          0.5
+        ],
+        [
+          1.05,
+          0.5,
+          0.5
+        ]
+      ],
+      "fx_ids": [
+        "FX2-SURFACE-023"
+      ],
+      "fx_regions": {
+        "FX2-SURFACE-023": {
+          "roi": [
+            0.48,
+            0.74,
+            0.97,
+            0.99
+          ],
+          "strength": 0.2,
+          "opacity": 0.35
+        }
+      }
+    },
+    {
+      "id": "dance",
+      "mode": "video_fx",
+      "seconds": 4,
+      "video": {
+        "path": "projects/la-luna-de-florida-cinematic-2026-12/runner_media/dance.mp4",
+        "sha256": "3d05e8dc50fad543d063a5356c959999d9fc33f0906c4ad45de01dcecaa99c3f"
+      },
+      "preserve_video_timing": true,
+      "fx_ids": []
+    },
+    {
+      "id": "sunrise",
+      "mode": "still_fx",
+      "seconds": 5,
+      "image": {
+        "path": "projects/la-luna-de-florida-cinematic-2026-12/runner_media/sunrise.png",
+        "sha256": "d561d4461e4fc0087c20c11284cba5cfc27a51532859dbce4010ff7e85984079"
+      },
+      "camera_move": [
+        [
+          1.04,
+          0.5,
+          0.5
+        ],
+        [
+          1.01,
+          0.5,
+          0.5
+        ]
+      ],
+      "fx_ids": [
+        "FX2-LIGHT-002"
+      ],
+      "fx_regions": {
+        "FX2-LIGHT-002": {
+          "roi": [
+            0.1,
+            0.02,
+            0.9,
+            0.47
+          ],
+          "strength": 0.1,
+          "opacity": 0.22
+        }
+      }
+    },
+    {
+      "id": "harbor",
+      "mode": "video_fx",
+      "seconds": 4,
+      "video": {
+        "path": "projects/la-luna-de-florida-cinematic-2026-12/runner_media/harbor.mp4",
+        "sha256": "823580a44dd3fc61ace42c01e1a5998e3e8ba5bef3f647cb232a1f80ffec906b"
+      },
+      "preserve_video_timing": true,
+      "fx_ids": []
+    },
+    {
+      "id": "turn",
+      "mode": "still_fx",
+      "seconds": 4,
+      "image": {
+        "path": "projects/la-luna-de-florida-cinematic-2026-12/runner_media/turn.png",
+        "sha256": "2f010fa3431f2bc331b0cb64d6bcadde04b1b3a452009cb090048512bdbc2172"
+      },
+      "camera_move": [
+        [
+          1.01,
+          0.5,
+          0.5
+        ],
+        [
+          1.05,
+          0.5,
+          0.5
+        ]
+      ],
+      "fx_ids": []
+    }
+  ],
+  "creative_status": "director_review_pending",
+  "scope": "actual source shot proofs, not full production or final approval"
+}
