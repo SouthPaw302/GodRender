@@ -1,0 +1,116 @@
+name: La Luna fresh native audio analysis
+on:
+  push:
+    branches: [song/la-luna-de-florida-cinematic-2026-12]
+    paths: ['.github/workflows/la-luna-fresh-audio-analysis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        detector: [whisper, beat-this]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Boot exact current main and active song project
+        env:
+          GODRENDER_RUNTIME: ${{ runner.temp }}/godrender-core
+          GODRENDER_CORE_REF: main
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          python tools/verify_consolidation.py
+          python godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/la-luna-de-florida-cinematic-2026-12"
+          cat .godrender/SECOND_BRAIN.md
+          python .godrender/os/general/reusable/tools/production_guard.py --branch "$GITHUB_REF_NAME"
+      - name: Stage user-authorized original WAV, never substitute older analysis
+        run: |
+          set -euo pipefail
+          python -m pip install gdown==5.2.0
+          gdown 'https://drive.google.com/uc?id=18DlMA-MUfdL5rO0DYmU0pTLlYdqsJdCX' -O "$RUNNER_TEMP/original.wav"
+          printf '%s  %s\n' '1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10' "$RUNNER_TEMP/original.wav" | sha256sum -c -
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p "$RUNNER_TEMP/fresh-audio"
+      - name: Execute current-main Whisper on fresh source chunks
+        if: matrix.detector == 'whisper'
+        run: |
+          set -euo pipefail
+          python -m pip install faster-whisper==1.2.1 ctranslate2==4.6.2 huggingface-hub==0.36.0 numpy==1.26.4 av==18.1.1
+          python -m pip check
+          python - <<'PY'
+          import os,json,subprocess,time
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          from scripts.run_cpu_specialist import transcribe
+          from general.reusable.tools.specialist_contract import provider,sha
+          root=Path(os.environ["RUNNER_TEMP"]); source=root/"original.wav"
+          config=provider("whisper-cpu")
+          weights=Path(snapshot_download(config["model"],revision=config["revision"],token=False,allow_patterns=list(config["components"])))
+          for name,digest in config["components"].items():
+              assert sha(weights/name)==digest, name
+          duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(source)],text=True))
+          # Native pilot transcribe routine applied to bounded <=110-second slices.
+          # Keep absolute word timestamps and overlap for later director reconciliation.
+          parts=[]
+          for offset in range(0,int(duration)+1,100):
+              length=min(110,duration-offset)
+              if length<=0: break
+              chunk=root/f"chunk-{offset}.wav"
+              subprocess.run(["ffmpeg","-v","error","-y","-ss",str(offset),"-i",str(source),"-t",str(length),"-ac","1","-ar","16000","-c:a","pcm_s16le",str(chunk)],check=True)
+              _,data=transcribe(chunk,length,weights)
+              for segment in data["segments"]:
+                  for row in [segment,*segment.get("words",[])]:
+                      row["start"]+=offset; row["end"]+=offset
+              parts.append({"offset":offset,"duration":length,"source_chunk_sha256":sha(chunk),"transcript":data})
+          assert parts and sum(len(x["transcript"]["segments"]) for x in parts)>0
+          rec={"engine":"fresh_current_main_whisper_cpu","model":config["model"],"revision":config["revision"],"source_sha256":sha(source),"run_id":os.environ["GITHUB_RUN_ID"],"source_commit":os.environ["GITHUB_SHA"],"duration_seconds":duration,"parts":parts,"overlap_seconds":10,"requires_overlap_reconciliation":True}
+          out=root/"fresh-audio"/"whisper.json"; out.write_text(json.dumps(rec,ensure_ascii=False,indent=2))
+          print("FRESH WHISPER PASS",len(parts),sum(len(x["transcript"]["segments"]) for x in parts),sha(out))
+          PY
+      - name: Execute current-main registered Beat This ONNX
+        if: matrix.detector == 'beat-this'
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 onnxruntime==1.23.2
+          python -m general.reusable.tools.model_provision music-beat-onnx-v1
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from general.reusable.tools.music_beat_worker import analyze_music
+          from general.reusable.tools.model_registry import ModelRegistry
+          from general.reusable.tools.specialist_contract import sha
+          root=Path(os.environ["RUNNER_TEMP"]); source=root/"original.wav"
+          registry=ModelRegistry.load(repo_root=Path.cwd())
+          result=analyze_music(source,registry=registry)
+          assert result["engine"]=="beat_this_onnx" and not result["model_resolution"]["used_fallback"], "ONNX inference required"
+          assert len(result["beat_positions_seconds"])>0 and len(result["downbeat_positions_seconds"])>0
+          result.update(source_sha256=sha(source),run_id=os.environ["GITHUB_RUN_ID"],source_commit=os.environ["GITHUB_SHA"])
+          out=root/"fresh-audio"/"beat-this.json";out.write_text(json.dumps(result,indent=2))
+          print("FRESH BEAT THIS ONNX PASS",result["bpm"],len(result["beat_positions_seconds"]),len(result["downbeat_positions_seconds"]),sha(out))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fresh-la-luna-${{ matrix.detector }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/fresh-audio/
+          if-no-files-found: error
+          retention-days: 7
