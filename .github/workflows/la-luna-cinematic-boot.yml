@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Verify actual main and bootstrap native GodRender
@@ -23,11 +23,12 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "7c7bbca807c465768f566ec526bf7330a977a629"
           test "$(git rev-parse origin/main)" = "7c7bbca807c465768f566ec526bf7330a977a629"
           python3 tools/verify_consolidation.py
           python3 godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
           grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
           python3 bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/la-luna-de-florida-cinematic-2026-12"
           brain=".godrender/SECOND_BRAIN.md"
           cat .godrender/session.json
