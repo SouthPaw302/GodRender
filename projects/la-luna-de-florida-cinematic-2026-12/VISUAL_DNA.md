@@ -1,2 +1,2 @@
-# Visual DNA
-Provisional indigo/amber naturalistic waterfront cinematography; pending source inspection.
+# Visual DNA — provisional
+Continuity references: red-and-black flamenco dress, red hair flower, dark curled hair; black wide-brimmed hat, white shirt and dark vest; amber wooden waterfront tavern, indigo marina, violet predawn, gold sunrise. Preserve geography and identity. Distinguish violinist from protagonist. No text or panel borders. Avoid large reframes of 720p inserts. Native source resolution is below 1080p/4K; new coverage should be quality-tested. No canon lock yet.

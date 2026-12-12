@@ -1,0 +1,86 @@
+{
+  "schema": "godrender.plate-queue.draft.v1",
+  "generated_count": 0,
+  "requests": [
+    {
+      "id": "N01",
+      "title": "Castanets macro",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Hands using wooden castanets above red-and-black dress; warm lantern side light, anatomically sound fingers.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N02",
+      "title": "Guitar detail",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Close-up of guitarist's fretting and strumming hands on worn acoustic guitar; warm light, realistic strings.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N03",
+      "title": "Tavern keeper",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Smiling middle-aged tavern keeper places a glass beside a loaf of fresh bread, same wood and lantern palette.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N04",
+      "title": "Weathered dock",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Low-angle weathered dock boards, uneven timber, moonlit tide through gaps; no text.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N05",
+      "title": "Mountain boots",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Muddy worn leather boots walking Appalachian forest road, night mist, grounded contact and wood/stone textures.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N06",
+      "title": "Banjo player",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Distinct Appalachian musician playing five-string banjo in established waterfront tavern, realistic hands and strings.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N07",
+      "title": "Percussion",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Close-up of worn bass drum and snare with musician hands and sticks, amber side lighting, realistic mechanics.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N08",
+      "title": "Community",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Sailors and travelers at tavern table clapping, distinct individuals, natural expressions, no duplicate faces.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N09",
+      "title": "Final glass",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Single wineglass on abandoned wooden table, morning light entering tavern, empty floor in soft focus.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    },
+    {
+      "id": "N10",
+      "title": "Couple reverse angle",
+      "prompt": "Photoreal cinematic 16:9, naturalistic lens, no typography, no watermarks. Same red-and-black dress, red flower, black hat, white shirt and dark vest; reverse-angle full-body dance with clear foot placement, consistent marina and floor geometry.",
+      "provider_candidate": "flux-cpu",
+      "status": "not_generated",
+      "requires_locked_shot": true
+    }
+  ]
+}

@@ -1,2 +1,2 @@
 # Status
-SOURCE_INGESTED. Full user lyrics received; section cues and revised screenplay saved. Audio alignment, genre verification and visual reference review pending. No render or locked script.
+SOURCE_INGESTED. Fifteen source stills recovered, SHA-256 matched and contact sheets inspected. Twelve clean full-frame candidates, one crop-only conditional, two rejected full-frame. Fifty-shot draft coverage, ten fresh plate requests not generated. Exact vocal alignment and storyboard guard remain pending. No public media posted.

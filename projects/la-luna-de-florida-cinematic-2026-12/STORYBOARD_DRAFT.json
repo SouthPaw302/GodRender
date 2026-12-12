@@ -1,0 +1,519 @@
+{
+  "schema": "godrender.storyboard.draft.v1",
+  "locked": false,
+  "timing_status": "pending vocal alignment; no invented timecodes",
+  "target_fps": 24,
+  "target_frames": 7708,
+  "sections": [
+    {
+      "section": "Intro",
+      "shots": [
+        {
+          "shot_id": "S001",
+          "asset_id": "P01",
+          "action": "Harbor establishing",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S002",
+          "asset_id": "N02",
+          "action": "Guitar macro",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S003",
+          "asset_id": "P02",
+          "action": "Tavern reveal",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S004",
+          "asset_id": "I01",
+          "action": "Guitarist and dancer",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "shots": [
+        {
+          "shot_id": "S005",
+          "asset_id": "P02",
+          "action": "Lovers meet",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S006",
+          "asset_id": "N01",
+          "action": "Castanet hands",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S007",
+          "asset_id": "P03",
+          "action": "First footwork",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S008",
+          "asset_id": "P06",
+          "action": "Partner turn",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "shots": [
+        {
+          "shot_id": "S009",
+          "asset_id": "P06",
+          "action": "Full turn",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S010",
+          "asset_id": "N10",
+          "action": "Reverse dance angle",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S011",
+          "asset_id": "P03",
+          "action": "Boot and heel rhythm",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S012",
+          "asset_id": "P02",
+          "action": "Crowd response",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "shots": [
+        {
+          "shot_id": "S013",
+          "asset_id": "P01",
+          "action": "Rising tide",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S014",
+          "asset_id": "N03",
+          "action": "Bartender and bread",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S015",
+          "asset_id": "P07",
+          "action": "Waist and embrace",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S016",
+          "asset_id": "N10",
+          "action": "Dance return",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Rap 1",
+      "shots": [
+        {
+          "shot_id": "S017",
+          "asset_id": "N04",
+          "action": "Old dock boards",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S018",
+          "asset_id": "P04",
+          "action": "Mountain road",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S019",
+          "asset_id": "N05",
+          "action": "Muddy boots",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S020",
+          "asset_id": "N07",
+          "action": "Percussion detail",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S021",
+          "asset_id": "I02",
+          "action": "Dress and wind",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "shots": [
+        {
+          "shot_id": "S022",
+          "asset_id": "P02",
+          "action": "Ensemble return",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S023",
+          "asset_id": "P06",
+          "action": "Turn variation",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S024",
+          "asset_id": "N08",
+          "action": "Clapping crowd",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S025",
+          "asset_id": "N10",
+          "action": "Reverse tracking",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Verse 3",
+      "shots": [
+        {
+          "shot_id": "S026",
+          "asset_id": "P05",
+          "action": "Fiddle performance",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S027",
+          "asset_id": "P03",
+          "action": "Foot strikes",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S028",
+          "asset_id": "N08",
+          "action": "Sailors and travelers",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S029",
+          "asset_id": "P07",
+          "action": "Intimate glance",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Rap 2",
+      "shots": [
+        {
+          "shot_id": "S030",
+          "asset_id": "N06",
+          "action": "Banjo performance",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S031",
+          "asset_id": "N07",
+          "action": "Drum and snare",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S032",
+          "asset_id": "P04",
+          "action": "Carolina mountain motif",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S033",
+          "asset_id": "N05",
+          "action": "Path to coast",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S034",
+          "asset_id": "N10",
+          "action": "Lovers dance",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Bridge",
+      "shots": [
+        {
+          "shot_id": "S035",
+          "asset_id": "P07",
+          "action": "Close embrace",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S036",
+          "asset_id": "P08",
+          "action": "First light",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S037",
+          "asset_id": "P06",
+          "action": "Last night turn",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S038",
+          "asset_id": "P08",
+          "action": "Predawn water",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Breakdown",
+      "shots": [
+        {
+          "shot_id": "S039",
+          "asset_id": "P05",
+          "action": "Bow and strings",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S040",
+          "asset_id": "N02",
+          "action": "Guitar mechanics",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S041",
+          "asset_id": "P03",
+          "action": "Footwork",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S042",
+          "asset_id": "N10",
+          "action": "Two turns",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Final chorus",
+      "shots": [
+        {
+          "shot_id": "S043",
+          "asset_id": "P02",
+          "action": "Ensemble peak",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S044",
+          "asset_id": "P06",
+          "action": "Last night dance",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S045",
+          "asset_id": "P10",
+          "action": "Morning dance",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S046",
+          "asset_id": "P09",
+          "action": "Sunrise panorama",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "section": "Outro",
+      "shots": [
+        {
+          "shot_id": "S047",
+          "asset_id": "N09",
+          "action": "Glass on table",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S048",
+          "asset_id": "P08",
+          "action": "Dissolve to dawn",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S049",
+          "asset_id": "P09",
+          "action": "Ocean sunrise",
+          "behavior": "source_derived_environment_or_cinematic_coverage",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        },
+        {
+          "shot_id": "S050",
+          "asset_id": "P10",
+          "action": "Promise to dance again",
+          "behavior": "generated_continuation_required",
+          "start_frame": null,
+          "end_frame": null,
+          "status": "draft"
+        }
+      ]
+    }
+  ]
+}
