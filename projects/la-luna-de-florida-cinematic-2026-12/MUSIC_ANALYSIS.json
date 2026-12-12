@@ -352,108 +352,124 @@
       "section": "Intro",
       "meaning": "Moonlit harbor; guitar, port, anticipation",
       "direction": "Establish geography, boats rocking, practical amber tavern lights, tactile guitar strings.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 0,
+      "end_seconds": 46.74,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L02",
       "section": "Verse 1",
       "meaning": "Intimacy, wine, fandango, castanets",
       "direction": "Introduce couple, dancing together; cut from castanets to footsteps and guitar.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 46.74,
+      "end_seconds": 66.82,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L03",
       "section": "Chorus 1",
       "meaning": "Dance until dawn, joyous defiance of time",
       "direction": "Moving wide coverage of couple and community; rhythmic closeups and floor-level shots.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 66.82,
+      "end_seconds": 87.74,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L04",
       "section": "Verse 2",
       "meaning": "Tide, bread, tavern keeper, closeness",
       "direction": "Tide and fresh bread inserts; bartender smiles; partner holds waist; dance continuity.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 87.74,
+      "end_seconds": 108.72,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L05",
       "section": "Rap 1",
       "meaning": "Dock, mountain traveler, boots, rhythmic identity",
       "direction": "Match cut dock boards to mountain path and cabin timber; boot strikes and percussion; dress turns in wind.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 108.72,
+      "end_seconds": 136.36,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L06",
       "section": "Chorus 2",
       "meaning": "Renewed celebration",
       "direction": "Return to established floor and characters; broaden ensemble movement.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 136.36,
+      "end_seconds": 157,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L07",
       "section": "Verse 3",
       "meaning": "Fiddle, clapping, sailors, travelers, renewed love",
       "direction": "Fiddle bow, boots, hands clapping, travelers and sailors; two lovers find each other's gaze.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 157,
+      "end_seconds": 197.38,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L08",
       "section": "Rap 2",
       "meaning": "Street rhythm, banjo, percussion, Carolina and Appalachia",
       "direction": "Cut between banjo and instruments; mountains, forest, coastal boardwalk connected by wood and rhythm.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 197.38,
+      "end_seconds": 226.58,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L09",
       "section": "Bridge",
       "meaning": "Fleeting night, last dance, approaching dawn",
       "direction": "Reduce camera movement; intimate partner exchange; blue morning light begins through windows.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 226.58,
+      "end_seconds": 246.98,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L10",
       "section": "Breakdown",
       "meaning": "Fiddle, strings, boots, turns",
       "direction": "Articulated close-ups of hands, bow, boot impact, two bounded turns; musical action must align to measured cues.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 246.98,
+      "end_seconds": 257.76,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L11",
       "section": "Final chorus",
       "meaning": "Celebration at emotional and musical peak",
       "direction": "Full ensemble and couple dance, increasingly warm dawn light; coherent camera geography.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 257.76,
+      "end_seconds": 279.5,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     },
     {
       "id": "L12",
       "section": "Outro",
       "meaning": "Tavern echo, wineglass, sunrise, promise to dance again",
       "direction": "Empty floor, glass and quiet instruments; sun over ocean; no death or estrangement implied.",
-      "start_seconds": null,
-      "end_seconds": null,
-      "alignment_status": "pending_audio_alignment"
+      "start_seconds": 279.5,
+      "end_seconds": 321.16,
+      "alignment_status": "recovered ASR section estimate; independent listening pending"
     }
-  ]
+  ],
+  "recovered_alignment": {
+    "status": "hash_verified_archive_asr_estimates_not_independently_listened",
+    "source_wav_sha256": "1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10",
+    "asr_model": "faster-whisper base int8 CPU",
+    "matched_lines": 126,
+    "total_lines": 129,
+    "asr_archive_sha256": "e6f8539517f239ea0c40f7c1604eed5556d8bafe3502562d15ab1f85e2824536",
+    "beat_archive_sha256": "d795371e887ede150242e085399530bf6c28bc4a421006e233be9784cca98ecc",
+    "beat_analysis_sha256": "cc6ef0c817624560832c8a67994cbd664a5b1567b6ba41f38911f1f2a83e062c",
+    "beat_model": "Beat This ONNX CPUExecutionProvider",
+    "bpm": 93.75,
+    "beat_count": 510,
+    "downbeat_count": 140,
+    "sunrise_lyric_seconds": 289.96,
+    "final_refrain_seconds": 303.32
+  }
 }

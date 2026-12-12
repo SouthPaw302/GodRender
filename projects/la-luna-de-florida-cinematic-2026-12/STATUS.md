@@ -1,2 +1,2 @@
 # Status
-SOURCE_INGESTED. Fifteen source stills recovered, SHA-256 matched and contact sheets inspected. Twelve clean full-frame candidates, one crop-only conditional, two rejected full-frame. Fifty-shot draft coverage, ten fresh plate requests not generated. Exact vocal alignment and storyboard guard remain pending. No public media posted.
+SOURCE_INGESTED. Recovered exact-source archived ASR and Beat This evidence. 126/129 lines matched, 510 beats, 140 downbeats, 93.75 BPM. All 50 candidate shots frame-assigned over 7708 contiguous frames; independent lyric review, genre, storyboard lock, image generation and animation still pending. Prior edit not reused.
