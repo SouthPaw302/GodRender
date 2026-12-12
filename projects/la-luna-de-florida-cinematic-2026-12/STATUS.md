@@ -1,2 +1,2 @@
 # Status
-SOURCE_INGESTED. Recovered exact-source archived ASR and Beat This evidence. 126/129 lines matched, 510 beats, 140 downbeats, 93.75 BPM. All 50 candidate shots frame-assigned over 7708 contiguous frames; independent lyric review, genre, storyboard lock, image generation and animation still pending. Prior edit not reused.
+SOURCE_INGESTED. User requires fresh audio detectors and native reboot. Archived timings withdrawn from active plans. Original WAV remains hash-verified. Pending fresh Whisper and Beat This ONNX results; no story lock or new image render.

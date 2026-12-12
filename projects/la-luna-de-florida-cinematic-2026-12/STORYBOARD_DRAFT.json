@@ -1,7 +1,7 @@
 {
   "schema": "godrender.storyboard.draft.v1",
   "locked": false,
-  "timing_status": "candidate frame ranges from checksum-matched ASR section anchors; intra-section cuts are editorial proposals, not locked lyric line timings",
+  "timing_status": "All historical anchors withdrawn at user direction; fresh detectors required",
   "target_fps": 24,
   "target_frames": 7708,
   "sections": [
@@ -13,44 +13,44 @@
           "asset_id": "P01",
           "action": "Harbor establishing",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 0,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 281
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S002",
           "asset_id": "N02",
           "action": "Guitar macro",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 281,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 561
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S003",
           "asset_id": "P02",
           "action": "Tavern reveal",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 561,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 842
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S004",
           "asset_id": "I01",
           "action": "Guitarist and dancer",
           "behavior": "generated_continuation_required",
-          "start_frame": 842,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1122
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 0,
-      "end_frame_exclusive": 1122
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Verse 1",
@@ -60,44 +60,44 @@
           "asset_id": "P02",
           "action": "Lovers meet",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 1122,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1243
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S006",
           "asset_id": "N01",
           "action": "Castanet hands",
           "behavior": "generated_continuation_required",
-          "start_frame": 1243,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1363
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S007",
           "asset_id": "P03",
           "action": "First footwork",
           "behavior": "generated_continuation_required",
-          "start_frame": 1363,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1484
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S008",
           "asset_id": "P06",
           "action": "Partner turn",
           "behavior": "generated_continuation_required",
-          "start_frame": 1484,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1604
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 1122,
-      "end_frame_exclusive": 1604
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Chorus 1",
@@ -107,44 +107,44 @@
           "asset_id": "P06",
           "action": "Full turn",
           "behavior": "generated_continuation_required",
-          "start_frame": 1604,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1730
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S010",
           "asset_id": "N10",
           "action": "Reverse dance angle",
           "behavior": "generated_continuation_required",
-          "start_frame": 1730,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1855
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S011",
           "asset_id": "P03",
           "action": "Boot and heel rhythm",
           "behavior": "generated_continuation_required",
-          "start_frame": 1855,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 1981
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S012",
           "asset_id": "P02",
           "action": "Crowd response",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 1981,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2106
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 1604,
-      "end_frame_exclusive": 2106
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Verse 2",
@@ -154,44 +154,44 @@
           "asset_id": "P01",
           "action": "Rising tide",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2106,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2232
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S014",
           "asset_id": "N03",
           "action": "Bartender and bread",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2232,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2358
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S015",
           "asset_id": "P07",
           "action": "Waist and embrace",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2358,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2483
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S016",
           "asset_id": "N10",
           "action": "Dance return",
           "behavior": "generated_continuation_required",
-          "start_frame": 2483,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2609
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 2106,
-      "end_frame_exclusive": 2609
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Rap 1",
@@ -201,54 +201,54 @@
           "asset_id": "N04",
           "action": "Old dock boards",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2609,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2742
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S018",
           "asset_id": "P04",
           "action": "Mountain road",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2742,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 2875
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S019",
           "asset_id": "N05",
           "action": "Muddy boots",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 2875,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3007
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S020",
           "asset_id": "N07",
           "action": "Percussion detail",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 3007,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3140
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S021",
           "asset_id": "I02",
           "action": "Dress and wind",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 3140,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3273
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 2609,
-      "end_frame_exclusive": 3273
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Chorus 2",
@@ -258,44 +258,44 @@
           "asset_id": "P02",
           "action": "Ensemble return",
           "behavior": "generated_continuation_required",
-          "start_frame": 3273,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3397
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S023",
           "asset_id": "P06",
           "action": "Turn variation",
           "behavior": "generated_continuation_required",
-          "start_frame": 3397,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3521
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S024",
           "asset_id": "N08",
           "action": "Clapping crowd",
           "behavior": "generated_continuation_required",
-          "start_frame": 3521,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3644
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S025",
           "asset_id": "N10",
           "action": "Reverse tracking",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 3644,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 3768
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 3273,
-      "end_frame_exclusive": 3768
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Verse 3",
@@ -305,44 +305,44 @@
           "asset_id": "P05",
           "action": "Fiddle performance",
           "behavior": "generated_continuation_required",
-          "start_frame": 3768,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 4010
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S027",
           "asset_id": "P03",
           "action": "Foot strikes",
           "behavior": "generated_continuation_required",
-          "start_frame": 4010,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 4253
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S028",
           "asset_id": "N08",
           "action": "Sailors and travelers",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 4253,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 4495
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S029",
           "asset_id": "P07",
           "action": "Intimate glance",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 4495,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 4737
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 3768,
-      "end_frame_exclusive": 4737
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Rap 2",
@@ -352,54 +352,54 @@
           "asset_id": "N06",
           "action": "Banjo performance",
           "behavior": "generated_continuation_required",
-          "start_frame": 4737,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 4877
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S031",
           "asset_id": "N07",
           "action": "Drum and snare",
           "behavior": "generated_continuation_required",
-          "start_frame": 4877,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5017
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S032",
           "asset_id": "P04",
           "action": "Carolina mountain motif",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5017,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5158
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S033",
           "asset_id": "N05",
           "action": "Path to coast",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5158,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5298
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S034",
           "asset_id": "N10",
           "action": "Lovers dance",
           "behavior": "generated_continuation_required",
-          "start_frame": 5298,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5438
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 4737,
-      "end_frame_exclusive": 5438
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Bridge",
@@ -409,44 +409,44 @@
           "asset_id": "P07",
           "action": "Close embrace",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5438,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5561
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S036",
           "asset_id": "P08",
           "action": "First light",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5561,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5683
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S037",
           "asset_id": "P06",
           "action": "Last night turn",
           "behavior": "generated_continuation_required",
-          "start_frame": 5683,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5806
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S038",
           "asset_id": "P08",
           "action": "Predawn water",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5806,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5928
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 5438,
-      "end_frame_exclusive": 5928
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Breakdown",
@@ -456,44 +456,44 @@
           "asset_id": "P05",
           "action": "Bow and strings",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 5928,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 5993
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S040",
           "asset_id": "N02",
           "action": "Guitar mechanics",
           "behavior": "generated_continuation_required",
-          "start_frame": 5993,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6057
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S041",
           "asset_id": "P03",
           "action": "Footwork",
           "behavior": "generated_continuation_required",
-          "start_frame": 6057,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6122
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S042",
           "asset_id": "N10",
           "action": "Two turns",
           "behavior": "generated_continuation_required",
-          "start_frame": 6122,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6186
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 5928,
-      "end_frame_exclusive": 6186
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Final chorus",
@@ -503,44 +503,44 @@
           "asset_id": "P02",
           "action": "Ensemble peak",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 6186,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6317
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S044",
           "asset_id": "P06",
           "action": "Last night dance",
           "behavior": "generated_continuation_required",
-          "start_frame": 6317,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6447
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S045",
           "asset_id": "P10",
           "action": "Morning dance",
           "behavior": "generated_continuation_required",
-          "start_frame": 6447,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6578
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S046",
           "asset_id": "P09",
           "action": "Sunrise panorama",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 6578,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6708
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 6186,
-      "end_frame_exclusive": 6708
+      "start_frame": null,
+      "end_frame_exclusive": null
     },
     {
       "section": "Outro",
@@ -550,44 +550,44 @@
           "asset_id": "N09",
           "action": "Glass on table",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 6708,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 6959
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S048",
           "asset_id": "P08",
           "action": "Dissolve to dawn",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 6959,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 7140
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S049",
           "asset_id": "P09",
           "action": "Ocean sunrise",
           "behavior": "source_derived_environment_or_cinematic_coverage",
-          "start_frame": 7140,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 7280
+          "status": "draft",
+          "end_frame_exclusive": null
         },
         {
           "shot_id": "S050",
           "asset_id": "P10",
           "action": "Promise to dance again",
           "behavior": "generated_continuation_required",
-          "start_frame": 7280,
+          "start_frame": null,
           "end_frame": null,
-          "status": "candidate",
-          "end_frame_exclusive": 7708
+          "status": "draft",
+          "end_frame_exclusive": null
         }
       ],
-      "start_frame": 6708,
-      "end_frame_exclusive": 7708
+      "start_frame": null,
+      "end_frame_exclusive": null
     }
   ]
 }
