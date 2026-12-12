@@ -1,0 +1,42 @@
+name: La Luna cinematic native boot
+on:
+  push:
+    branches: [song/la-luna-de-florida-cinematic-2026-12]
+    paths: ['.github/workflows/la-luna-cinematic-boot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify actual main and bootstrap native GodRender
+        env:
+          GODRENDER_RUNTIME: ${{ runner.temp }}/godrender-core
+          GODRENDER_CORE_REF: main
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "7c7bbca807c465768f566ec526bf7330a977a629"
+          python3 tools/verify_consolidation.py
+          python3 godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          python3 bootstrap.py boot --offline --repo-root "$PWD" --branch main
+          find . -maxdepth 3 -name SECOND_BRAIN.md -print
+          brain="$(find . -maxdepth 3 -name SECOND_BRAIN.md -print -quit)"
+          test -n "$brain"
+          cat "$brain"
+          cp "$brain" "$RUNNER_TEMP/SECOND_BRAIN.md"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: godrender-native-boot-evidence
+          path: |
+            ${{ runner.temp }}/boot.log
+            ${{ runner.temp }}/SECOND_BRAIN.md
+          retention-days: 7
