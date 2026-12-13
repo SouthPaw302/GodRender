@@ -46,8 +46,9 @@ jobs:
         run: |
           set -euo pipefail
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
-          python -m pip install numpy==1.26.4 huggingface-hub==0.36.0 Pillow==11.3.0 openvino-genai==2026.5.0.0 opencv-python-headless==4.11.0.86
+          python -m pip install numpy==1.26.4 huggingface-hub==0.36.0 Pillow==11.3.0 openvino==2026.5.0 openvino-genai==2026.5.0.0 openvino-tokenizers==2026.5.0.0 opencv-python-headless==4.11.0.86
           python -m pip check
+          python -c 'import importlib.metadata as m; import openvino as ov; import openvino_genai as genai; import openvino_tokenizers; assert m.version("openvino")=="2026.5.0"; assert m.version("openvino-genai")=="2026.5.0.0"; assert m.version("openvino-tokenizers")=="2026.5.0.0"; assert "CPU" in ov.Core().available_devices; assert hasattr(genai,"Image2VideoPipeline"); print("LTX CPU RUNTIME PREFLIGHT PASS",ov.__version__)'
       - name: Run existing LTX CPU provider on exact source artwork
         env:
           HF_HOME: ${{ runner.temp }}/model-cache
