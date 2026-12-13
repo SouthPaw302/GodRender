@@ -5,18 +5,19 @@
   "production_mode": "cinematic",
   "canon_lock": {
     "locked": true,
-    "picture_language": "User-approved refinement baseline only: coastal tavern romance, existing song and duration, original characters and compositions except requested mountain removal and FX/title revision.",
+    "picture_language": "Revision 2 approved editorial continuity and source artwork; only transition and localized living-environment polish authorized.",
     "items": [
+      "Exact 50 source shots and 7708-frame edit clock of Revision 2",
       "Original 321.16-second stereo soundtrack",
-      "Existing 7708-frame workprint as refinement baseline, not release approval",
-      "Existing approved visual style; mountain scenes expressly excluded"
+      "Montaña Negra branding",
+      "No mountains; preserve all current still/video selections"
     ]
   },
   "accepted_baseline": {
     "status": "accepted",
-    "file_or_locator": "https://github.com/SouthPaw302/GodRender/actions/runs/49015984901/artifacts/16634183385",
-    "sha256": "a891419bf0e9030f8b9cf76ab972b10908e8df6c551c7044a7cbd10eb9be48f7",
-    "user_acceptance_statement": "That looks nice a bit more fx gif animation and better transitions. And intro outro with the channel name Montaña Negra. Good job. (Acceptance of refinement starting point only, not final release.)"
+    "file_or_locator": "https://github.com/SouthPaw302/GodRender/actions/runs/49048385708/artifacts/16647629849",
+    "sha256": "32bae81d41d57d55e14c22f7c364a1fc5f82d2addd1981d861e136bd5722b86c",
+    "user_acceptance_statement": "The user praised the shot order, still/video sequence and script, requested final environmental FX and less weird transitions, then explicitly directed implementation. Editorial approval, not final creative release approval."
   },
   "accepted_source_library": {
     "status": "none",
@@ -29,18 +30,18 @@
   },
   "refinement_scope": {
     "active": true,
-    "goal": "coastal cinematic revision",
+    "goal": "Final restrained transition and latter-half living-environment polish",
     "allowed_changes": [
-      "mountain source replacement",
-      "registered FX",
-      "GIF animation",
-      "native Godot environmental FX",
-      "transitions",
-      "channel titles"
+      "replace morph transitions with natural cuts",
+      "localized registered environmental FX on latter 25 shots",
+      "native Godot atmospheric and camera treatment on eight selected stills"
     ],
     "forbidden_changes": [
       "modify main",
       "replace soundtrack",
+      "reorder shots",
+      "replace media",
+      "change edit clock",
       "publish without approval"
     ],
     "restart_authorized": false
@@ -52,8 +53,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Refine native workprint: remove mountain scenes, more native FX/GIF animation, smoother transitions, Montaña Negra intro/outro, native Godot environmental FX like American Empire. Preserve original audio and duration; produce execution receipts.",
-  "exact_next_action": "Native boot, representative moving proof, ten parallel render shards, transition assembly and technical QC.",
+  "current_user_direction": "Final edit. Preserve exact shot order, timing, script, artwork and soundtrack; eliminate distracting morphs; animate skies, harbor water and lighting, especially second half, inspired by American Empire S2 and IronFlame.",
+  "exact_next_action": "Verify Revision 2 baseline; render representative environment proofs; reuse first five prior shards, rerender latter five shards; assemble 49 natural cuts and validate full master.",
   "updated_at_utc": "2026-12-12",
   "director_supervision": {
     "required": true,

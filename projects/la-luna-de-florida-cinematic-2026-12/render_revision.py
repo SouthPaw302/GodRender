@@ -14,6 +14,27 @@ REPLACE={"S019":"B03-S01.png","S020":"ensemble.png","S033":"close.png"}
 BANNED={"road.png","B03-S07.png","B03-S10.png"}
 WATER={"harbor10.mp4","harbor.mp4","B03-S01.png","predawn.png","sunrise.png","B05-S08.png","B05-S09.png"}
 GIF_SHOTS={"S001","S006","S022","S032","S043","S050"}
+# Reviewed output-space regions, conservatively inside visible sky/water.
+# Preserve original characters and hard cut clock; no invented source plates.
+SKY={
+  26:[.67,.02,.98,.17],27:[.80,.02,.98,.24],28:[.65,.02,.98,.20],
+  29:[.73,.01,.99,.19],30:[.80,.02,.99,.20],31:[.68,.02,.98,.22],
+  32:[.73,.02,.98,.21],33:[.82,.02,.99,.20],34:[.65,.01,.98,.24],
+  35:[.84,.01,.99,.17],36:[.66,.01,.98,.17],37:[.68,.01,.98,.22],
+  38:[.70,.02,.98,.24],39:[.82,.02,.99,.20],40:[.64,.01,.98,.26],
+  41:[.36,.01,.98,.30],42:[.80,.01,.99,.22],43:[.78,.01,.99,.21],
+  44:[.68,.02,.98,.24],45:[.83,.01,.99,.17],46:[.54,.01,.98,.32],
+  47:[.76,.01,.98,.15],48:[.80,.01,.99,.15],49:[.72,.01,.99,.22],
+  50:[.45,.02,.98,.35]}
+WATER_ROI={
+  26:[.78,.39,.98,.54],31:[.65,.47,.98,.72],32:[.80,.43,.98,.65],
+  33:[.87,.46,.99,.83],34:[.74,.40,.96,.58],38:[.77,.45,.99,.97],
+  39:[.87,.45,.99,.84],40:[.64,.49,.99,.94],41:[.40,.64,.99,.97],
+  42:[.80,.46,.99,.67],44:[.72,.46,.98,.69],46:[.69,.54,.99,.94],
+  49:[.77,.50,.99,.70],50:[.45,.64,.99,.95]}
+GODOT_SKY={31,32,38,40,41,46,49,50}
+DRESS={26:[.29,.55,.61,.95],27:[.15,.25,.43,.56],42:[.11,.20,.40,.54],
+       43:[.23,.52,.45,.91],48:[.39,.46,.66,.90],49:[.13,.54,.45,.93]}
 REG=Path("general/reusable/fx_v2/registry.json")
 REGISTRY=json.loads(REG.read_text())["effects"]
 FIRE="FX2-FIRE-002"
@@ -58,6 +79,30 @@ def treatment(x):
         fx["FX2-LIGHT-028"]=region([0,0,1,1],.4,.42)
         if i in {6,14,22,24,30,32,34,43,45}:
             fx["FX2-LIGHT-021"]=region([0,.15,.30,.75],.5,.45)
+    if i>=26:
+        # Layered environment treatment: independent atmospheric motion,
+        # local animated light and gentle pixel displacement. No sky replacement.
+        sky=SKY.get(i)
+        if sky:
+            fx["FX2-MOTION-002"]=region(sky,.95,.78)
+            fx["FX2-ATM-001"]=region(sky,.65,.65)
+            fx["FX2-ATM-021"]=region(sky,.40,.28)
+            fx["FX2-LIGHT-002"]=region(sky,.50,.40)
+        if i in WATER_ROI:
+            water=WATER_ROI[i]
+            fx["FX2-MOTION-003"]=region(water,.85,.78)
+            fx["FX2-SURFACE-022"]=region(water,.7,.48)
+            fx["FX2-SURFACE-023"]=region(water,.6,.35)
+        if i in DRESS:
+            fx["FX2-MOTION-024"]=region(DRESS[i],.4,.32)
+        if i in {26,28,29,30,34,36,37,43,45,47,48}:
+            fx["FX2-LIGHT-021"]=region([.03,.14,.24,.70],.65,.40)
+        if i in {36,45,48}:
+            fx["FX2-LIGHT-027"]=region([.02,.02,.30,.48],.5,.22)
+        if i in {42,43,45,46,47,48,49}:
+            # Match the existing dawn progression without changing the source
+            # order or pretending nighttime plates are daylight.
+            fx["FX2-LIGHT-025"]=region([0,0,1,1],.3,.12)
     return fx
 def gif_layer(out):
     ledger=out/"GIF_EXECUTION_LEDGER.json"
@@ -123,16 +168,29 @@ def render_rows(rows,out):
             run("ffmpeg","-v","error","-y","-ss",x["source_start"],"-i",source,"-map","0:v:0","-an","-frames:v",x["frames"],"-c:v","ffv1",trim);source=trim
         fx=treatment(x)
         rec={"id":x["id"],"mode":"video_fx" if video else "still_fx","seconds":x["frames"]/FPS,"start_frame":x["start_frame"],"fx_ids":list(fx),"fx_regions":fx}
-        if x["id"]=="S050":
-            # Native American Empire illustration-stage shader, using exact sunrise source.
-            # An authored lower-water matte, not a claimed SAM/depth output.
-            matte=MEDIA/"revision_water_matte.png";mask=np.zeros((H,W),np.uint8)
-            mask[int(H*.63):]=255;mask=cv2.GaussianBlur(mask,(0,0),12);assert cv2.imwrite(str(matte),mask)
+        i=int(x["id"][1:])
+        if i in GODOT_SKY:
+            assert not video
+            # The existing American Empire illustration-stage shader.
+            # Authored soft environmental window matte, not SAM or depth inference.
+            matte=MEDIA/(x["id"]+"_environment_matte.png")
+            mask=np.zeros((H,W),np.uint8)
+            if i==50:
+                mask[int(H*.63):]=255
+            else:
+                x0,y0,x1,y1=SKY[i]
+                mask[round(y0*H):round(y1*H),round(x0*W):round(x1*W)]=255
+            mask=cv2.GaussianBlur(mask,(0,0),12);assert cv2.imwrite(str(matte),mask)
+            # All shader values have exact binary representations to retain the native receipt guard.
+            z0,z1=(1.0234375,1.0625) if i%2 else (1.0625,1.0234375)
+            if i==50:z0,z1=1.015625,1.0390625
             rec.update(mode="godot",scene="worlds/illustration-stage/godot/stage.tscn",
                 godot_inputs={"source":{"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)},
                              "window":{"path":matte.relative_to(ROOT).as_posix(),"sha256":sha(matte)}},
-                godot_parameters={"fps":24.0,"duration":7.5,"zoom_from":1.015625,"zoom_to":1.0390625,
-                "pan_x":.0078125,"pan_y":0.0,"depth_shift":0.0,"rain_strength":0.0,"haze_strength":.25,"reflection_strength":.625,"practical_strength":0.0})
+                godot_parameters={"fps":24.0,"duration":math.ceil(x["frames"]/FPS*8)/8,
+                "zoom_from":z0,"zoom_to":z1,"pan_x":.0078125,"pan_y":0.0,
+                "depth_shift":0.0,"rain_strength":0.0,"haze_strength":.375 if i!=50 else .25,
+                "reflection_strength":.625 if i==50 else 0.0,"practical_strength":0.0})
         else:
             rec["video" if video else "image"]={"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)}
             if video:rec["preserve_video_timing"]=True
@@ -142,7 +200,7 @@ def render_rows(rows,out):
         assert ledger.exists() and receipt["fx_executed"]==list(fx)
         src=out/receipt["video"];dst=out/(x["id"]+".review.mp4")
         receipt.update(polish(src,dst,x,seq,b),review_sha256=sha(dst),review_frames=frames(dst),source_name=x["name"],original_source_sha256=x["sha256"],replacement_from=next((q["name"] for q in M["shots"] if q["id"]==x["id"]),None),fx_details=[evidence(e) for e in fx],fx_ledger_sha256=sha(ledger),gif=gifrec if x["id"] in GIF_SHOTS else None)
-        if x["id"]=="S050":
+        if i in GODOT_SKY:
             assert receipt.get("godot_graphical_output") and receipt.get("godot_pre_fx_moving_frames",0)>0
             receipt["godot_shader_sha256"]=sha(ROOT/"worlds/illustration-stage/godot/stage.gdshader")
         write(out/(x["id"]+".receipt.json"),receipt);src.unlink()
@@ -151,10 +209,9 @@ def joins(rows,b):
     plan={}
     for i,x in enumerate(rows[:-1]):
         # Keep authored edit clock; begin selected transitions near measured beats.
-        if i%2==0 or x["name"] in WATER or rows[i+1]["name"] in WATER:
-            end=x["end_frame_exclusive"];target=nearest(b,(end-12)/FPS)
-            span=max(8,min(22,end-round(target*FPS)))
-            plan[x["id"]]={"id":"FX2-TRANS-032","frames":span,"params":{}}
+        # Natural direct cuts: no distortion/morph. The registry dissolve is still proof-required.
+        # Preserve every original cut clock and allow movement within the shot to carry the edit.
+        pass
     return plan
 def assemble():
     out=WORK/"final";out.mkdir(exist_ok=True);rows=shots();b=beats()
@@ -166,9 +223,10 @@ def assemble():
         clips.append((x["id"],p,x["frames"]));receipts.append(q)
     plan=joins(rows,b);picture=out/"picture.mp4";ledger=out/"TRANSITION_EXECUTION_LEDGER.json"
     transitions=render_picture(clips,plan,width=W,height=H,fps=FPS,output=picture,ledger=ledger)
-    assert frames(picture)==7708 and len(transitions)==len(plan)
+    assert frames(picture)==7708 and len(transitions)==len(plan)==0
+    write(out/"EDIT_CUT_RECEIPT.json",{"method":"native render_picture direct cuts","cut_count":49,"clock_preserved":True,"cuts":[{"outgoing":a["id"],"incoming":b["id"],"frame":a["end_frame_exclusive"]} for a,b in zip(rows,rows[1:])],"retained_source_run":49048385708,"retained_shots":[x["id"] for x in rows[:25]]})
     audio=WORK/"original.wav";assert sha(audio)==M["audio_sha256"]
-    master=out/"La_Luna_Montana_Negra_Rev2.mp4"
+    master=out/"La_Luna_Montana_Negra_Rev3.mp4"
     run("ffmpeg","-v","error","-y","-i",picture,"-i",audio,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","320k","-movflags","+faststart",master)
     assert frames(master)==7708
     run("ffmpeg","-v","error","-xerror","-i",master,"-f","null","-")
@@ -176,7 +234,7 @@ def assemble():
     v=next(s for s in probe["streams"] if s["codec_type"]=="video");a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
     assert a["channels"]==2 and abs(float(a["duration"])-float(v["duration"]))<.1
     for t in transitions:t["fx"]=evidence(t["effect_id"]);t["nearest_beat_seconds"]=nearest(b,t["start_frame"]/FPS)
-    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"transition onset and GIF intensity; cut clock preserved; not lyric recut","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
+    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"revision_baseline_run":49048385708,"reused_shots":25,"rerendered_shots":25,"natural_cuts":49,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"GIF intensity; original cut clock preserved; no distortion transitions","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
     import shutil
     evidence_dir=out/"execution-receipts";evidence_dir.mkdir()
     for i in range(10):
@@ -188,9 +246,9 @@ def assemble():
 if __name__=="__main__":
     mode=sys.argv[1]
     if mode=="proof":
-        rows=shots();out=WORK/"proof";render_rows([rows[0],rows[18],rows[-1]],out)
-        clips=[(x["id"],out/(x["id"]+".review.mp4"),x["frames"]) for x in [rows[0],rows[18],rows[-1]]]
-        render_picture(clips,{"S001":{"id":"FX2-TRANS-032","frames":16,"params":{}},"S019":{"id":"FX2-TRANS-032","frames":18,"params":{}}},width=W,height=H,fps=FPS,output=out/"transition-proof.mp4",ledger=out/"PROOF_TRANSITION_LEDGER.json")
+        rows=shots();out=WORK/"proof";selected=[rows[i-1] for i in [31,36,41,46,49,50]];render_rows(selected,out)
+        clips=[(x["id"],out/(x["id"]+".review.mp4"),x["frames"]) for x in selected]
+        render_picture(clips,{},width=W,height=H,fps=FPS,output=out/"environment-and-natural-cut-proof.mp4")
     elif mode=="shard":
         g=int(sys.argv[2]);render_rows(shots()[g*5:g*5+5],WORK/"shard")
     elif mode=="assemble":assemble()

@@ -1,4 +1,4 @@
-name: La Luna Montana Negra native FX revision
+name: La Luna Montana Negra final cinematic polish
 on:
   push:
     branches: [song/la-luna-de-florida-cinematic-2026-12]
@@ -62,17 +62,17 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 49015984901
-          name: La-Luna-native-music-workprint-49015984901
+          run-id: 49048385708
+          name: La-Luna-Montana-Negra-Rev2-49048385708
           path: ${{ runner.temp }}/baseline
       - name: Verify user-selected refinement baseline
         run: |
-          printf '%s  %s\n' a891419bf0e9030f8b9cf76ab972b10908e8df6c551c7044a7cbd10eb9be48f7 "$RUNNER_TEMP/baseline/La_Luna_Native_Music_Workprint.mp4" | sha256sum -c -
-      - name: Render representative source replacement GIF title Godot and transition proof
+          printf '%s  %s\n' 32bae81d41d57d55e14c22f7c364a1fc5f82d2addd1981d861e136bd5722b86c "$RUNNER_TEMP/baseline/La_Luna_Montana_Negra_Rev2.mp4" | sha256sum -c -
+      - name: Render representative sky harbor and natural-cut proof
         run: python "projects/la-luna-de-florida-cinematic-2026-12/render_revision.py" proof
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: montana-negra-representative-proof
+          name: montana-negra-final-environment-proof
           path: ${{ runner.temp }}/proof/
           retention-days: 7
           if-no-files-found: error
@@ -83,9 +83,9 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 5
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9]
+        shard: [5,6,7,8,9]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -119,7 +119,6 @@ jobs:
           name: fresh-la-luna-beat-this-49015984901
           path: ${{ runner.temp }}/analysis
       - name: Install verified native Godot graphics runtime
-        if: matrix.shard == 9
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth libgl1-mesa-dri libgl1 libasound2t64 ffmpeg unzip fonts-dejavu-core
@@ -178,6 +177,12 @@ jobs:
         with:
           pattern: revision-shard-*
           path: ${{ runner.temp }}/shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49048385708
+          pattern: revision-shard-[0-4]
+          path: ${{ runner.temp }}/shards
       - name: Exact original audio
         run: |
           curl --fail --location --retry 3 'https://github.com/SouthPaw302/AIVideoEdit-MainV2-Lab/releases/download/la-luna-source-stage-20261016/La_Luna_original.wav' -o "$RUNNER_TEMP/original.wav"
@@ -186,7 +191,7 @@ jobs:
         run: python "projects/la-luna-de-florida-cinematic-2026-12/render_revision.py" assemble
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: La-Luna-Montana-Negra-Rev2-${{ github.run_id }}
+          name: La-Luna-Montana-Negra-Rev3-${{ github.run_id }}
           path: ${{ runner.temp }}/final/
           retention-days: 7
           if-no-files-found: error
