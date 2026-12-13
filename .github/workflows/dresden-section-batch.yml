@@ -1,0 +1,174 @@
+name: Dresden Second Brain music-directed section proofs
+on:
+  push:
+    branches: ['song/dresden-1839-one-living-image']
+    paths: ['.github/workflows/dresden-section-batch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        batch: ['11-opening','12-middle','13-closing']
+    env:
+      BATCH: ${{ matrix.batch }}
+      PYTHONPATH: .
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Verify and boot canonical runtime
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install jinja2 numpy==1.26.4 opencv-python-headless==4.11.0.86
+          mkdir -p "$RUNNER_TEMP/proof"
+          python tools/verify_consolidation.py > "$RUNNER_TEMP/proof/integrity.json"
+          git branch main refs/remotes/origin/main
+          python godrender_boot.py | tee "$RUNNER_TEMP/proof/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/proof/boot.log"
+          curl --fail --location --retry 3 -A 'GodRender Dresden proof (SouthPaw302/GodRender)' 'https://upload.wikimedia.org/wikipedia/commons/0/07/Johan_Christian_Dahl_-_View_of_Dresden_by_Moonlight_-_Google_Art_Project.jpg' -o "$RUNNER_TEMP/painting.jpg"
+          echo "32307395d36a3506b568fa3150fca29a8be5f98480e26ef80f1ecc22cb30c6d5  $RUNNER_TEMP/painting.jpg" | sha256sum -c -
+          brain="$(find "$PWD/studio/.runtime" "$PWD/.godrender" -type f -name SECOND_BRAIN.md -print 2>/dev/null | head -n 1 || true)"
+          test -n "$brain"
+          cp "$brain" "$RUNNER_TEMP/proof/SECOND_BRAIN.md"
+          cat "$brain"
+          curl --fail --location --retry 3 -A 'GodRender Dresden section proof (SouthPaw302/GodRender)' 'https://upload.wikimedia.org/wikipedia/commons/f/fc/Chopin_-_Nocturne_No._20_in_C-sharp_minor%2C_B._49_%28Frank_Levy%29.flac' -o "$RUNNER_TEMP/levy.flac"
+          echo "105eacce66ed298a2d6b1729910e5ecb29b9447ad7b6bb460a580006eca6e48f  $RUNNER_TEMP/levy.flac" | sha256sum -c -
+      - name: Render source-locked music-directed section proof
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,hashlib,subprocess
+          from pathlib import Path
+          import cv2,numpy as np
+          from general.reusable.fx_v2.runtime import FXRuntime, FXContext
+          from general.reusable.fx_v2.living_still_fx import cloud_drift
+          from general.reusable.fx_v2.fx_resolver import resolve
+          cv2.setNumThreads(2)
+          root=Path(os.environ['RUNNER_TEMP'])
+          out=root/'proof'
+          batch=os.environ['BATCH']
+          regpath=Path('general/reusable/fx_v2/registry.json')
+          registry=json.loads(regpath.read_text())['effects']
+          def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          original=cv2.imread(str(root/'painting.jpg'))
+          assert original.shape[:2]==(2957,4984)
+          w,h,fps,duration=1280,760,24,24
+          base=cv2.resize(original,(w,h),interpolation=cv2.INTER_AREA)
+          cv2.imwrite(str(out/'source.png'),base)
+          # Hand-annotated coordinates derived from original 1000x593 inspection.
+          def polygon(points):
+              a=np.zeros((h,w),np.uint8)
+              p=np.array([(round(x*w/1000),round(y*h/593)) for x,y in points],np.int32)
+              cv2.fillPoly(a,[p],255)
+              a=cv2.erode(a,np.ones((7,7),np.uint8))
+              m=cv2.GaussianBlur(a.astype(np.float32)/255,(0,0),2)
+              m[a==0]=0
+              return m
+          sky=polygon([(120,0),(1000,0),(1000,150),(950,150),(950,170),(905,170),(905,220),(855,220),(855,150),(780,150),(780,278),(756,278),(756,310),(515,315),(515,285),(482,285),(482,235),(440,235),(440,308),(410,308),(410,330),(310,330),(310,295),(205,295),(205,342),(140,342),(125,265),(120,185)])
+          river=polygon([(362,431),(450,430),(555,423),(660,420),(1000,424),(1000,592),(880,592),(810,557),(745,538),(700,524),(625,510),(607,485),(590,458),(555,445),(540,440),(480,437),(410,437)])
+          moon=polygon([(607,435),(735,431),(746,496),(720,521),(634,505),(610,486)])
+          foliage=polygon([(0,71),(45,78),(74,109),(86,160),(98,208),(115,258),(100,337),(63,363),(0,365)])
+          boats=polygon([(194,318),(269,305),(275,348),(305,333),(306,425),(333,444),(286,449),(215,431),(195,396)])
+          figures=polygon([(565,465),(580,463),(590,477),(602,500),(590,509),(559,502),(558,486)])
+          # Narrow masks around observed warm painted lights, not fabricated lights.
+          lamps=np.maximum.reduce([polygon([(x-9,y-8),(x+9,y-8),(x+9,y+8),(x-9,y+8)]) for x,y in [(306,434),(346,443),(355,414),(419,411),(472,413),(795,391),(867,400),(959,402),(866,448),(960,448)]])
+          warm=(base[:,:,2].astype(np.float32)-base[:,:,0].astype(np.float32))
+          lamps*=np.clip((warm-5)/35,0,1)
+          masks={'sky':sky,'river':river,'moon':moon,'foliage':foliage,'boats':boats,'figure':figures,'lamps':lamps}
+          specs={
+           '01-cloud-low':[('FX2-MOTION-002','sky',4.0)],
+           '02-atmosphere':[('FX2-MOTION-002','sky',6.0),('FX2-ATM-005','sky',.22)],
+           '03-river-low':[('FX2-MOTION-003','river',1.4)],
+           '04-river-medium':[('FX2-MOTION-003','river',3.0)],
+           '05-moon-reflection':[('FX2-MOTION-003','moon',2.8),('FX2-LIGHT-001','moon',.8)],
+           '06-lanterns':[('FX2-LIGHT-001','lamps',2.2)],
+           '07-foliage':[('FX2-MOTION-002','foliage',3.2)],
+           '08-boats':[('FX2-MOTION-002','boats',1.9)],
+           '09-figures':[('FX2-MOTION-002','figure',1.8)],
+           '10-combined':[('FX2-MOTION-002','sky',4.0),('FX2-MOTION-003','river',1.9),('FX2-MOTION-003','moon',1.5),('FX2-LIGHT-001','lamps',1.5),('FX2-MOTION-002','foliage',2.3),('FX2-MOTION-002','boats',1.2),('FX2-MOTION-002','figure',1.0)]}
+          chosen=[('FX2-MOTION-002','sky',4.0),('FX2-MOTION-003','river',2.3),('FX2-MOTION-003','moon',1.8),('FX2-LIGHT-001','lamps',1.4),('FX2-MOTION-002','foliage',2.0),('FX2-MOTION-002','boats',.9)]
+          offset={'11-opening':0,'12-middle':90,'13-closing':195}[batch]
+          # Preserve moon disk and avoid deforming the seated figure; no camera motion.
+          yy,xx=np.mgrid[0:h,0:w]
+          sky[((xx/w-.65)/.025)**2+((yy/h-.38)/.028)**2<1]=0
+          for k in ('river','moon','boats','foliage','lamps'):
+              masks[k]*=(figures==0)
+          raw=subprocess.check_output(['ffmpeg','-v','error','-ss',str(offset),'-i',str(root/'levy.flac'),'-t',str(duration),'-ac','1','-ar','24000','-f','f32le','-'])
+          audio=np.frombuffer(raw,dtype='<f4')
+          assert len(audio)>=duration*24000-2400
+          rms=np.array([np.sqrt(np.mean(audio[j:j+24000]**2)) for j in range(0,len(audio),24000)])
+          energy=np.clip((20*np.log10(np.maximum(rms,1e-8))+40)/30,0,1)
+          (out/'music-control.json').write_text(json.dumps({'source_offset_s':offset,'window_s':1,'energy':energy.tolist(),'method':'1-second RMS, fixed dBFS mapping; linear interpolation; no forced beat grid'},indent=2))
+          context={'level':'still','environment':['water','reflection'],'objects':['architecture','protected_subject'],'needs':['long_hold','environment_motion'],'constraints':['no_global_warp','no_weather']}
+          (out/'resolution.json').write_text(json.dumps(resolve(context,allow_proof_required=True),indent=2))
+          runtime=FXRuntime()
+          active=np.maximum.reduce([masks[k] for _,k,_ in chosen])
+          cv2.imwrite(str(out/'motion-mask.png'),np.uint8(active*255))
+          outside=active==0
+          assert outside.mean()>.2
+          for eid,k,s in chosen:
+              gate=registry[eid]['gate_status']
+              assert gate=='approved' or (batch=='02-atmosphere' and eid=='FX2-ATM-005' and gate=='proof_required')
+              assert masks[k].max()>.05
+          path=out/(batch+'.mp4')
+          proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-an','-c:v','libx264','-threads','2','-preset','fast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',str(path)],stdin=subprocess.PIPE)
+          changes=[]; temporal=[]; prev=None
+          for i in range(fps*duration):
+              ctx=FXContext(t=i/fps,duration=duration,frame_index=i,fps=fps,energy=float(np.interp(i/fps,np.arange(len(energy)),energy)))
+              frame=base.copy()
+              for eid,k,s in chosen:
+                  mask=masks[k]
+                  # Canonical operators are composed through a hand-annotated source matte.
+                  if eid=='FX2-MOTION-002':
+                      candidate=runtime.localized_living_flow(frame,ctx,mask=np.ones((h,w),np.float32),strength=s)
+                  elif eid=='FX2-MOTION-003':
+                      candidate=runtime.water_flow(frame,ctx,roi=(0,0,1,1),strength=s,reflect=False)
+                  elif eid=='FX2-LIGHT-001':
+                      candidate=runtime.practical_light_breath(frame,ctx,mask=np.ones((h,w),np.float32),strength=s*.08,warm=(38,56,74) if k=='lamps' else (65,72,74))
+                  elif eid=='FX2-ATM-005':
+                      candidate=cloud_drift(frame,ctx,roi=(0,0,1,1),strength=s)
+                  else: raise AssertionError(eid)
+                  frame=np.where(mask[...,None]>0,np.rint(frame.astype(np.float32)*(1-mask[...,None])+candidate.astype(np.float32)*mask[...,None]).astype(np.uint8),frame)
+              assert np.array_equal(frame[outside],base[outside]),'source protection violated'
+              changes.append(float(np.abs(frame.astype(np.int16)-base).mean()))
+              if prev is not None: temporal.append(float(np.abs(frame.astype(np.int16)-prev).mean()))
+              prev=frame.astype(np.int16)
+              if i in (0,144,288,432,575): cv2.imwrite(str(out/f'frame-{i:03d}.png'),frame)
+              proc.stdin.write(frame.tobytes())
+          proc.stdin.close()
+          assert proc.wait()==0
+          assert max(changes)>0 and max(temporal)>0,'no motion'
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(path),'-f','null','-'],check=True)
+          probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(path)]))
+          assert int(probe['streams'][0]['nb_read_frames'])==fps*duration
+          (out/'probe.json').write_text(json.dumps(probe,indent=2))
+          voiced=out/(batch+'-with-Chopin.mp4')
+          subprocess.run(['ffmpeg','-v','error','-y','-i',str(path),'-ss',str(offset),'-i',str(root/'levy.flac'),'-t',str(duration),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','320k','-ar','48000','-movflags','+faststart',str(voiced)],check=True)
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(voiced),'-f','null','-'],check=True)
+          av=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(voiced)]))
+          assert {s['codec_type'] for s in av['streams']}=={'video','audio'}
+          assert abs(float(av['format']['duration'])-duration)<.1
+          (out/'av-probe.json').write_text(json.dumps(av,indent=2))
+          paths=['general/reusable/fx_v2/runtime.py','general/reusable/fx_v2/living_still_fx.py','general/reusable/fx_v2/registry.json']
+          receipt={'scope':'music-directed section proof only; not precompile lock or final production','second_brain_sha256':sha(out/'SECOND_BRAIN.md'),'brain_recipes':['RCP-PROTECTED-ENVIRONMENT','RCP-LONG-HOLD'],'brain_lookup':'https://docs.google.com/spreadsheets/d/1Xi2wSER-vEIjy52FTKA5RvMXNnGrTxoYiEoPhyXw77c/edit','parent_proof_run':49081191068,'audio_sha256':sha(root/'levy.flac'),'audio_start_s':offset,'music_control_sha256':sha(out/'music-control.json'),'muxed_sha256':sha(voiced),'batch':batch,'commit':os.environ['GITHUB_SHA'],'source_sha256':sha(root/'painting.jpg'),'code_sha256':{p:sha(p) for p in paths},'effects':[{'id':e,'mask':k,'strength':s,'gate':registry[e]['gate_status']} for e,k,s in chosen],'source_matte':'hand-annotated from original painting; pre-encode unmasked pixels identical to resized source','output_sha256':sha(path),'frames':fps*duration,'mean_source_delta':float(np.mean(changes)),'peak_temporal_delta':max(temporal),'protected_fraction':float(outside.mean()),'limitations':'2D source pixel motion, no articulated rig, no 3D or AI-generated replacement, audio excerpt uses original performance without tempo or reverb changes; loop seam and artistic quality require review'}
+          (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+          print(json.dumps(receipt,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dresden-${{ matrix.batch }}
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
+          retention-days: 7
