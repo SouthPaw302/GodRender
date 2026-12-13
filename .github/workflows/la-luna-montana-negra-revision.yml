@@ -76,6 +76,7 @@ jobs:
           path: ${{ runner.temp }}/proof/
           retention-days: 7
           if-no-files-found: error
+        if: always()
   shards:
     needs: proof
     runs-on: ubuntu-24.04

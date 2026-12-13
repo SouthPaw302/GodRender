@@ -66,7 +66,7 @@ def gif_layer(out):
     for i in range(48):
         ctx=FXContext(t=i/12,duration=4,frame_index=i,fps=12,energy=.55,transient=.2)
         f=fx.apply_frame(FIRE,np.zeros((360,640,3),np.uint8),ctx,{"strength":.5})
-        f=np.uint8(f.astype(np.float32)*(math.sin(math.pi*i/47)**.5))
+        f=np.uint8(f.astype(np.float32)*(max(0.0,math.sin(math.pi*i/47))**.5))
         seq.append(Image.fromarray(cv2.cvtColor(f,cv2.COLOR_BGR2RGB)))
     path=out/"gold_ember_loop.gif"
     seq[0].save(path,save_all=True,append_images=seq[1:],duration=83,loop=0,optimize=False)
@@ -131,8 +131,8 @@ def render_rows(rows,out):
             rec.update(mode="godot",scene="worlds/illustration-stage/godot/stage.tscn",
                 godot_inputs={"source":{"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)},
                              "window":{"path":matte.relative_to(ROOT).as_posix(),"sha256":sha(matte)}},
-                godot_parameters={"fps":24.0,"duration":x["frames"]/FPS,"zoom_from":1.015,"zoom_to":1.04,
-                "pan_x":.008,"pan_y":0.0,"depth_shift":0.0,"rain_strength":0.0,"haze_strength":.2,"reflection_strength":.65,"practical_strength":0.0})
+                godot_parameters={"fps":24.0,"duration":7.5,"zoom_from":1.015625,"zoom_to":1.0390625,
+                "pan_x":.0078125,"pan_y":0.0,"depth_shift":0.0,"rain_strength":0.0,"haze_strength":.25,"reflection_strength":.625,"practical_strength":0.0})
         else:
             rec["video" if video else "image"]={"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)}
             if video:rec["preserve_video_timing"]=True
