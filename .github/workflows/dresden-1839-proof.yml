@@ -1,0 +1,71 @@
+name: Dresden 1839 - score and source proof
+on:
+  push:
+    branches: ['song/dresden-1839-one-living-image']
+    paths: ['.github/workflows/dresden-1839-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Native integrity and boot gate
+        run: |
+          set -euo pipefail
+          python -m pip install jinja2
+          python tools/verify_consolidation.py
+          python godrender_boot.py | tee /tmp/godrender-boot.log
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' /tmp/godrender-boot.log
+      - name: Prepare score-based source audition (not a native film or approved master)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends musescore3 xvfb xauth fluidsynth fluid-soundfont-gm ffmpeg
+          mkdir -p "$RUNNER_TEMP/dresden"
+          cd "$RUNNER_TEMP/dresden"
+          curl --fail --location --retry 3 -A 'GodRender Dresden source proof (GitHub SouthPaw302/GodRender)' 'https://upload.wikimedia.org/wikipedia/commons/0/07/Johan_Christian_Dahl_-_View_of_Dresden_by_Moonlight_-_Google_Art_Project.jpg' -o painting.jpg
+          curl --fail --location --retry 3 'https://noctavepiano.com/partitions/chopin-nocturne-b49/chopin-nocturne-b49.mxl' -o nocturne.mxl
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          with zipfile.ZipFile('nocturne.mxl') as z:
+              roots=ET.fromstring(z.read('META-INF/container.xml'))
+              name=next(e.attrib['full-path'] for e in roots.iter() if e.tag.endswith('rootfile'))
+              score=z.read(name)
+              root=ET.fromstring(score)
+              assert sum(e.tag.split('}')[-1]=='note' for e in root.iter())>200
+              Path('nocturne.musicxml').write_bytes(score)
+          PY
+          xvfb-run -a musescore3 -o nocturne.mid nocturne.musicxml
+          test -s nocturne.mid
+          fluidsynth -ni -g 0.75 -r 48000 -F piano-original.wav /usr/share/sounds/sf2/FluidR3_GM.sf2 nocturne.mid
+          ffmpeg -hide_banner -y -i piano-original.wav -af 'atempo=0.8,aecho=0.8:0.85:80|160|320:0.16|0.10|0.05,alimiter=limit=0.89' -ar 48000 -c:a pcm_s24le piano-audition.wav
+          ffmpeg -v error -xerror -i piano-audition.wav -f null -
+          ffprobe -v error -show_format -show_streams -of json piano-audition.wav > audio-probe.json
+          ffprobe -v error -show_streams -of json painting.jpg > picture-probe.json
+          cp /tmp/godrender-boot.log boot.log
+          printf '%s\n' "$GITHUB_SHA" > source-commit.txt
+          sha256sum painting.jpg nocturne.mxl nocturne.musicxml nocturne.mid piano-original.wav piano-audition.wav > SHA256SUMS
+          cat > provenance.txt <<'EOF'
+          Dresden 1839: One Image, One Living Image.
+          Painting: Johan Christian Dahl, View of Dresden by Moonlight, 1839, public domain reproduction, Wikimedia Commons.
+          Composition: Frederic Chopin, Nocturne C-sharp minor B.49, 1830. Noctave CC0 MusicXML edition; verify notation and ornaments against historical score before master.
+          Performance: newly synthesized from notation using MuseScore MIDI and FluidSynth FluidR3 GM piano; 0.8 tempo and modest multi-tap echo for audition, not an existing recording.
+          Creative intent: no cuts, no replacement still, preserve skyline and painting composition, restrained local cloud and river movement. No actual visual FX or native film acceptance claimed.
+          Status: preproduction source and audio audition only. Import and hash-lock actual source bytes, resolve native FX masks and gates, obtain moving proof and creative review before final production.
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dresden-1839-source-and-piano-audition
+          path: ${{ runner.temp }}/dresden/
+          if-no-files-found: error
+          retention-days: 7
