@@ -1,0 +1,71 @@
+name: Dresden native boot and source analysis
+on:
+  push:
+    branches: ['song/dresden-1839-one-living-image']
+    paths: ['.github/workflows/dresden-source-analysis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Verify and boot GodRender
+        run: |
+          set -euo pipefail
+          python -m pip install jinja2 numpy pillow
+          mkdir -p "$RUNNER_TEMP/dresden-analysis"
+          python tools/verify_consolidation.py | tee "$RUNNER_TEMP/dresden-analysis/integrity.json"
+          git branch main refs/remotes/origin/main
+          python godrender_boot.py | tee "$RUNNER_TEMP/dresden-analysis/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/dresden-analysis/boot.log"
+      - name: Analyze exact original painting and recorded performance
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/dresden-analysis"
+          curl --fail --location --retry 3 -A 'GodRender Dresden analysis (SouthPaw302/GodRender)' 'https://upload.wikimedia.org/wikipedia/commons/0/07/Johan_Christian_Dahl_-_View_of_Dresden_by_Moonlight_-_Google_Art_Project.jpg' -o painting.jpg
+          curl --fail --location --retry 3 -A 'GodRender Dresden analysis (SouthPaw302/GodRender)' 'https://upload.wikimedia.org/wikipedia/commons/f/fc/Chopin_-_Nocturne_No._20_in_C-sharp_minor%2C_B._49_%28Frank_Levy%29.flac' -o levy.flac
+          echo '32307395d36a3506b568fa3150fca29a8be5f98480e26ef80f1ecc22cb30c6d5  painting.jpg' | sha256sum -c -
+          echo '105eacce66ed298a2d6b1729910e5ecb29b9447ad7b6bb460a580006eca6e48f  levy.flac' | sha256sum -c -
+          ffmpeg -v error -xerror -i levy.flac -f null -
+          ffprobe -v error -show_format -show_streams -of json levy.flac > audio-probe.json
+          python - <<'PY'
+          import json,os,subprocess
+          import numpy as np
+          from PIL import Image
+          from pathlib import Path
+          im=Image.open('painting.jpg').convert('RGB')
+          a=np.asarray(im,dtype=np.float32)
+          luma=a@np.array([0.2126,0.7152,0.0722])
+          w,h=im.size
+          raw=subprocess.check_output(['ffmpeg','-v','error','-i','levy.flac','-ac','1','-ar','22050','-f','f32le','-'])
+          audio=np.frombuffer(raw,dtype='<f4')
+          rms=[]
+          for i in range(0,len(audio),22050*5):
+              x=audio[i:i+22050*5]
+              rms.append({'start_s':i/22050,'end_s':min(len(audio),i+22050*5)/22050,'rms_dbfs':round(float(20*np.log10(max(np.sqrt(np.mean(x*x)),1e-9))),2)})
+          report={'source_commit':os.environ['GITHUB_SHA'],'mode':'living_scene','direction':'user_directed','source_selection':'original painting and unmodified Frank Levy recording, not generated replacement or audition','painting':{'width':w,'height':h,'aspect':w/h,'luma_percentiles':np.percentile(luma,[1,10,50,90,99]).tolist()},'audio':{'duration_s':len(audio)/22050,'mono_analysis_sample_rate':22050,'peak':float(np.max(np.abs(audio))),'energy_5s':rms,'tempo_status':'expressive rubato; do not force beat grid','lyrics_status':'instrumental','section_status':'measured energy windows only, not verified formal boundaries'},'batch_plan':['cloud drift low','cloud drift medium','river flow low','river flow medium','moon reflection','existing lantern reflections','foliage','boats and rigging','foreground figure micro-motion','combined restrained scene'],'stage':'source analysis only; no render, masks, proof, or creative acceptance claimed'}
+          Path('analysis.json').write_text(json.dumps(report,indent=2))
+          im.thumbnail((1600,1000))
+          im.save('source-preview.png')
+          PY
+          sha256sum painting.jpg levy.flac analysis.json audio-probe.json > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dresden-source-analysis
+          path: |
+            ${{ runner.temp }}/dresden-analysis/boot.log
+            ${{ runner.temp }}/dresden-analysis/integrity.json
+            ${{ runner.temp }}/dresden-analysis/analysis.json
+            ${{ runner.temp }}/dresden-analysis/audio-probe.json
+            ${{ runner.temp }}/dresden-analysis/source-preview.png
+            ${{ runner.temp }}/dresden-analysis/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
