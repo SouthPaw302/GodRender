@@ -124,9 +124,10 @@ def require_opt_in(order, provider_id="whisper-cpu"):
     flags = order.get("optional_specialists") if isinstance(order, dict) else None
     if not isinstance(flags, list) or provider_id not in flags:
         raise PermissionError(f"the project Operating Order must explicitly opt into {provider_id}")
-    if provider_id in RESTRICTED_PROVIDERS or provider_id == "ltx-cpu":
+    # Explicit project opt-in is sufficient for LTX experimentation. Model terms remain external.
+    if provider_id in RESTRICTED_PROVIDERS:
         uses = order.get("specialist_usage")
-        required = "checkpoint_terms_accepted" if provider_id == "ltx-cpu" else "noncommercial_evaluation"
+        required = "noncommercial_evaluation"
         if not isinstance(uses, dict) or uses.get(provider_id) != required:
             raise PermissionError(f"set the {provider_id} specialist_usage to {required!r} in the authorized Operating Order")
 

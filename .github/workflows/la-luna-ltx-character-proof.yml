@@ -1,0 +1,61 @@
+name: La Luna Revision 4 LTX character motion proofs
+on:
+  push:
+    branches: [song/la-luna-de-florida-cinematic-2026-12]
+    paths: ['.github/workflows/la-luna-ltx-character-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '4'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shot: [S031,S036,S043]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native boot and production guard
+        env:
+          GODRENDER_RUNTIME: ${{ runner.temp }}/godrender-core
+          GODRENDER_CORE_REF: main
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/la-luna-de-florida-cinematic-2026-12"
+          python .godrender/os/general/reusable/tools/production_guard.py --branch "$GITHUB_REF_NAME"
+      - name: Install existing pinned LTX runtime
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m pip install numpy==1.26.4 huggingface-hub==0.36.0 Pillow==11.3.0 openvino-genai==2026.5.0.0 opencv-python-headless==4.11.0.86
+          python -m pip check
+      - name: Run existing LTX CPU provider on exact source artwork
+        env:
+          HF_HOME: ${{ runner.temp }}/model-cache
+        run: python "projects/la-luna-de-florida-cinematic-2026-12/ltx_character_proof.py" ${{ matrix.shot }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: la-luna-ltx-${{ matrix.shot }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/ltx-output/
+          if-no-files-found: warn
+          retention-days: 7

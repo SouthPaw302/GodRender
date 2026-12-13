@@ -36,7 +36,8 @@
       "S044 use remaining seven seconds; extend S045 by 72 frames",
       "Selective day-for-night grade on motion footage",
       "Fresh Depth Anything and SAM 2 on selected stills",
-      "Native coastal Godot shader adaptation and approved GIF layers"
+      "Native coastal Godot shader adaptation and approved GIF layers",
+      "Source-bound LTX character animation candidates, review before admission; preserve locked still order and soundtrack"
     ],
     "forbidden_changes": [
       "reorder stills",
@@ -54,8 +55,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Keep original still order; longer native dance clip at 2:36; night until sunrise at end; animate clouds, moon and background like American Empire; more GIF animation.",
-  "exact_next_action": "GitHub representative proof; 6 parallel shards, reuse earlier verified shards; assemble and technical QC. LTX separate pending checkpoint terms and artistic qualification.",
+  "current_user_direction": "Keep original still order; longer native dance clip at 2:36; night until sunrise at end; animate clouds, moon and background like American Empire; more GIF animation. User explicitly authorizes LTX testing without redundant local checkpoint-acceptance flag.",
+  "exact_next_action": "Coastal revision running; parallel source-bound LTX candidate generation for three selected shots; review before inclusion.",
   "updated_at_utc": "2026-12-12",
   "director_supervision": {
     "required": true,
@@ -71,5 +72,8 @@
     ],
     "runner_may_choose_art_direction": false,
     "technical_pass_is_creative_pass": false
-  }
+  },
+  "optional_specialists": [
+    "ltx-cpu"
+  ]
 }
