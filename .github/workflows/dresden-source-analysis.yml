@@ -20,6 +20,8 @@ jobs:
       - name: Verify and boot GodRender
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
           python -m pip install jinja2 numpy pillow
           mkdir -p "$RUNNER_TEMP/dresden-analysis"
           python tools/verify_consolidation.py | tee "$RUNNER_TEMP/dresden-analysis/integrity.json"
