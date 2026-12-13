@@ -32,7 +32,24 @@ WATER_ROI={
   39:[.87,.45,.99,.84],40:[.64,.49,.99,.94],41:[.40,.64,.99,.97],
   42:[.80,.46,.99,.67],44:[.72,.46,.98,.69],46:[.69,.54,.99,.94],
   49:[.77,.50,.99,.70],50:[.45,.64,.99,.95]}
-GODOT_SKY={31,32,38,40,41,46,49,50}
+GODOT_SKY={26,28,31,32,33,34,36,37,38,39,40,41,43,45,46,47,48,49,50}
+# Authored source-space subject prompts derived from decoded Revision 3 contact sheet.
+SUBJECT_BOXES={
+26:[.08,.05,.64,.99],28:[.02,.02,.64,.98],31:[.02,.02,.63,.99],
+32:[.03,.02,.64,.99],33:[.03,.01,.72,.99],34:[.03,.01,.70,.98],
+36:[.02,.05,.67,.99],37:[.02,.02,.68,.99],38:[.02,.02,.66,.99],
+39:[.02,.02,.73,.99],40:[.04,.12,.62,.99],43:[.02,.02,.74,.99],
+45:[.02,.06,.65,.99],47:[.02,.12,.83,.99],48:[.02,.02,.75,.99],
+49:[.02,.01,.72,.99]}
+# Wide harbor plates contain no focal person; no fabricated SAM evidence.
+SKY.update({31:[.54,.0,1,.38],32:[.54,0,1,.35],33:[.64,0,1,.40],
+34:[.60,0,1,.36],36:[.52,0,1,.35],37:[.60,0,1,.35],
+38:[.60,0,1,.40],39:[.65,0,1,.40],40:[.43,0,1,.44],
+41:[.10,0,1,.44],43:[.65,0,1,.35],45:[.68,0,1,.35],
+46:[.32,0,1,.47],47:[.35,0,1,.43],48:[.62,0,1,.39],
+49:[.59,0,1,.42],50:[.28,0,1,.44]})
+GIF_SHOTS.update({"S026","S028","S030","S031","S032","S034","S036","S037","S038","S040","S041","S045","S046","S047","S048","S049"})
+
 DRESS={26:[.29,.55,.61,.95],27:[.15,.25,.43,.56],42:[.11,.20,.40,.54],
        43:[.23,.52,.45,.91],48:[.39,.46,.66,.90],49:[.13,.54,.45,.93]}
 REG=Path("general/reusable/fx_v2/registry.json")
@@ -55,7 +72,15 @@ def shots():
             row.update(name=REPLACE[x["id"]],sha256=inventory[REPLACE[x["id"]]],source_start=0)
         assert row["name"] not in BANNED
         rows.append(row)
-    assert sum(x["frames"] for x in rows)==7708
+    # Extend real motion S025 10->13s; borrow one second each from next 3 stills.
+    # Later use only the unused 7 seconds, transferring 3 seconds to S045.
+    delta={"S025":72,"S026":-24,"S027":-24,"S028":-24,"S044":-72,"S045":72}
+    clock=0
+    for row in rows:
+        row["frames"]+=delta.get(row["id"],0)
+        if row["id"]=="S044":row["source_start"]=13
+        row["start_frame"]=clock;clock+=row["frames"];row["end_frame_exclusive"]=clock
+    assert clock==7708 and all(x["frames"]>0 for x in rows)
     return rows
 def beats():
     p=WORK/"analysis"/"beat-this.json"
@@ -130,6 +155,16 @@ def title_card(intro):
     d.line((W//2-116,y+73,W//2+116,y+73),fill=(214,169,94,220),width=2)
     d.text((W//2,y+83),"LA LUNA DE FLORIDA" if intro else "GRACIAS POR ESCUCHAR",font=sub,anchor="mt",fill=(241,228,202,245))
     rgba=np.array(im);return rgba[:,:,:3][:,:,::-1].copy(),rgba[:,:,3].astype(np.float32)/255
+def night_grade(f, amount):
+    # Selective day-for-night correction; warm low-luminance lamps stay warm.
+    b,g,r=cv2.split(f.astype(np.float32)/255)
+    lum=.114*b+.587*g+.299*r
+    bright=np.clip((lum-.24)/.45,0,1)
+    a=amount*bright
+    target=np.stack([b*.70+.05,g*.48+.015,r*.32],axis=2)
+    # Retain the existing dark blue sky and avoid crushing night footage.
+    out=(f.astype(np.float32)/255)*(1-a[...,None])+target*a[...,None]
+    return np.uint8(np.clip(out*255,0,255))
 def polish(src,dst,x,seq,b):
     title=x["id"] in {"S001","S050"}; intro=x["id"]=="S001";use_gif=x["id"] in GIF_SHOTS
     overlay,mask=title_card(intro) if title else (None,None)
@@ -139,9 +174,14 @@ def polish(src,dst,x,seq,b):
     try:
         for i in range(x["frames"]):
             ok,f=cap.read();assert ok and f.shape==(H,W,3);t=(x["start_frame"]+i)/FPS
+            # Maintain night through S045. S044 is originally golden-day footage:
+            # blue-hour grade its actual frames, preserve warm local practical lights.
+            sid=int(x["id"][1:])
+            if sid in {25,44}:
+                f=night_grade(f, .88 if sid==44 else .75)
             if use_gif:
                 layer=seq[int(i/2)%len(seq)]
-                x0,y0,x1,y1=(0,0,W,H) if title else (0,0,int(W*.31),int(H*.64))
+                x0,y0,x1,y1=(0,0,W,H) if title else (0,0,int(W*.25),int(H*.58))
                 crop=f[y0:y1,x0:x1];orig=crop.copy();g=cv2.resize(layer,(x1-x0,y1-y0)).astype(np.float32)/255
                 pulse=.45+.30*math.exp(-((t-nearest(b,t))/.12)**2)
                 crop[:]=np.uint8(255-(255-crop.astype(np.float32))*(1-g*pulse))
@@ -157,7 +197,7 @@ def polish(src,dst,x,seq,b):
     assert proc.wait()==0 and frames(dst)==x["frames"]
     assert not use_gif or gif_changed>0
     assert not title or title_changed>0
-    return {"gif_changed_frames":gif_changed,"title_changed_frames":title_changed,"channel":"Montaña Negra" if title else None}
+    return {"gif_changed_frames":gif_changed,"title_changed_frames":title_changed,"channel":"Montaña Negra" if title else None,"night_grade":x["id"] in {"S025","S044"}}
 def render_rows(rows,out):
     stage();out.mkdir(exist_ok=True);b=beats();seq,gifrec=gif_layer(out) if any(x["id"] in GIF_SHOTS for x in rows) else (None,None)
     for x in rows:
@@ -173,24 +213,20 @@ def render_rows(rows,out):
             assert not video
             # The existing American Empire illustration-stage shader.
             # Authored soft environmental window matte, not SAM or depth inference.
-            matte=MEDIA/(x["id"]+"_environment_matte.png")
-            mask=np.zeros((H,W),np.uint8)
-            if i==50:
-                mask[int(H*.63):]=255
-            else:
-                x0,y0,x1,y1=SKY[i]
-                mask[round(y0*H):round(y1*H),round(x0*W):round(x1*W)]=255
-            mask=cv2.GaussianBlur(mask,(0,0),12);assert cv2.imwrite(str(matte),mask)
-            # All shader values have exact binary representations to retain the native receipt guard.
-            z0,z1=(1.0234375,1.0625) if i%2 else (1.0625,1.0234375)
-            if i==50:z0,z1=1.015625,1.0390625
+            # Actual fresh depth/segmentation on the original source, then
+            # region-specific sky matte, preserving the moon and foreground.
+            from coastal_spatial import prepare_inputs
+            inputs=prepare_inputs(source,x["id"],SKY[i],SUBJECT_BOXES.get(i),i>=46,MEDIA,ROOT)
+            z0,z1=(1.015625,1.03125) if i%2 else (1.03125,1.015625)
+            import shutil
+            shutil.copy2(ROOT/inputs["analysis"]["path"],out/(x["id"]+".spatial.json"))
             rec.update(mode="godot",scene="worlds/illustration-stage/godot/stage.tscn",
-                godot_inputs={"source":{"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)},
-                             "window":{"path":matte.relative_to(ROOT).as_posix(),"sha256":sha(matte)}},
+                godot_inputs=inputs,
                 godot_parameters={"fps":24.0,"duration":math.ceil(x["frames"]/FPS*8)/8,
-                "zoom_from":z0,"zoom_to":z1,"pan_x":.0078125,"pan_y":0.0,
-                "depth_shift":0.0,"rain_strength":0.0,"haze_strength":.375 if i!=50 else .25,
-                "reflection_strength":.625 if i==50 else 0.0,"practical_strength":0.0})
+                "zoom_from":z0,"zoom_to":z1,"pan_x":.00390625,"pan_y":0.0,
+                "depth_shift":.015625,"rain_strength":0.0,"haze_strength":.375,
+                "reflection_strength":0.0,"practical_strength":0.0,
+                "coastal_cloud_strength":.875,"coastal_moon_strength":.5 if i<46 else 0.0})
         else:
             rec["video" if video else "image"]={"path":source.relative_to(ROOT).as_posix(),"sha256":sha(source)}
             if video:rec["preserve_video_timing"]=True
@@ -224,9 +260,9 @@ def assemble():
     plan=joins(rows,b);picture=out/"picture.mp4";ledger=out/"TRANSITION_EXECUTION_LEDGER.json"
     transitions=render_picture(clips,plan,width=W,height=H,fps=FPS,output=picture,ledger=ledger)
     assert frames(picture)==7708 and len(transitions)==len(plan)==0
-    write(out/"EDIT_CUT_RECEIPT.json",{"method":"native render_picture direct cuts","cut_count":49,"clock_preserved":True,"cuts":[{"outgoing":a["id"],"incoming":b["id"],"frame":a["end_frame_exclusive"]} for a,b in zip(rows,rows[1:])],"retained_source_run":49048385708,"retained_shots":[x["id"] for x in rows[:25]]})
+    write(out/"EDIT_CUT_RECEIPT.json",{"method":"native render_picture direct cuts","cut_count":49,"clock_preserved":True,"cuts":[{"outgoing":a["id"],"incoming":b["id"],"frame":a["end_frame_exclusive"]} for a,b in zip(rows,rows[1:])],"retained_source_run":49058048693,"retained_shots":[x["id"] for x in rows[:20]]})
     audio=WORK/"original.wav";assert sha(audio)==M["audio_sha256"]
-    master=out/"La_Luna_Montana_Negra_Rev3.mp4"
+    master=out/"La_Luna_Montana_Negra_Rev4.mp4"
     run("ffmpeg","-v","error","-y","-i",picture,"-i",audio,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","320k","-movflags","+faststart",master)
     assert frames(master)==7708
     run("ffmpeg","-v","error","-xerror","-i",master,"-f","null","-")
@@ -234,7 +270,7 @@ def assemble():
     v=next(s for s in probe["streams"] if s["codec_type"]=="video");a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
     assert a["channels"]==2 and abs(float(a["duration"])-float(v["duration"]))<.1
     for t in transitions:t["fx"]=evidence(t["effect_id"]);t["nearest_beat_seconds"]=nearest(b,t["start_frame"]/FPS)
-    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"revision_baseline_run":49048385708,"reused_shots":25,"rerendered_shots":25,"natural_cuts":49,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"GIF intensity; original cut clock preserved; no distortion transitions","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
+    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"revision_baseline_run":49058048693,"reused_shots":20,"rerendered_shots":30,"natural_cuts":49,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"GIF intensity; original cut clock preserved; no distortion transitions","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"coastal_system":"American Empire coherent storm principles; fresh depth/SAM; independently advected original sky and moonlight; no rain","ltx_status":"not used: separate checkpoint terms gate and visual approval required","recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
     import shutil
     evidence_dir=out/"execution-receipts";evidence_dir.mkdir()
     for i in range(10):
@@ -246,9 +282,9 @@ def assemble():
 if __name__=="__main__":
     mode=sys.argv[1]
     if mode=="proof":
-        rows=shots();out=WORK/"proof";selected=[rows[i-1] for i in [31,36,41,46,49,50]];render_rows(selected,out)
+        rows=shots();out=WORK/"proof";selected=[rows[i-1] for i in [25,31,41,44,46,50]];render_rows(selected,out)
         clips=[(x["id"],out/(x["id"]+".review.mp4"),x["frames"]) for x in selected]
-        render_picture(clips,{},width=W,height=H,fps=FPS,output=out/"environment-and-natural-cut-proof.mp4")
+        render_picture(clips,{},width=W,height=H,fps=FPS,output=out/"coastal-night-to-dawn-proof.mp4")
     elif mode=="shard":
         g=int(sys.argv[2]);render_rows(shots()[g*5:g*5+5],WORK/"shard")
     elif mode=="assemble":assemble()
