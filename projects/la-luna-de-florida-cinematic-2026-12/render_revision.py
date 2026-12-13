@@ -177,6 +177,13 @@ def assemble():
     assert a["channels"]==2 and abs(float(a["duration"])-float(v["duration"]))<.1
     for t in transitions:t["fx"]=evidence(t["effect_id"]);t["nearest_beat_seconds"]=nearest(b,t["start_frame"]/FPS)
     write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"transition onset and GIF intensity; cut clock preserved; not lyric recut","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
+    import shutil
+    evidence_dir=out/"execution-receipts";evidence_dir.mkdir()
+    for i in range(10):
+        d=WORK/"shards"/("revision-shard-"+str(i))
+        dest=evidence_dir/d.name;dest.mkdir()
+        for f in d.iterdir():
+            if f.suffix in {".json",".gif"}:shutil.copy2(f,dest/f.name)
     picture.unlink();print("REVISION MASTER PASS",len(receipts),len(transitions),sha(master),flush=True)
 if __name__=="__main__":
     mode=sys.argv[1]

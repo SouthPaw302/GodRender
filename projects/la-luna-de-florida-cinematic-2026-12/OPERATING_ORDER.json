@@ -4,15 +4,19 @@
   "direction_authority": "music_led",
   "production_mode": "cinematic",
   "canon_lock": {
-    "locked": false,
-    "picture_language": "Provisional: coastal tavern romance, warm practicals against indigo night; wood as connecting motif between Appalachian roots and Florida; dawn resolution. Not locked.",
-    "items": []
+    "locked": true,
+    "picture_language": "User-approved refinement baseline only: coastal tavern romance, existing song and duration, original characters and compositions except requested mountain removal and FX/title revision.",
+    "items": [
+      "Original 321.16-second stereo soundtrack",
+      "Existing 7708-frame workprint as refinement baseline, not release approval",
+      "Existing approved visual style; mountain scenes expressly excluded"
+    ]
   },
   "accepted_baseline": {
-    "status": "none",
-    "file_or_locator": null,
-    "sha256": null,
-    "user_acceptance_statement": null
+    "status": "accepted",
+    "file_or_locator": "https://github.com/SouthPaw302/GodRender/actions/runs/49015984901/artifacts/16634183385",
+    "sha256": "a891419bf0e9030f8b9cf76ab972b10908e8df6c551c7044a7cbd10eb9be48f7",
+    "user_acceptance_statement": "That looks nice a bit more fx gif animation and better transitions. And intro outro with the channel name Montaña Negra. Good job. (Acceptance of refinement starting point only, not final release.)"
   },
   "accepted_source_library": {
     "status": "none",

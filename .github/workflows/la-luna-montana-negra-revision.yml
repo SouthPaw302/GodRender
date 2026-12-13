@@ -59,6 +59,15 @@ jobs:
           mv "$RUNNER_TEMP/godot-bin/$file" "$RUNNER_TEMP/godot-bin/godot"
           chmod +x "$RUNNER_TEMP/godot-bin/godot"
           echo "$RUNNER_TEMP/godot-bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49015984901
+          name: La-Luna-native-music-workprint-49015984901
+          path: ${{ runner.temp }}/baseline
+      - name: Verify user-selected refinement baseline
+        run: |
+          printf '%s  %s\n' a891419bf0e9030f8b9cf76ab972b10908e8df6c551c7044a7cbd10eb9be48f7 "$RUNNER_TEMP/baseline/La_Luna_Native_Music_Workprint.mp4" | sha256sum -c -
       - name: Render representative source replacement GIF title Godot and transition proof
         run: python "projects/la-luna-de-florida-cinematic-2026-12/render_revision.py" proof
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
