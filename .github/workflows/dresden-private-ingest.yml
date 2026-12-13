@@ -1,0 +1,190 @@
+name: Dresden native private asset ingestion and depth preparation
+on:
+  push:
+    branches: ['song/dresden-1839-one-living-image']
+    paths: ['.github/workflows/dresden-private-ingest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dresden-private-ingest
+  cancel-in-progress: false
+env:
+  PYTHONPATH: .
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  ingest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native boot and source integrity
+        run: |
+          set -euo pipefail
+          python -m pip install jinja2 google-auth requests Pillow
+          git branch main refs/remotes/origin/main
+          python tools/verify_consolidation.py
+          python godrender_boot.py | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+      - name: Read and validate all 39 private project artwork files
+        env:
+          GODRENDER_DRIVE_SA_JSON: ${{ secrets.GODRENDER_DRIVE_SA_JSON }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,json,re,hashlib,io
+          from PIL import Image
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          secret=os.environ.get('GODRENDER_DRIVE_SA_JSON','').strip()
+          if not secret:
+              raise SystemExit('BLOCKED: existing GodRender Drive service-account secret is unavailable to this runner.')
+          try:
+              credentials=service_account.Credentials.from_service_account_info(json.loads(secret),scopes=['https://www.googleapis.com/auth/drive.readonly'])
+              session=AuthorizedSession(credentials)
+              base='https://www.googleapis.com/drive/v3/files'
+              def query(q):
+                  rows=[]; token=None
+                  while True:
+                      params={'q':q,'fields':'nextPageToken,files(id,name,mimeType,md5Checksum,size)','pageSize':100,'supportsAllDrives':'true','includeItemsFromAllDrives':'true'}
+                      if token: params['pageToken']=token
+                      response=session.get(base,params=params,timeout=45)
+                      if response.status_code!=200: raise RuntimeError('Drive list HTTP '+str(response.status_code))
+                      data=response.json(); rows.extend(data.get('files',[])); token=data.get('nextPageToken')
+                      if not token: return rows
+              projects=query("trashed = false and mimeType = 'application/vnd.google-apps.folder' and name = 'Dresden 1839 - One Living Image'")
+              if len(projects)!=1: raise RuntimeError('project folder inaccessible or ambiguous; matches='+str(len(projects)))
+              project=projects[0]['id']
+              assets=query("trashed = false and mimeType = 'application/vnd.google-apps.folder' and name = 'Visual Assets' and '"+project+"' in parents")
+              if len(assets)!=1: raise RuntimeError('Visual Assets inaccessible or ambiguous')
+              rows=query("trashed = false and '"+assets[0]['id']+"' in parents")
+              images=sorted((x for x in rows if re.fullmatch(r'\d\d-.+\.png',x['name'])),key=lambda x:x['name'])
+              if [int(x['name'][:2]) for x in images]!=list(range(39)): raise RuntimeError('expected 39 numbered source assets; found '+str(len(images)))
+              unique=set(); valid=0
+              for row in images:
+                  response=session.get(base+'/'+row['id'],params={'alt':'media','supportsAllDrives':'true'},timeout=90)
+                  if response.status_code!=200: raise RuntimeError('Drive media HTTP '+str(response.status_code))
+                  data=response.content
+                  if row.get('md5Checksum') and hashlib.md5(data).hexdigest()!=row['md5Checksum']: raise RuntimeError('Drive checksum mismatch')
+                  with Image.open(io.BytesIO(data)) as im: im.load(); assert min(im.size)>=64
+                  unique.add(hashlib.sha256(data).hexdigest()); valid+=1
+              print('PRIVATE SOURCE INGEST PASS: '+str(valid)+' decoded PNGs; '+str(len(unique))+' distinct byte hashes.')
+          except Exception as exc:
+              # Do not emit credentials, signed URLs, identifiers, or file payloads.
+              if isinstance(exc,RuntimeError): print('BLOCKED: '+str(exc))
+              else: print('BLOCKED: Drive ingestion '+type(exc).__name__)
+              raise SystemExit(1)
+          PY
+  depth:
+    needs: ingest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Boot and install pinned native visual inference dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install jinja2 google-auth requests
+          git branch main refs/remotes/origin/main
+          python tools/verify_consolidation.py
+          python godrender_boot.py | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0 huggingface-hub==0.36.0 transformers==4.57.3
+      - name: Run actual Depth Anything on assigned private images
+        env:
+          GODRENDER_DRIVE_SA_JSON: ${{ secrets.GODRENDER_DRIVE_SA_JSON }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,io,json,re,hashlib
+          from pathlib import Path
+          import cv2,numpy as np,torch
+          from PIL import Image
+          from huggingface_hub import snapshot_download
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          from general.reusable.tools.specialist_contract import provider,sha
+          from scripts.run_visual_specialist import normalized_depth
+          from transformers import AutoImageProcessor,AutoModelForDepthEstimation
+          torch.set_num_threads(4)
+          shard=int(os.environ['SHARD'])
+          # This is private source analysis, not the public-media specialist production contract.
+          # All image bytes remain in runner memory/temp; only aggregate results enter GitHub logs.
+          try:
+              creds=service_account.Credentials.from_service_account_info(json.loads(os.environ['GODRENDER_DRIVE_SA_JSON']),scopes=['https://www.googleapis.com/auth/drive.readonly'])
+              session=AuthorizedSession(creds); base='https://www.googleapis.com/drive/v3/files'
+              def query(q):
+                  rows=[]; token=None
+                  while True:
+                      p={'q':q,'fields':'nextPageToken,files(id,name,md5Checksum)','pageSize':100,'supportsAllDrives':'true','includeItemsFromAllDrives':'true'}
+                      if token: p['pageToken']=token
+                      response=session.get(base,params=p,timeout=45)
+                      if response.status_code!=200: raise RuntimeError('Drive list HTTP '+str(response.status_code))
+                      d=response.json(); rows.extend(d.get('files',[])); token=d.get('nextPageToken')
+                      if not token: return rows
+              projects=query("trashed = false and mimeType = 'application/vnd.google-apps.folder' and name = 'Dresden 1839 - One Living Image'")
+              assert len(projects)==1
+              assets=query("trashed = false and mimeType = 'application/vnd.google-apps.folder' and name = 'Visual Assets' and '"+projects[0]['id']+"' in parents")
+              assert len(assets)==1
+              rows=sorted([x for x in query("trashed = false and '"+assets[0]['id']+"' in parents") if re.fullmatch(r'\d\d-.+\.png',x['name'])],key=lambda x:x['name'])
+              assert [int(x['name'][:2]) for x in rows]==list(range(39))
+              conf=provider('depth-anything')
+              names=list(conf['components'])+['config.json','preprocessor_config.json']
+              root=Path(snapshot_download(conf['model'],revision=conf['revision'],token=False,allow_patterns=names))
+              for name,digest in conf['components'].items(): assert sha(root/name)==digest
+              processor=AutoImageProcessor.from_pretrained(root,local_files_only=True,use_fast=False)
+              model=AutoModelForDepthEstimation.from_pretrained(root,local_files_only=True).eval()
+              records=[]
+              private=Path(os.environ['RUNNER_TEMP'])/'private-depth'; private.mkdir()
+              for index,row in enumerate(rows):
+                  if index%4!=shard: continue
+                  response=session.get(base+'/'+row['id'],params={'alt':'media','supportsAllDrives':'true'},timeout=90)
+                  if response.status_code!=200: raise RuntimeError('Drive media HTTP '+str(response.status_code))
+                  data=response.content
+                  if row.get('md5Checksum'): assert hashlib.md5(data).hexdigest()==row['md5Checksum']
+                  with Image.open(io.BytesIO(data)) as im:
+                      im=im.convert('RGB'); im.thumbnail((1024,1024)); rgb=np.array(im)
+                  with torch.inference_mode():
+                      pred=model(**processor(images=rgb,return_tensors='pt')).predicted_depth
+                      raw=torch.nn.functional.interpolate(pred.unsqueeze(1),size=rgb.shape[:2],mode='bicubic',align_corners=False)[0,0].numpy()
+                  depth=normalized_depth(raw)
+                  assert depth.dtype==np.uint16 and depth.shape==rgb.shape[:2] and np.ptp(depth)>0
+                  target=private/f'{index:02d}.png'
+                  assert cv2.imwrite(str(target),depth)
+                  assert cv2.imread(str(target),cv2.IMREAD_UNCHANGED).shape==depth.shape
+                  records.append({'index':index,'shape':list(depth.shape),'valid_depth':True})
+                  print('Depth inference complete, image index',index,flush=True)
+              out=Path('receipts'); out.mkdir(exist_ok=True)
+              (out/'depth-summary.json').write_text(json.dumps({'scope':'private source analysis only; depth maps temporary, not published or persisted','shard':shard,'model_revision':conf['revision'],'commit':os.environ['GITHUB_SHA'],'count':len(records),'results':records},indent=2))
+              print('NATIVE DEPTH PASS',len(records))
+          except Exception as exc:
+              print('BLOCKED: private depth processing '+type(exc).__name__)
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: private-depth-summary-${{ matrix.shard }}
+          path: receipts/depth-summary.json
+          if-no-files-found: error
+          retention-days: 3
