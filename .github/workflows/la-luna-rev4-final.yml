@@ -1,0 +1,84 @@
+name: La Luna Revision 4 final targeted assembly
+on:
+  push:
+    branches: [song/la-luna-de-florida-cinematic-2026-12]
+    paths: ['.github/workflows/la-luna-rev4-final.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Native boot and active project guard
+        env:
+          GODRENDER_RUNTIME: ${{ runner.temp }}/godrender-core
+          GODRENDER_CORE_REF: main
+        run: |
+          set -euo pipefail
+          python tools/verify_consolidation.py
+          python godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
+          grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/la-luna-de-florida-cinematic-2026-12"
+          cat .godrender/SECOND_BRAIN.md
+          python .godrender/os/general/reusable/tools/production_guard.py --branch "$GITHUB_REF_NAME"
+      - name: Install pixel tools
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 pillow
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49015984901
+          name: fresh-la-luna-beat-this-49015984901
+          path: ${{ runner.temp }}/analysis
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49064449974
+          pattern: revision-shard-[4-9]
+          path: ${{ runner.temp }}/shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49048385708
+          pattern: revision-shard-[0-3]
+          path: ${{ runner.temp }}/shards
+      - name: Render only corrected native video shots
+        run: python "projects/la-luna-de-florida-cinematic-2026-12/render_revision.py" final_patch
+      - name: Replace two verified clip packages only
+        run: |
+          set -euo pipefail
+          for id in S025 S044; do
+            case "$id" in S025) shard=4 ;; S044) shard=8 ;; esac
+            for f in "$RUNNER_TEMP/final-patch/$id".*; do
+              cp "$f" "$RUNNER_TEMP/shards/revision-shard-$shard/"
+            done
+          done
+      - name: Exact original audio
+        run: |
+          curl --fail --location --retry 3 'https://github.com/SouthPaw302/AIVideoEdit-MainV2-Lab/releases/download/la-luna-source-stage-20261016/La_Luna_original.wav' -o "$RUNNER_TEMP/original.wav"
+          printf '%s  %s\n' '1a4bffef36930b504423d2653faff4cc5bfd9a15d44bdcf1083b27fbb0db1c10' "$RUNNER_TEMP/original.wav" | sha256sum -c -
+      - name: Assemble exact 7708-frame master and validate
+        run: python "projects/la-luna-de-florida-cinematic-2026-12/render_revision.py" assemble
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: La-Luna-Montana-Negra-Rev4-FINAL-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          retention-days: 7
+          if-no-files-found: error

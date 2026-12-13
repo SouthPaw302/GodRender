@@ -1,0 +1,31 @@
+{
+  "run_id": 49069227309,
+  "reviewed_frames": 27,
+  "technical_passes": 3,
+  "creative_admitted": 0,
+  "profile": "256x256, 9 frames, 8fps",
+  "review_basis": "All decoded candidate frames visually inspected; no candidate accepted into full-resolution master",
+  "candidates": [
+    {
+      "shot": "S031",
+      "artifact": 16657680527,
+      "sha256": "91e7ddb31dff053d170a0277005b1ec42a1dc85708ab473c23094b09ba984b00",
+      "decision": "reject",
+      "reason": "Face/hand identity drift and background geometry distortions"
+    },
+    {
+      "shot": "S036",
+      "artifact": 16657009395,
+      "sha256": "43cdde00c2f509292ed4bb3867e01125512879449635bab5b80b250c7c865fb6",
+      "decision": "reject",
+      "reason": "Musician hands, instrument and figures deform"
+    },
+    {
+      "shot": "S043",
+      "artifact": 16656738500,
+      "sha256": "30cc2d8da83b7aca4732c2e7ef2ce8905c4b00039021fa2450808f0129b0d41b",
+      "decision": "reject",
+      "reason": "Progressive geometry collapse"
+    }
+  ]
+}

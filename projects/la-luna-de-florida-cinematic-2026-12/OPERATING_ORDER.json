@@ -37,7 +37,8 @@
       "Selective day-for-night grade on motion footage",
       "Fresh Depth Anything and SAM 2 on selected stills",
       "Native coastal Godot shader adaptation and approved GIF layers",
-      "Source-bound LTX character animation candidates, review before admission; preserve locked still order and soundtrack"
+      "Source-bound LTX character animation candidates, review before admission; preserve locked still order and soundtrack",
+      "Retarget S025 source trim 7–20 seconds, retain S044 13–20 seconds reprise; stronger ambient night grade; retain exact Revision 4 shot clock"
     ],
     "forbidden_changes": [
       "reorder stills",
@@ -55,8 +56,8 @@
     "forbidden_changes": [],
     "source_replacement_authorized": false
   },
-  "current_user_direction": "Keep original still order; longer native dance clip at 2:36; night until sunrise at end; animate clouds, moon and background like American Empire; more GIF animation. User explicitly authorizes LTX testing without redundant local checkpoint-acceptance flag.",
-  "exact_next_action": "Coastal revision running; parallel source-bound LTX candidate generation for three selected shots; review before inclusion.",
+  "current_user_direction": "Keep original still order; longer native dance clip at 2:36; night until sunrise at end; animate clouds, moon and background like American Empire; more GIF animation. User explicitly authorizes LTX testing without redundant local checkpoint-acceptance flag. Final QC found that the 20-second source is ten seconds harbor plus ten seconds dancers. Extend actual dancing to ten seconds within S025 by source trim 7–20; retain S044 as seven-second reprise, strengthen day-for-night grade. LTX technical passes rejected for artwork/geometry drift.",
+  "exact_next_action": "Render two targeted video corrections, reuse 48 verified Revision 4 clips, assemble unchanged soundtrack; retain LTX review receipts, no rejected motion admitted.",
   "updated_at_utc": "2026-12-12",
   "director_supervision": {
     "required": true,

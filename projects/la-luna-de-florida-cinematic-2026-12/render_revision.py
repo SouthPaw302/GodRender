@@ -73,11 +73,14 @@ def shots():
         assert row["name"] not in BANNED
         rows.append(row)
     # Extend real motion S025 10->13s; borrow one second each from next 3 stills.
-    # Later use only the unused 7 seconds, transferring 3 seconds to S045.
+    # Source contains a 10s harbor opening followed by 10s actual dancing.
+    # S025 plays 7–20s (3s harbor + 10s dance); reprise 13–20s at S044.
+    # The intentional reprise avoids changing still order or the song clock.
     delta={"S025":72,"S026":-24,"S027":-24,"S028":-24,"S044":-72,"S045":72}
     clock=0
     for row in rows:
         row["frames"]+=delta.get(row["id"],0)
+        if row["id"]=="S025":row["source_start"]=7
         if row["id"]=="S044":row["source_start"]=13
         row["start_frame"]=clock;clock+=row["frames"];row["end_frame_exclusive"]=clock
     assert clock==7708 and all(x["frames"]>0 for x in rows)
@@ -156,14 +159,21 @@ def title_card(intro):
     d.text((W//2,y+83),"LA LUNA DE FLORIDA" if intro else "GRACIAS POR ESCUCHAR",font=sub,anchor="mt",fill=(241,228,202,245))
     rgba=np.array(im);return rgba[:,:,:3][:,:,::-1].copy(),rgba[:,:,3].astype(np.float32)/255
 def night_grade(f, amount):
-    # Selective day-for-night correction; warm low-luminance lamps stay warm.
+    # Match the surrounding moonlit waterfront: cool the ambient plate,
+    # retain warm local practicals and the red costume, no fabricated moon.
     b,g,r=cv2.split(f.astype(np.float32)/255)
     lum=.114*b+.587*g+.299*r
-    bright=np.clip((lum-.24)/.45,0,1)
-    a=amount*bright
-    target=np.stack([b*.70+.05,g*.48+.015,r*.32],axis=2)
-    # Retain the existing dark blue sky and avoid crushing night footage.
-    out=(f.astype(np.float32)/255)*(1-a[...,None])+target*a[...,None]
+    ambient=np.stack([.52*b+.12*lum,.31*g+.07*lum,.24*r+.035*lum],axis=2)
+    h,w=f.shape[:2]
+    yy,xx=np.mgrid[0:h,0:w].astype(np.float32);yy/=h;xx/=w
+    # Preserve red fabric and plausible warm lanterns on the tavern side,
+    # never the yellow daylight sky or the broad sunlit water.
+    red=np.clip((r-g-.10)*5,0,1)*np.clip((r-b-.14)*5,0,1)*np.clip((yy-.18)*7,0,1)
+    lamp=np.clip((r-b-.15)*4,0,1)*np.clip((lum-.48)*4,0,1)*np.clip((.46-xx)*5,0,1)*np.clip((yy-.12)*5,0,1)
+    warm=np.clip(np.maximum(red*.72,lamp*.75),0,.76)
+    warm_target=(f.astype(np.float32)/255)*np.array([.59,.61,.79],np.float32)
+    target=ambient*(1-warm[...,None])+warm_target*warm[...,None]
+    out=(f.astype(np.float32)/255)*(1-amount)+target*amount
     return np.uint8(np.clip(out*255,0,255))
 def polish(src,dst,x,seq,b):
     title=x["id"] in {"S001","S050"}; intro=x["id"]=="S001";use_gif=x["id"] in GIF_SHOTS
@@ -177,8 +187,8 @@ def polish(src,dst,x,seq,b):
             # Maintain night through S045. S044 is originally golden-day footage:
             # blue-hour grade its actual frames, preserve warm local practical lights.
             sid=int(x["id"][1:])
-            if sid in {25,44}:
-                f=night_grade(f, .88 if sid==44 else .75)
+            if sid==44 or (sid==25 and i>=72):
+                f=night_grade(f, .96)
             if use_gif:
                 layer=seq[int(i/2)%len(seq)]
                 x0,y0,x1,y1=(0,0,W,H) if title else (0,0,int(W*.25),int(H*.58))
@@ -235,7 +245,7 @@ def render_rows(rows,out):
         receipt=render_one(M,rec,ROOT,out)
         assert ledger.exists() and receipt["fx_executed"]==list(fx)
         src=out/receipt["video"];dst=out/(x["id"]+".review.mp4")
-        receipt.update(polish(src,dst,x,seq,b),review_sha256=sha(dst),review_frames=frames(dst),source_name=x["name"],original_source_sha256=x["sha256"],replacement_from=next((q["name"] for q in M["shots"] if q["id"]==x["id"]),None),fx_details=[evidence(e) for e in fx],fx_ledger_sha256=sha(ledger),gif=gifrec if x["id"] in GIF_SHOTS else None)
+        receipt.update(polish(src,dst,x,seq,b),review_sha256=sha(dst),review_frames=frames(dst),source_start_seconds=x["source_start"],source_name=x["name"],original_source_sha256=x["sha256"],replacement_from=next((q["name"] for q in M["shots"] if q["id"]==x["id"]),None),fx_details=[evidence(e) for e in fx],fx_ledger_sha256=sha(ledger),gif=gifrec if x["id"] in GIF_SHOTS else None)
         if i in GODOT_SKY:
             assert receipt.get("godot_graphical_output") and receipt.get("godot_pre_fx_moving_frames",0)>0
             receipt["godot_shader_sha256"]=sha(ROOT/"worlds/illustration-stage/godot/stage.gdshader")
@@ -260,9 +270,9 @@ def assemble():
     plan=joins(rows,b);picture=out/"picture.mp4";ledger=out/"TRANSITION_EXECUTION_LEDGER.json"
     transitions=render_picture(clips,plan,width=W,height=H,fps=FPS,output=picture,ledger=ledger)
     assert frames(picture)==7708 and len(transitions)==len(plan)==0
-    write(out/"EDIT_CUT_RECEIPT.json",{"method":"native render_picture direct cuts","cut_count":49,"clock_preserved":True,"cuts":[{"outgoing":a["id"],"incoming":b["id"],"frame":a["end_frame_exclusive"]} for a,b in zip(rows,rows[1:])],"retained_source_run":49058048693,"retained_shots":[x["id"] for x in rows[:20]]})
+    write(out/"EDIT_CUT_RECEIPT.json",{"method":"native render_picture direct cuts","cut_count":49,"clock_preserved":True,"cuts":[{"outgoing":a["id"],"incoming":b["id"],"frame":a["end_frame_exclusive"]} for a,b in zip(rows,rows[1:])],"retained_source_run":49064449974,"retained_shots":[x["id"] for x in rows if x["id"] not in {"S025","S044"}],"corrected_source_trims":{"S025":[7,20],"S044":[13,20]}})
     audio=WORK/"original.wav";assert sha(audio)==M["audio_sha256"]
-    master=out/"La_Luna_Montana_Negra_Rev4.mp4"
+    master=out/"La_Luna_Montana_Negra_Rev4_FINAL.mp4"
     run("ffmpeg","-v","error","-y","-i",picture,"-i",audio,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","320k","-movflags","+faststart",master)
     assert frames(master)==7708
     run("ffmpeg","-v","error","-xerror","-i",master,"-f","null","-")
@@ -270,7 +280,7 @@ def assemble():
     v=next(s for s in probe["streams"] if s["codec_type"]=="video");a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
     assert a["channels"]==2 and abs(float(a["duration"])-float(v["duration"]))<.1
     for t in transitions:t["fx"]=evidence(t["effect_id"]);t["nearest_beat_seconds"]=nearest(b,t["start_frame"]/FPS)
-    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"revision_baseline_run":49058048693,"reused_shots":20,"rerendered_shots":30,"natural_cuts":49,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"GIF intensity; original cut clock preserved; no distortion transitions","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"coastal_system":"American Empire coherent storm principles; fresh depth/SAM; independently advected original sky and moonlight; no rain","ltx_status":"not used: separate checkpoint terms gate and visual approval required","recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
+    write(out/"FX_RENDER_RECEIPT.json",{"status":"TECHNICAL_REVISION_PASS_VISUAL_REVIEW_PENDING","commit":git("rev-parse","HEAD"),"run_id":os.environ["GITHUB_RUN_ID"],"frames":7708,"audio_sha256":sha(audio),"master_sha256":sha(master),"source_run":49015984901,"revision_baseline_run":49064449974,"reused_shots":48,"rerendered_shots":2,"natural_cuts":49,"beat_analysis_sha256":sha(WORK/"analysis"/"beat-this.json"),"beat_usage":"Revision 4 shot clock preserved; no distortion transitions","removed":REPLACE,"shots":receipts,"transitions":transitions,"creative_approval":False,"coastal_system":"American Empire coherent storm principles; fresh depth/SAM; independently advected original sky and moonlight; no rain","ltx_status":"3 technical passes; 0 visually admitted after all 27 frames reviewed: low-resolution geometry and identity drift","ltx_run":49069227309,"ltx_review":{"S031":"reject: face and background drift","S036":"reject: hands, instrument and figures deform","S043":"reject: progressive geometry collapse"},"recipe_inspiration":["RCP-FIRELIT-INTERIOR","RCP-RAINY-WATERFRONT (water only, no rain)","RCP-TRANSPARENT-HANDOFF (transition intent, not full stack)"],"registry_sha256":sha(REG)})
     import shutil
     evidence_dir=out/"execution-receipts";evidence_dir.mkdir()
     for i in range(10):
@@ -287,5 +297,8 @@ if __name__=="__main__":
         render_picture(clips,{},width=W,height=H,fps=FPS,output=out/"coastal-night-to-dawn-proof.mp4")
     elif mode=="shard":
         g=int(sys.argv[2]);render_rows(shots()[g*5:g*5+5],WORK/"shard")
+    elif mode=="final_patch":
+        selected=[x for x in shots() if x["id"] in {"S025","S044"}]
+        render_rows(selected,WORK/"final-patch")
     elif mode=="assemble":assemble()
     else:raise ValueError(mode)
