@@ -22,6 +22,7 @@ jobs:
           set -euo pipefail
           python -m pip install jinja2
           python tools/verify_consolidation.py
+          git branch main refs/remotes/origin/main
           python godrender_boot.py | tee /tmp/godrender-boot.log
           grep -F 'GODRENDER BOOT PASS: native production engine attested' /tmp/godrender-boot.log
       - name: Prepare score-based source audition (not a native film or approved master)
