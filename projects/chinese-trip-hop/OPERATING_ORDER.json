@@ -1,0 +1,9 @@
+{
+  "project_id": "chinese-trip-hop",
+  "production_mode": "music_video",
+  "optional_specialists": [
+    "flux-cpu"
+  ],
+  "creative_status": "director_workprint_pending",
+  "original_audio_preserved": true
+}

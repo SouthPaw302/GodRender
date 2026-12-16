@@ -1,0 +1,115 @@
+{
+  "title": "Remember This Song",
+  "title_cantonese": "記住呢首歌",
+  "source_sha256": "362a8268be675fca786a1a17227246c773694e143a8eba0b191c68c48f6f05dc",
+  "drive_file_id": "1yPzeMa17XLU6ELloNqCHa357UwaEN2nW",
+  "project_id": "chinese-trip-hop",
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "visuals": [
+    {
+      "id": "valley",
+      "prompt": "Wide establishing view of a southern Chinese mountain valley in December before dawn, layered steep ridges and pine forests disappearing into silver blue fog, a lonely winding railway at the bottom, no people, deep cinematic composition. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3020,
+      "request_id": "00000000000000000000000000000001",
+      "generation_request_id": "000000000001"
+    },
+    {
+      "id": "woman",
+      "prompt": "A solitary adult Cantonese woman with dark eyes and shoulder length black hair, wearing a long charcoal wool coat and muted burgundy scarf, on a deserted rural railway platform at night, profile facing the tracks, restrained emotion, distant amber lamps. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3021,
+      "request_id": "00000000000000000000000000000002",
+      "generation_request_id": "000000000002"
+    },
+    {
+      "id": "radio",
+      "prompt": "Close-up of a weathered analog wooden radio with glowing amber dial on a windowsill, cold dawn mist beyond the glass, quiet empty rural room, intimate film still, no readable text. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3022,
+      "request_id": "00000000000000000000000000000003",
+      "generation_request_id": "000000000003"
+    },
+    {
+      "id": "school",
+      "prompt": "An empty old rural school courtyard at early gray morning, abandoned bicycle, mist and damp stone paving, a narrow mountain road leading away, subdued nostalgic atmosphere. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3023,
+      "request_id": "00000000000000000000000000000004",
+      "generation_request_id": "000000000004"
+    },
+    {
+      "id": "train",
+      "prompt": "Old passenger train emerging from dense blue mountain fog at daybreak, solitary amber windows, tracks curving through a winter valley, side view, cinematic atmosphere, realistic motion implied. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3024,
+      "request_id": "00000000000000000000000000000005",
+      "generation_request_id": "000000000005"
+    },
+    {
+      "id": "road",
+      "prompt": "Rear three-quarter view of a lone Cantonese woman in charcoal wool coat and burgundy scarf walking away down a wet gravel mountain road, misty pines and receding village houses, desaturated winter landscape. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3025,
+      "request_id": "00000000000000000000000000000006",
+      "generation_request_id": "000000000006"
+    },
+    {
+      "id": "boots",
+      "prompt": "Low-angle intimate detail of worn black leather boots on a wet gravel road beside a railway, puddles reflecting overcast sky, fallen leaves, tactile realism, cold muted color. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3026,
+      "request_id": "00000000000000000000000000000007",
+      "generation_request_id": "000000000007"
+    },
+    {
+      "id": "window",
+      "prompt": "A solitary Cantonese woman with shoulder length dark hair and burgundy scarf seen in silhouette beside a train window, mist-covered hills outside, subtle reflection of her face, amber interior light, melancholy. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3027,
+      "request_id": "00000000000000000000000000000008",
+      "generation_request_id": "000000000008"
+    },
+    {
+      "id": "fire",
+      "prompt": "A quiet mountain village interior at blue hour, old wood stove with small glowing fire, empty chair, radio on table, warm amber light against cold slate-blue window, memory and absence. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3028,
+      "request_id": "00000000000000000000000000000009",
+      "generation_request_id": "000000000009"
+    },
+    {
+      "id": "dawn",
+      "prompt": "A distant old train heading toward a pale amber sunrise through mountain fog, broad valley and quiet hills, luminous atmospheric perspective, restrained hopeful ending, no people, cinematic still. Photorealistic 35mm arthouse cinematography, subtle film grain, Chinese mountain landscape, restrained cool slate and amber palette, compose the important subject inside the central horizontal 16:9 band of a square frame, no typography, no logos.",
+      "seed": 3029,
+      "request_id": "0000000000000000000000000000000a",
+      "generation_request_id": "00000000000a"
+    }
+  ],
+  "sequence": [
+    "valley",
+    "radio",
+    "woman",
+    "school",
+    "road",
+    "woman",
+    "radio",
+    "train",
+    "valley",
+    "window",
+    "train",
+    "road",
+    "woman",
+    "valley",
+    "boots",
+    "road",
+    "school",
+    "window",
+    "train",
+    "woman",
+    "fire",
+    "window",
+    "road",
+    "fire",
+    "train",
+    "dawn",
+    "valley",
+    "window",
+    "dawn",
+    "dawn"
+  ],
+  "notes": "First director workprint; original Cantonese recording, not lyric-timestamped. First-pass visual candidates not creatively approved. Beat/RMS controls freshly measured. No synthetic replacement soundtrack."
+}
