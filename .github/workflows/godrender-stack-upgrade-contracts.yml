@@ -372,3 +372,419 @@ jobs:
           path: repeat_report.json
           if-no-files-found: warn
           retention-days: 7
+
+  scale-stage:
+    if: github.ref == 'refs/heads/integration/unified-render-stack'
+    needs: contracts-only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - run: python scripts/qualify_render_scale.py stage --root "$RUNNER_TEMP/scale-input"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-workers-1:
+    needs: scale-stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        index: [0]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Render assigned shot partition
+        run: python scripts/qualify_render_scale.py worker --root "$RUNNER_TEMP/scale-input" --out "$RUNNER_TEMP/scale-worker" --count 1 --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-1-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/scale-worker/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-assemble-1:
+    needs: scale-workers-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-1-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Assemble and verify complete 120-second film
+        run: python scripts/qualify_render_scale.py collect --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --out "$RUNNER_TEMP/scale-result" --count 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-film-1
+          path: ${{ runner.temp }}/scale-result/final/
+          if-no-files-found: error
+          retention-days: 3
+
+  scale-workers-2:
+    needs: scale-assemble-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        index: [0, 1]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Render assigned shot partition
+        run: python scripts/qualify_render_scale.py worker --root "$RUNNER_TEMP/scale-input" --out "$RUNNER_TEMP/scale-worker" --count 2 --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-2-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/scale-worker/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-assemble-2:
+    needs: scale-workers-2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-2-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Assemble and verify complete 120-second film
+        run: python scripts/qualify_render_scale.py collect --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --out "$RUNNER_TEMP/scale-result" --count 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-film-2
+          path: ${{ runner.temp }}/scale-result/final/
+          if-no-files-found: error
+          retention-days: 3
+
+  scale-workers-4:
+    needs: scale-assemble-2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        index: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Render assigned shot partition
+        run: python scripts/qualify_render_scale.py worker --root "$RUNNER_TEMP/scale-input" --out "$RUNNER_TEMP/scale-worker" --count 4 --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-4-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/scale-worker/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-assemble-4:
+    needs: scale-workers-4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-4-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Assemble and verify complete 120-second film
+        run: python scripts/qualify_render_scale.py collect --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --out "$RUNNER_TEMP/scale-result" --count 4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-film-4
+          path: ${{ runner.temp }}/scale-result/final/
+          if-no-files-found: error
+          retention-days: 3
+
+  scale-workers-8:
+    needs: scale-assemble-4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Render assigned shot partition
+        run: python scripts/qualify_render_scale.py worker --root "$RUNNER_TEMP/scale-input" --out "$RUNNER_TEMP/scale-worker" --count 8 --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-8-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/scale-worker/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-assemble-8:
+    needs: scale-workers-8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-8-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Assemble and verify complete 120-second film
+        run: python scripts/qualify_render_scale.py collect --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --out "$RUNNER_TEMP/scale-result" --count 8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-film-8
+          path: ${{ runner.temp }}/scale-result/final/
+          if-no-files-found: error
+          retention-days: 3
+
+  scale-workers-20:
+    needs: scale-assemble-8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Render assigned shot partition
+        run: python scripts/qualify_render_scale.py worker --root "$RUNNER_TEMP/scale-input" --out "$RUNNER_TEMP/scale-worker" --count 20 --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-20-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/scale-worker/
+          if-no-files-found: error
+          retention-days: 1
+
+  scale-assemble-20:
+    needs: scale-workers-20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-20-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Assemble and verify complete 120-second film
+        run: python scripts/qualify_render_scale.py collect --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --out "$RUNNER_TEMP/scale-result" --count 20
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-film-20
+          path: ${{ runner.temp }}/scale-result/final/
+          if-no-files-found: error
+          retention-days: 3
+
+  scale-compare:
+    needs: scale-assemble-20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-film-*
+          path: ${{ runner.temp }}/scale-films
+          merge-multiple: false
+      - name: Compare all five decoded films and measured worker windows
+        run: python scripts/qualify_render_scale.py compare --downloads "$RUNNER_TEMP/scale-films" --out "$RUNNER_TEMP/scale_report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-qualification-report
+          path: ${{ runner.temp }}/scale_report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  scale-recovery:
+    needs: scale-compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-input
+          path: ${{ runner.temp }}/scale-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: scale-20-worker-*
+          path: ${{ runner.temp }}/scale-download
+          merge-multiple: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scale-film-20
+          path: ${{ runner.temp }}/scale-baseline
+      - name: Install CPU render runtime
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          command -v ffmpeg && command -v ffprobe
+      - name: Remove one shard, corrupt another and rerender only unresolved shots
+        run: python scripts/qualify_render_scale.py recover --root "$RUNNER_TEMP/scale-input" --downloads "$RUNNER_TEMP/scale-download" --baseline "$RUNNER_TEMP/scale-baseline/scale_report.json" --out "$RUNNER_TEMP/scale-recovered"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: scale-recovered-film
+          path: ${{ runner.temp }}/scale-recovered/final/
+          if-no-files-found: error
+          retention-days: 3
