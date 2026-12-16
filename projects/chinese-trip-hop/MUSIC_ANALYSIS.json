@@ -1,0 +1,18 @@
+{
+  "analysis_complete": false,
+  "lyrics": {
+    "status": "present",
+    "source": "current_user_instruction",
+    "text_file": "LYRICS.md",
+    "directing_use": "included"
+  },
+  "genre": {
+    "status": "user_confirmed",
+    "label": "Chinese Trip-hop",
+    "source": "current_user_instruction",
+    "confidence": 1,
+    "user_declaration": "Make a video for 29. I'll provide the lyric."
+  },
+  "duration_seconds": 280.724892,
+  "note": "No inferred BPM or time-aligned lyrics. Fresh native detector required."
+}

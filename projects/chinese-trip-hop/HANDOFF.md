@@ -1,0 +1,3 @@
+# Handoff
+
+Use the existing song/chinese-trip-hop branch. Prior integration ancestor 514ae9945498abca7c295a589694444abda76939. Current main remains authority. Follow AGENTS.md, PRIME_DIRECTIVE.md and SOUL.md. Execute consolidation verification and native boot, load session SECOND_BRAIN, retrieve private source bytes and compare hashes to STORAGE_MANIFEST.json. Then analyze music fresh, map the supplied lyrics to actual sections, select current images, build a representative proof and inspect before scaling. Previous custom automatic workflow is retired; use native explicit workflows. No public media authorization inferred.

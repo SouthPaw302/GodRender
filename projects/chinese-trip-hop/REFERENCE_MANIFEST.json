@@ -1,0 +1,14 @@
+{
+  "schema": "godrender.reference-manifest.v1",
+  "videos": [],
+  "images": [],
+  "audio": [
+    {
+      "name": "Chinese Trip-hop.mp3",
+      "sha256": "362a8268be675fca786a1a17227246c773694e143a8eba0b191c68c48f6f05dc",
+      "duration_seconds": 280.724892,
+      "role": "original_soundtrack",
+      "analysis_complete": false
+    }
+  ]
+}

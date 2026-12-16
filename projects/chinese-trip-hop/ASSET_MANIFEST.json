@@ -1,0 +1,15 @@
+{
+  "schema": "godrender.asset-manifest.v1",
+  "assets": [
+    {
+      "id": "original-audio",
+      "name": "Chinese Trip-hop.mp3",
+      "sha256": "362a8268be675fca786a1a17227246c773694e143a8eba0b191c68c48f6f05dc",
+      "content_type": "audio/mpeg",
+      "authority": "current_project_user_supplied",
+      "lifecycle_status": "candidate",
+      "storage": "STORAGE_MANIFEST.json"
+    }
+  ],
+  "pending_ingest_inventory": "STORAGE_MANIFEST.json#inventory"
+}

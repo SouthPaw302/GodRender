@@ -1,0 +1,30 @@
+{
+  "schema": "godrender.storage-manifest.v1",
+  "status": "private_archive_verified_not_runner_ingested",
+  "source_package": {
+    "filename": "Chinese_Trip_Hop_Original_Source_Package.zip",
+    "drive_id": "1B6XzVbGK3vbu34lnsAG4Vd4xO5lei2pD",
+    "sha256": "4f3327871eb2fadcf050e788b480551985f7171a9e7fb5bb7444492aab5ddd2d",
+    "size_bytes": 90056531,
+    "standalone_images": 29,
+    "composite_sheets": 4
+  },
+  "inventory": {
+    "drive_id": "1lk13oUas9nQWr9fff8eSkM7hd2BWQvuS",
+    "sha256": "362042064e9a822cc6ab9058d1f903bfff125cd532b2f8a3b3979460abb8fd6b"
+  },
+  "audio": {
+    "drive_id": "1yPzeMa17XLU6ELloNqCHa357UwaEN2nW",
+    "sha256": "362a8268be675fca786a1a17227246c773694e143a8eba0b191c68c48f6f05dc",
+    "size_bytes": 5703006,
+    "duration_seconds": 280.724892,
+    "sample_rate": 48000,
+    "channels": 2
+  },
+  "lyrics": {
+    "drive_id": "1nG5sR78vZu8QGZ8ASghXlGyJywAKuzsE",
+    "sha256": "902f68b4b71a5105306c8ae403e1422a72a6c03e4c2bcb18f3f7f02d1632bcd2"
+  },
+  "public_media_authorized": false,
+  "runner_transport": "blocked: missing GODRENDER_DRIVE_SA_JSON; do not publish private source as workaround"
+}

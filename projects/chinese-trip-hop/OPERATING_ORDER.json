@@ -1,9 +1,59 @@
 {
-  "project_id": "chinese-trip-hop",
-  "production_mode": "music_video",
-  "optional_specialists": [
-    "flux-cpu"
-  ],
-  "creative_status": "director_workprint_pending",
-  "original_audio_preserved": true
+  "schema": "godrender.operating-order.v1",
+  "mission": "Produce the full Cantonese Chinese Trip-hop music video, Remember This Song, from the original soundtrack and current-project ChatGPT artwork.",
+  "direction_authority": "user_directed",
+  "production_mode": "cinematic",
+  "canon_lock": {
+    "locked": false,
+    "picture_language": "Candidate direction: winter mountain railway, recurring solitary traveler, quiet blue/amber cinematography, transition toward dawn; not a locked approved edit.",
+    "items": []
+  },
+  "accepted_baseline": {
+    "status": "none",
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null
+  },
+  "accepted_source_library": {
+    "status": "none",
+    "role": null,
+    "file_or_locator": null,
+    "sha256": null,
+    "user_acceptance_statement": null,
+    "content_reuse_authorized": false,
+    "timeline_locked": false
+  },
+  "refinement_scope": {
+    "active": false,
+    "goal": null,
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "restart_authorized": false
+  },
+  "recut_scope": {
+    "active": false,
+    "named_defects": [],
+    "allowed_changes": [],
+    "forbidden_changes": [],
+    "source_replacement_authorized": false
+  },
+  "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics.",
+  "exact_next_action": "Obtain current-main native bootstrap PASS and private source transport, then ingest original source package, run fresh music analysis, choose representative moving shot and inspect its actual proof before full assembly.",
+  "updated_at_utc": "2026-12-16T07:06:00Z",
+  "director_supervision": {
+    "required": true,
+    "reviewer_role": "sandbox_director",
+    "checkpoint_file": "DIRECTOR_CHECKPOINTS.json",
+    "execution_ledger_file": "PRODUCTION_EXECUTION_LEDGER.json",
+    "checkpoints": [
+      "media_selection",
+      "representative_proof",
+      "rough_cut",
+      "fx_pass",
+      "final_review"
+    ],
+    "runner_may_choose_art_direction": false,
+    "technical_pass_is_creative_pass": false
+  },
+  "optional_specialists": []
 }
