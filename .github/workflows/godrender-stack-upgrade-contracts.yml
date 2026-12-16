@@ -200,3 +200,175 @@ jobs:
           path: ${{ runner.temp }}/unified-fixture/final/
           if-no-files-found: error
           retention-days: 3
+
+  repeat-stage:
+    if: github.ref == 'refs/heads/integration/unified-render-stack'
+    needs: contracts-only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Stage one immutable mixed-media test bundle
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          root="$RUNNER_TEMP/repeat-input"
+          python render/godrender_runtime.py fixture --root "$root" --manifest "$root/manifest.json"
+          cp general/reusable/fx_v2/proofs/FX2_PROOF02_LIVING_SCENE_CANONICAL.mp4 "$root/source-proof.mp4"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from render.godrender_runtime import sha256,manifest_load,plan
+          root=Path(os.environ["RUNNER_TEMP"])/"repeat-input"
+          p=root/"manifest.json"
+          d=json.loads(p.read_text())
+          s=d["shots"][1]
+          s.pop("image")
+          s.update(mode="video_fx",video={"path":"source-proof.mp4","sha256":sha256(root/"source-proof.mp4")},preserve_video_timing=True,start_frame=48)
+          p.write_text(json.dumps(d,indent=2)+"\n")
+          plan(manifest_load(p,root),root/"shard_plan.json")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repeat-input
+          path: ${{ runner.temp }}/repeat-input/
+          if-no-files-found: error
+          retention-days: 3
+
+  repeat-render:
+    needs: repeat-stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        repeat: [1, 2, 3]
+        shot: [s01, s02]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: repeat-input
+          path: ${{ runner.temp }}/repeat-input
+      - name: Install pinned rendering dependencies
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Render actual shot on independent hosted worker
+        run: |
+          root="$RUNNER_TEMP/repeat-input"
+          out="$RUNNER_TEMP/repeat-shot"
+          mkdir -p "$out"
+          /usr/bin/time -f '%e' -o "$out/render_seconds.txt" python render/godrender_runtime.py shot --manifest "$root/manifest.json" --input-root "$root" --shot-id "${{ matrix.shot }}" --out "$out"
+          ffmpeg -v error -xerror -i "$out/${{ matrix.shot }}.mp4" -f null -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repeat-${{ matrix.repeat }}-shot-${{ matrix.shot }}
+          path: ${{ runner.temp }}/repeat-shot/
+          if-no-files-found: error
+          retention-days: 3
+
+  repeat-assemble:
+    needs: repeat-render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: repeat-input
+          path: ${{ runner.temp }}/repeat-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: repeat-${{ matrix.repeat }}-shot-s01
+          path: ${{ runner.temp }}/repeat-shards/s01
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: repeat-${{ matrix.repeat }}-shot-s02
+          path: ${{ runner.temp }}/repeat-shards/s02
+      - name: Install mux and decode dependencies
+        run: |
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Verify exact shard lineage, assemble and decode the film
+        run: |
+          root="$RUNNER_TEMP/repeat-input"
+          out="$RUNNER_TEMP/repeat-film"
+          mkdir -p "$out"
+          /usr/bin/time -f '%e' -o "$out/assembly_seconds.txt" python render/godrender_runtime.py assemble --manifest "$root/manifest.json" --input-root "$root" --shards "$RUNNER_TEMP/repeat-shards" --out "$out"
+          ffmpeg -v error -xerror -i "$out/godrender_review.mp4" -f null -
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$out/godrender_review.mp4" > "$out/ffprobe.json"
+          ffmpeg -v error -i "$out/godrender_review.mp4" -map 0:v:0 -c:v rawvideo -threads 1 -f hash -hash sha256 "$out/picture.sha256"
+          ffmpeg -v error -i "$out/godrender_review.mp4" -map 0:a:0 -c:a pcm_s16le -f hash -hash sha256 "$out/audio.sha256"
+          cp "$RUNNER_TEMP/repeat-shards/s01/render_seconds.txt" "$out/s01_seconds.txt"
+          cp "$RUNNER_TEMP/repeat-shards/s02/render_seconds.txt" "$out/s02_seconds.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: repeat-film-${{ matrix.repeat }}
+          path: ${{ runner.temp }}/repeat-film/
+          if-no-files-found: error
+          retention-days: 3
+
+  repeat-compare:
+    needs: repeat-assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: repeat-film-*
+          path: ${{ runner.temp }}/repeat-results
+          merge-multiple: false
+      - name: Compare decoded frames, audio, timing and production receipts
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"repeat-results"
+          rows=[]
+          for i in (1,2,3):
+              folder=root/f"repeat-film-{i}"
+              receipt=json.loads((folder/"render_receipt.json").read_text())
+              probe=json.loads((folder/"ffprobe.json").read_text())
+              video=next(s for s in probe["streams"] if s["codec_type"]=="video")
+              audio=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+              assert receipt["fixture"] and not receipt["production_complete"] and not receipt["human_visual_approval"]
+              assert len(receipt["shards"])==2 and receipt["frames_expected"]==96 and int(video["nb_read_frames"])==96
+              assert (video["width"],video["height"],video["r_frame_rate"])==(640,360,"24/1")
+              assert abs(float(probe["format"]["duration"])-4.0)<0.15 and int(audio["nb_read_frames"])>0
+              assert all(s["manifest_sha256"]==receipt["manifest_sha256"] and s["source_main_sha"]==receipt["source_commit"] for s in receipt["shards"])
+              assert all(s["nonidentical_frames"]>0 for s in receipt["shards"])
+              assert hashlib.sha256((folder/"godrender_review.mp4").read_bytes()).hexdigest()==receipt["sha256"]
+              rows.append({"repeat":i,"manifest":receipt["manifest_sha256"],"commit":receipt["source_commit"],"mp4":receipt["sha256"],"picture":(folder/"picture.sha256").read_text().strip(),"audio":(folder/"audio.sha256").read_text().strip(),"render_seconds":[float((folder/f"s0{j}_seconds.txt").read_text()) for j in (1,2)],"assembly_seconds":float((folder/"assembly_seconds.txt").read_text())})
+          same={key:len({r[key] for r in rows})==1 for key in ("manifest","commit","mp4","picture","audio")}
+          report={"runs":rows,"equality":same,"qualified":all(same[k] for k in ("manifest","commit","picture","audio"))}
+          Path("repeat_report.json").write_text(json.dumps(report,indent=2)+"\n")
+          print(json.dumps(report,indent=2))
+          assert report["qualified"],"decoded media differs across independent runs"
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: repeat-qualification-report
+          path: repeat_report.json
+          if-no-files-found: warn
+          retention-days: 7
