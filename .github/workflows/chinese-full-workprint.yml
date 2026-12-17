@@ -1,0 +1,129 @@
+name: Chinese Trip-hop — full native workprint
+on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths: ['.github/workflows/chinese-full-workprint.yml','projects/chinese-trip-hop/full_workprint.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: chinese-full-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref_name == 'song/chinese-trip-hop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: chinese-trip-hop-native-source-evidence
+          run-id: 49979473138
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/evidence
+      - name: Verify pinned integration authority and prepare complete beat-led workprint
+        env:
+          GODRENDER_CORE_REF: integration/unified-render-stack
+          GODRENDER_AUTHORITY_REF: integration/unified-render-stack
+          GODRENDER_VALIDATION_MODE: '1'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/integration/unified-render-stack:refs/remotes/origin/integration/unified-render-stack
+          test "$(git rev-parse origin/integration/unified-render-stack)" = "514ae9945498abca7c295a589694444abda76939"
+          git branch -f integration/unified-render-stack "514ae9945498abca7c295a589694444abda76939"
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python godrender_boot.py --offline
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/chinese-trip-hop
+          python -c 'import json; assert json.load(open(".godrender/session.json"))["os_main_commit"]=="514ae9945498abca7c295a589694444abda76939"'
+          git worktree add --detach "$RUNNER_TEMP/unified-engine" "514ae9945498abca7c295a589694444abda76939"
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 pillow
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          python projects/chinese-trip-hop/full_workprint.py plan --engine "$RUNNER_TEMP/unified-engine" --source "$RUNNER_TEMP/restored" --evidence "$RUNNER_TEMP/evidence/source-evidence" --out "$RUNNER_TEMP/input"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chinese-full-workprint-input
+          path: ${{ runner.temp }}/input/
+          retention-days: 2
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        worker: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '514ae9945498abca7c295a589694444abda76939'
+          path: unified-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: chinese-full-workprint-input
+          path: ${{ runner.temp }}/input
+      - name: Render native FX and selected decoded GIF layers
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 pillow
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python projects/chinese-trip-hop/full_workprint.py batch --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/input" --worker ${{ matrix.worker }} --out "$RUNNER_TEMP/shards"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chinese-full-shards-${{ matrix.worker }}
+          path: ${{ runner.temp }}/shards/
+          retention-days: 2
+          if-no-files-found: error
+  assemble:
+    needs: [plan,render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '514ae9945498abca7c295a589694444abda76939'
+          path: unified-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: chinese-full-workprint-input
+          path: ${{ runner.temp }}/input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: chinese-full-shards-*
+          path: ${{ runner.temp }}/shards
+      - name: Verify native shards and GIF lineage, execute native transitions and mux original audio
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 pillow
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python projects/chinese-trip-hop/full_workprint.py finish --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/input" --shards "$RUNNER_TEMP/shards" --out "$RUNNER_TEMP/final"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Remember-This-Song-full-workprint-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          retention-days: 14
+          if-no-files-found: error
