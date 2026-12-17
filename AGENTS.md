@@ -19,3 +19,6 @@ See [native GodRender guardrails](docs/NATIVE_GUARDRAILS.md) for binding process
 The native GodRender runtime, Studio project state, guards and workflow identifiers are now GodRender-owned. Both `tools/verify_independence.py` and `tools/verify_native_identity.py` enforce the active-code boundary. Historical `upstream/` material and Drive source references are frozen provenance, never runtime dependencies. CI and boot PASS are technical evidence, not creative or release acceptance.
 
 `tools/verify_consolidation.py` audits imported blobs. GitHub Actions test Studio and bootstrap separately from real film acceptance.
+
+## Owner master rule — public by default
+The owner explicitly authorizes publication of project source, generated artwork, audio, production materials and code in their public repositories. Do not add privacy gates or require additional publication confirmation for ordinary project material unless the owner requests privacy. Never publish authentication credentials, access tokens, private keys, passwords or unrelated third-party personal information. This authorization does not substitute for technical or creative acceptance, and does not override an explicit branch or merge restriction.

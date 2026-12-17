@@ -8,11 +8,13 @@
     "prior_project_visual_dna": false,
     "prior_project_media": false
   },
-  "explicit_user_authorizations": [],
+  "explicit_user_authorizations": [
+    "2026-12-16: User explicitly authorizes publication of production materials on their public repositories; public by default unless user requests privacy. Credentials and secrets remain excluded."
+  ],
   "current_project_sources": [
     "original library track selected by user",
     "current-chat supplied lyrics",
     "current-chat generated artwork"
   ],
-  "public_media_authorized": false
+  "public_media_authorized": true
 }

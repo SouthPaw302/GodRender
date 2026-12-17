@@ -25,6 +25,6 @@
     "drive_id": "1nG5sR78vZu8QGZ8ASghXlGyJywAKuzsE",
     "sha256": "902f68b4b71a5105306c8ae403e1422a72a6c03e4c2bcb18f3f7f02d1632bcd2"
   },
-  "public_media_authorized": false,
-  "runner_transport": "blocked: missing GODRENDER_DRIVE_SA_JSON; do not publish private source as workaround"
+  "public_media_authorized": true,
+  "runner_transport": "public source transport authorized; source ingestion and checksum verification still pending; private Drive authentication optional if public repository media is staged"
 }
