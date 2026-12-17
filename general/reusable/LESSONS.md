@@ -29,3 +29,8 @@
 - Lock a user-approved full edit; when accepted **with caveats**, preserve that baseline and repair only named exceptions. Source provenance, actual export hash and human viewing scope must stay explicit. `full decode`, `contact sheet`, `sampled QC`, `Director recommendation`, `user artistic acceptance`, and `authenticated release` are different states.
 - A multipart durable master is a transport mechanism, not a clickable current-version review link. Publish a separate playable current-candidate review copy, verify the revision, and preserve reassembly SHA/parts without recompression. A subsequent 4K upscale is a new output with its own QC.
 - The detailed reusable method and regression checks live in `DIRECTOR_SCAN_CANON.md`. The originating production's story, aesthetic, assets and brand are **not** automatically transferable to future songs.
+
+## Chinese Trip-hop R5 (2026-12-17)
+- Protect the accepted edit from engine-coverage-driven changes. FullStack technical pass was a creative regression: doubled structural edges, detached train geometry, 72.8% less rainy-platform movement, re-encoding degradation.
+- Use local smoothstep/luminance joins, preserve hero-side frames and AAC packet digest; verify color and unchanged regions after encode. New experimental methods require independent proof before registry promotion.
+- [Production memory and pinned source inventory](research/chinese-trip-hop-r5/README.md). Original R5 run 50124146912 accepted by owner; FullStack run 50138985842 rejected. SOUL deferred.
