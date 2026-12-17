@@ -1,0 +1,95 @@
+name: Chinese Trip-hop — still GIF and water FX
+on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths: ['.github/workflows/chinese-still-gif-fx.yml','projects/chinese-trip-hop/still_gif_fx.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chinese-still-gif-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  still-gif:
+    if: github.ref_name == 'song/chinese-trip-hop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shot: [G001,G002,G003]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Restore source and pin the previously attested unified engine
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/unified-engine" "514ae9945498abca7c295a589694444abda76939"
+          test "$(git -C "$RUNNER_TEMP/unified-engine" rev-parse HEAD)" = "514ae9945498abca7c295a589694444abda76939"
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 pillow
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Native water and lighting effects plus decoded GIF compositing
+        run: |
+          python projects/chinese-trip-hop/still_gif_fx.py --engine "$RUNNER_TEMP/unified-engine" --source "$RUNNER_TEMP/restored" --shot "${{ matrix.shot }}" --out "$RUNNER_TEMP/still-fx"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: chinese-still-gif-${{ matrix.shot }}
+          path: ${{ runner.temp }}/still-fx/
+          retention-days: 14
+  preview:
+    needs: still-gif
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: chinese-still-gif-G*
+          path: ${{ runner.temp }}/clips
+      - name: Verify and mux GIF proof clips with the original soundtrack
+        run: |
+          set -euo pipefail
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          mkdir -p "$RUNNER_TEMP/final"
+          python - <<'PY'
+          import os,pathlib,json,hashlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"]);out=root/"final"
+          lines=[];receipts=[]
+          for sid in ("G001","G002","G003"):
+              folder=root/"clips"/("chinese-still-gif-"+sid)
+              r=json.loads((folder/"GIF_RECEIPT.json").read_text())
+              p=folder/(sid+"_gif_fx.mp4")
+              assert r["runtime_commit"]=="514ae9945498abca7c295a589694444abda76939" and r["frames"]==96 and r["gif_changed_frames"]>0
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==r["output_sha256"]
+              assert hashlib.sha256((folder/(sid+"_still_fx.gif")).read_bytes()).hexdigest()==r["gif_sha256"]
+              receipts.append(r);lines.append("file '"+str(p)+"'")
+          (out/"concat.txt").write_text("\n".join(lines)+"\n")
+          (out/"GIF_PASS_RECEIPTS.json").write_text(json.dumps(receipts,indent=2))
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i "$RUNNER_TEMP/final/concat.txt" -i "$RUNNER_TEMP/restored/audio/Chinese Trip-hop.mp3" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -t 12 -movflags +faststart "$RUNNER_TEMP/final/chinese_still_gif_fx_preview.mp4"
+          ffmpeg -v error -xerror -i "$RUNNER_TEMP/final/chinese_still_gif_fx_preview.mp4" -f null -
+          ffprobe -v error -count_frames -show_streams -of json "$RUNNER_TEMP/final/chinese_still_gif_fx_preview.mp4" > "$RUNNER_TEMP/final/ffprobe.json"
+          python - <<'PY'
+          import os,pathlib,json
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"final"
+          s=json.loads((p/"ffprobe.json").read_text())["streams"]
+          assert int(next(x for x in s if x["codec_type"]=="video")["nb_read_frames"])==288
+          assert any(x["codec_type"]=="audio" for x in s)
+          print("STILL GIF FX PREVIEW PASS 288 frames")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chinese-still-gif-fx-preview-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          retention-days: 14
