@@ -1,0 +1,71 @@
+name: Chinese Trip-hop — R4 verified assembly
+on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths:
+      - '.github/workflows/chinese-r4-assemble.yml'
+      - 'projects/chinese-trip-hop/revision4_assemble.py'
+      - 'projects/chinese-trip-hop/r4-native/R4_SELECTION.json'
+      - 'projects/chinese-trip-hop/r4-native/R4_Hero_Staging.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '514ae9945498abca7c295a589694444abda76939'
+          path: unified-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rev3-plan
+          run-id: 50003172249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Remember-This-Song-Revision3-50004322488
+          run-id: 50004322488
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: rev3-world-*
+          run-id: 50004322488
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: r4-native-*
+          run-id: 50011101511
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native
+      - name: Assemble locked R4 timeline with native graphical replacements
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m py_compile projects/chinese-trip-hop/revision4_assemble.py
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          dir=projects/chinese-trip-hop/r4-native
+          extra=()
+          if test -f "$dir/R4_Hero_Staging.zip"; then extra+=(--require-heroes); else echo 'Native R4 preview only: Gemini archive not staged.'; fi
+          python projects/chinese-trip-hop/revision4_assemble.py --engine "$PWD/unified-engine" --plan "$RUNNER_TEMP/plan" --previous "$RUNNER_TEMP/previous" --source "$RUNNER_TEMP/restored" --shards "$RUNNER_TEMP/shards" --native "$RUNNER_TEMP/native" --selection "$dir/R4_SELECTION.json" --hero-manifest "$dir/R4_HERO_STAGING.json" --heroes "$dir/R4_Hero_Staging.zip" --out "$RUNNER_TEMP/final" "${extra[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Remember-This-Song-R4-assembly-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          retention-days: 30
+          if-no-files-found: warn

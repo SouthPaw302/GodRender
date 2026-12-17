@@ -1,0 +1,40 @@
+{
+  "revision": 4,
+  "parent_run": 50004322488,
+  "parent_sha256": "f5a9437b3895fa6d5de0a3259f3fbde437bee639c78f656eae3ecbf75553ea0d",
+  "godot_run": 50011101511,
+  "selected": {
+    "S005": {
+      "sha256": "127f882960b458c271e4a11765b1bdd73216fbe14aafbb889908539a3dbb271f",
+      "artifact": 17096156584,
+      "reason": "restrained window and practical-light treatment; retains original radio composition"
+    },
+    "S007": {
+      "sha256": "4774f3a07f1ee397697debaee09be29c91d26eb95a68fd313cb0beab8b3667b7",
+      "artifact": 17094927965,
+      "reason": "subtle independent window atmosphere"
+    },
+    "S008": {
+      "sha256": "306c7a6fa7ad26b3d84305aa6b5175be77e5637f7f7cda762cdc330d83f26bcb",
+      "artifact": 17095453629,
+      "reason": "warmer practical lighting and subtle reflections"
+    },
+    "S033": {
+      "sha256": "b5b8a730e2bdea419378f81be5db6acc6011c303c675c10e92f8d7df2c6f6a87",
+      "artifact": 17096456076,
+      "reason": "independent train path recedes along track"
+    }
+  },
+  "retained_R3": {
+    "S016": "approach path not sufficiently aligned with track perspective",
+    "S034": "duplicated solar highlight from moving sky texture"
+  },
+  "review_basis": "hash-verified actual rendered shot packages and sampled R3/Godot comparisons at start, middle, end; not full-speed creative approval",
+  "hero_archive": {
+    "path": "projects/chinese-trip-hop/r4-native/R4_Hero_Staging.zip",
+    "sha256": "721c6c51b2372842d1edf61e30d43ee80ae8273faf216020cfc32ce461e51260",
+    "size_bytes": 17387310
+  },
+  "creative_approval": false,
+  "merge_authorized": false
+}
