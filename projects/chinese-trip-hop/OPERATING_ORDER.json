@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Recover R3 completed shots and render missing shots, then full-film QC. No merge.",
+  "exact_next_action": "R4 native Godot candidate workflow, compare actual output against R3, stage Gemini originals before assembly; no merge.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -113,5 +113,37 @@
     "qualification": "Pending actual R3 visual review and QC; no merger.",
     "failed_run": 50003172249,
     "recovery": "Separate GIF-local coordinate grid from full-frame grid; reuse prior plan and all completed verified shot receipts from the failed run; render only missing shots."
+  },
+  "revision4": {
+    "status": "native_candidates_requested",
+    "parent_run": 50004322488,
+    "hero_inputs": {
+      "revision": 4,
+      "parent_run": 50004322488,
+      "media_transport": "pending; exact silent prepared clips in local staging, do not silently substitute",
+      "shots": [
+        {
+          "shot": "S018",
+          "asset": "art-18",
+          "file": "S018_Train_silent.mp4",
+          "sha256": "bbb460d017aacfa13d24a35949bed7e552fa6ced0f5b2aed32c6caf59dd05471",
+          "start_frame": 2376,
+          "frames": 208,
+          "fps": 24
+        },
+        {
+          "shot": "S032",
+          "asset": "art-17",
+          "file": "S032_Walking_Woman_silent.mp4",
+          "sha256": "c7904d63c108ba5a9df623e3d3ce1b693dd1706a0de9edfcdde70d9114cc5e0f",
+          "start_frame": 4805,
+          "frames": 174,
+          "fps": 24
+        }
+      ],
+      "status": "local_preparation_complete_not_staged"
+    },
+    "scope": "Six Godot native graphical candidates; preserve R3 and 13 recurring GIF placements. No new inference. Full film pending review and exact Gemini media staging.",
+    "creative_approval": false
   }
 }
