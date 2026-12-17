@@ -1,0 +1,237 @@
+{
+  "schema": "godrender.production-memory.v1",
+  "project": "Remember This Song / Chinese Trip-hop",
+  "date": "2026-12-17",
+  "source_branch": "song/chinese-trip-hop",
+  "source_commit": "002a4ee9dee23a025fbb48d0a5e329bc530b7be5",
+  "engine_commit": "514ae9945498abca7c295a589694444abda76939",
+  "engine_merge_commit": "d7ffb06507aa0a6792f007d8b7c58b5cf7b907fd",
+  "owner_acceptance": "Merge to main R5 is fair I guess. Pass on new FX and anything you created to bring second brain",
+  "accepted": {
+    "edition": "Original R5 transition polish",
+    "run": 50124146912,
+    "artifact": 17149930519,
+    "video_sha256": "63b57e9a9ca1da9630f222b167c108b3629e0dde29fd4b1011e44e63a49ae890",
+    "frames": 6145,
+    "fps": 24,
+    "resolution": [
+      1280,
+      720
+    ],
+    "shots": 42,
+    "return_gifs": 13,
+    "gemini": [
+      "S018",
+      "S032"
+    ],
+    "godot": [
+      "S005",
+      "S007",
+      "S008",
+      "S033"
+    ],
+    "audio_aac_sha256": "85cafbf2b0470f89f817fc01676987b8a765f46a259e3df69aca8d6752755c9c",
+    "black_freeze_events": [],
+    "lyric_alignment": "9/44 candidate only",
+    "locator": "https://github.com/SouthPaw302/GodRender/actions/runs/50124146912/artifacts/17149930519",
+    "retention": "Actions artifact subject to expiry; durable MP4 backup not verified"
+  },
+  "rejected": {
+    "edition": "R5 FullStack",
+    "run": 50138985842,
+    "artifact": 17156165507,
+    "sha256": "745d3c31864557a1bc83adba3828d7169fd8a9e1a2c1efe5c381a0a36712afc8",
+    "reason": "S001 doubled structural edges; S016 train carriage separation; S027 movement reduction 72.8%; whole-film re-encode degradation."
+  },
+  "research": {
+    "run": 50127341250,
+    "jobs": 10,
+    "candidates": 28,
+    "initial_technical_passes": 27,
+    "repair_run": 50138985842,
+    "repair": "S030, passed, not consumed",
+    "promotion": "Research only; no new registered FX approved. R5 transitions branch-proven; re-prove neutral package before registering."
+  },
+  "inventory": [
+    {
+      "path": ".github/workflows/chinese-assembly-recovery.yml",
+      "blob_sha": "f9aec271bd943f402c50ac5f2637f87ddd2aa526",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-assembly-recovery.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-full-workprint.yml",
+      "blob_sha": "cb3c0d5d8507ab9b86523b1a9506dcf018a4dc33",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-full-workprint.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-r4-assemble.yml",
+      "blob_sha": "b4fbbe25f7ec16339556abc70f204e00a5f80a0d",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-r4-assemble.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-r4-native.yml",
+      "blob_sha": "7ddd51c4a959d5bb05be1c1fcae4d9877e297449",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-r4-native.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-r5-fullstack-finish.yml",
+      "blob_sha": "911d9a597a61796b2f2a482905979dfd3c1b8133",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-r5-fullstack-finish.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-r5-fullstack.yml",
+      "blob_sha": "9e7dc2dc8e51eb55632a68a5c641f550441499ac",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-r5-fullstack.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-r5-polish.yml",
+      "blob_sha": "e98b582a1010ceb4b6ad4877575c72c2756b2c35",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-r5-polish.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-rev2-depth.yml",
+      "blob_sha": "1133f1bf39277ee378b9d4bf02d4ea3365f19c04",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-rev2-depth.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-rev2-passes2-5.yml",
+      "blob_sha": "3768a86fc92f501a5b91deea2f3931ff7ffd115b",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-rev2-passes2-5.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-rev2-passes6-8.yml",
+      "blob_sha": "ba38319def06aac633c03df2f7bd4c18a4f43016",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-rev2-passes6-8.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-rev2-qc-repair.yml",
+      "blob_sha": "5619c557a60597a211f2e2c54d764277fefea43f",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-rev2-qc-repair.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-rev3-living-world.yml",
+      "blob_sha": "e5efbebf417838419b8ea6019c2c4a838b795feb",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-rev3-living-world.yml"
+    },
+    {
+      "path": ".github/workflows/chinese-still-gif-fx.yml",
+      "blob_sha": "9c027a718a3edc10ed1f071968b6b77b2e13819d",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/.github/workflows/chinese-still-gif-fx.yml"
+    },
+    {
+      "path": "projects/chinese-trip-hop/OPERATING_ORDER.json",
+      "blob_sha": "dd34cb64fd177638b59fdbf569bbd2e436f2d27e",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/OPERATING_ORDER.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/R5_FULLSTACK_SELECTION.json",
+      "blob_sha": "dfecb313a0aeb4706296815bf88725fec61eacd9",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/R5_FULLSTACK_SELECTION.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/R5_POLISH_PLAN.json",
+      "blob_sha": "4432b4ba64d904d9a3f53306af99d9aa37960995",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/R5_POLISH_PLAN.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/R4_HERO_STAGING.json",
+      "blob_sha": "72a2203b7cde77aed5bb94e0149d6fd80b296763",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/R4_HERO_STAGING.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/R4_SELECTION.json",
+      "blob_sha": "89bf4d836c94bcee65f4dae962108d2ffc1b2a33",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/R4_SELECTION.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/STACK_AND_PRODUCTION_ORDER.md",
+      "blob_sha": "aeedf7f91540908db24c2781362fb79ef211610a",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/STACK_AND_PRODUCTION_ORDER.md"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/render_candidate.py",
+      "blob_sha": "02234bbf2606d7dd6e212e1daea19db974ff93b4",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/render_candidate.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/world.gd",
+      "blob_sha": "6ea34d92a65da4bfb5d168bf3e7c885d66297247",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/world.gd"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r4-native/world.tscn",
+      "blob_sha": "5d02cfed2cab24d50218d1fdd836af9adcf31550",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r4-native/world.tscn"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r5-fullstack/DIRECTION.json",
+      "blob_sha": "6dbe26ece4afac2a664552aba62c5c7ed77c230f",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r5-fullstack/DIRECTION.json"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r5-fullstack/run_pass.py",
+      "blob_sha": "02b8c66bb69c592c558a8919d45563088b1d66ba",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r5-fullstack/run_pass.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r5-fullstack/world.gd",
+      "blob_sha": "0f53ec7f353fb9def4937ca2786cb1088bbc88a7",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r5-fullstack/world.gd"
+    },
+    {
+      "path": "projects/chinese-trip-hop/r5-fullstack/world.tscn",
+      "blob_sha": "f977977ee717bbd8204fc0d9643fd2aed0f64787",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/r5-fullstack/world.tscn"
+    },
+    {
+      "path": "projects/chinese-trip-hop/restore_source.py",
+      "blob_sha": "e8699c2d981229e9670b3604745c06f48a5c8e78",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/restore_source.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision2_depth.py",
+      "blob_sha": "ace387df391603599ca3e75347502af9cb1af20e",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision2_depth.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision2_finish.py",
+      "blob_sha": "590c2afcdd4c3fcf6c3f996faa52be7cfd1e61e1",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision2_finish.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision2_passes.py",
+      "blob_sha": "1071b2e32701645a0fb16f2098accf86df5c4405",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision2_passes.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision2_qc_repair.py",
+      "blob_sha": "5a67e04799eae53dad6e55d7528aad7f2daaabe4",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision2_qc_repair.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision2_wan.py",
+      "blob_sha": "b91cf5599cfa9430c762a408b17a602a71d15798",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision2_wan.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision3_living_world.py",
+      "blob_sha": "af8349d6e97872e66d6e30e1b791bc531659590a",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision3_living_world.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision4_assemble.py",
+      "blob_sha": "c4a2fba59e9d40cbb435e243437fe5054e5052c8",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision4_assemble.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision5_fullstack_finish.py",
+      "blob_sha": "6e798f9de4361e2d1e2abc3d6cd48c0636e034ba",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision5_fullstack_finish.py"
+    },
+    {
+      "path": "projects/chinese-trip-hop/revision5_polish.py",
+      "blob_sha": "173dc4fd12b2391fb843a89d412d68cb88071176",
+      "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision5_polish.py"
+    }
+  ]
+}
