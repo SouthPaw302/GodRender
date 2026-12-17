@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Run R3 Living World animation, compare R2 foundation with actual internal-motion evidence and full film; no merge.",
+  "exact_next_action": "Recover R3 completed shots and render missing shots, then full-film QC. No merge.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -99,7 +99,7 @@
     "qc_repair": "Forced Cantonese ASR, targeted freeze and nearby lyric-cut repair; preserve 42 placements and 13 return GIFs; reuse hash-verified unmodified shots."
   },
   "revision3": {
-    "status": "execution_requested",
+    "status": "targeted_recovery_requested",
     "foundation": {
       "run": 49999935151,
       "artifact": 17090274644,
@@ -110,6 +110,8 @@
     "blocked_specialist": "LTX checkpoint usage acceptance not recorded; 15 GiB minimum measured RAM. No LTX inference claimed.",
     "wan": "Rejected and excluded.",
     "lyric_alignment": "9/44 prior candidate matches; no fabricated timings.",
-    "qualification": "Pending actual R3 visual review and QC; no merger."
+    "qualification": "Pending actual R3 visual review and QC; no merger.",
+    "failed_run": 50003172249,
+    "recovery": "Separate GIF-local coordinate grid from full-frame grid; reuse prior plan and all completed verified shot receipts from the failed run; render only missing shots."
   }
 }

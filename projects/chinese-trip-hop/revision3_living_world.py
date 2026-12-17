@@ -88,10 +88,24 @@ def camera(a):
             old=a.prior_shard/sid;r=load(old/"CAMERA_DIRECTION_RECEIPT.json")
             assert r==old_receipts[sid] and r["run_id"]==49997111307 and sha(old/(sid+".mp4"))==r["video_sha256"] and r["frames"]==N and r["start_frame"]==shot["start"]
             shutil.copytree(old,f);print("REUSED VERIFIED SHOT",sid,flush=True);continue
-        f.mkdir()
         row=by[aid];p=a.source/row["path"];assert sha(p)==row["sha256"]
         df=a.depth/aid;dr=load(df/"receipt.json");dh=sha(df/"depth.png");assert dh==dr["outputs"]["depth.png"] and dr["source_sha256"]==row["sha256"] and dr["run_id"]==49987242147
         mf=a.masks/aid;mr=load(mf/"SEGMENTATION_PASS_RECEIPT.json");mh=sha(mf/"SEGMENTATION_PASS_RECEIPT.json");assert mr["source_sha256"]==row["sha256"] and mr["depth_sha256"]==dh and mr["run_id"]==49992675459
+        # Recover only complete, independently verified shot outputs from the failed run.
+        previous=a.prior_shard/sid
+        if (previous/"CAMERA_DIRECTION_RECEIPT.json").is_file():
+            r=load(previous/"CAMERA_DIRECTION_RECEIPT.json")
+            assert r["run_id"]==50003172249 and r["revision"]==3 and r["engine_commit"]==PIN
+            assert (r["shot"],r["asset_id"],r["source_sha256"],r["depth_sha256"],r["mask_receipt_sha256"],r["frames"],r["start_frame"])==(sid,aid,row["sha256"],dh,mh,N,shot["start"])
+            assert r["parent_video_sha256"]==old_receipts[sid]["video_sha256"]
+            clip=previous/(sid+".mp4")
+            assert sha(clip)==r["video_sha256"] and int(probe(clip)["streams"][0]["nb_read_frames"])==N
+            assert sha(previous/"PRE_CAMERA_PROOF.jpg")==r["internal_motion"]["pre_camera_proof_sha256"]
+            assert sha(previous/"LIVING_WORLD_FX_LEDGER.json")==r["internal_motion"]["native_fx_ledger_sha256"]
+            if shot["return_fx"]:
+                g=r["return_gif"];assert g["changed_frames"]>0 and sha(previous/"return-motion.gif")==g["sha256"] and sha(previous/"RETURN_GIF_LEDGER.json")==g["ledger_sha256"]
+            shutil.copytree(previous,f);print("REV3 RECOVERED COMPLETE SHOT",sid,flush=True);continue
+        f.mkdir()
         original=cv2.imread(str(p));depth=cv2.imread(str(df/"depth.png"),-1)
         def crop(im):
             if n==19:
@@ -147,6 +161,7 @@ def camera(a):
         energies=[]
         pre_motion=[];last_pre=[None];proof=[]
         def move_world(k,ease,ctx):
+            assert xx.shape==yy.shape==(SH,SW),"Full-frame motion coordinate grid corrupted"
             t=k/FPS;duration=N/FPS;frac=k/max(1,N-1);im=base.copy()
             if np.any(sky_alpha>.02):
                 sx=3+16*frac+2*math.sin(t*.55+phase);sy=1.2*math.sin(t*.4+phase)
@@ -220,7 +235,7 @@ def camera(a):
                 # An explicitly authored rectangle is a different, recorded candidate boundary.
                 mm=np.ones_like(mm);boundary="authored ROI; SAM candidate absent"
             else:boundary="SAM2 candidate mask"
-            yy,xx=np.mgrid[0:y1-y0,0:x1-x0].astype(np.float32);edge=np.minimum(np.minimum(xx,x1-x0-1-xx),np.minimum(yy,y1-y0-1-yy))
+            gif_yy,gif_xx=np.mgrid[0:y1-y0,0:x1-x0].astype(np.float32);edge=np.minimum(np.minimum(gif_xx,x1-x0-1-gif_xx),np.minimum(gif_yy,y1-y0-1-gif_yy))
             ga=(cv2.GaussianBlur(mm,(0,0),2)*np.clip(edge/14,0,1)*(1-protect[y0:y1,x0:x1])*.95)[...,None]
             gifrec={"effect":effect,"boundary":boundary,"roi":roi,"sha256":sha(gp),"unique_frames":unique,"decoded_frames":len(gif),"ledger_sha256":sha(f/"RETURN_GIF_LEDGER.json")}
         camera_name=shot["camera"]
@@ -268,7 +283,7 @@ def finish(a):
     old_receipts={r["shot"]:r for r in load(a.edit/"PARENT_CAMERA_RECEIPTS.json")["receipts"]}
     for s in plan["shots"]:
         sid=s["id"];f=a.shards/f"rev3-world-{s['worker']}"/sid;r=load(f/"CAMERA_DIRECTION_RECEIPT.json");p=f/(sid+".mp4")
-        assert r["shot"]==sid and r["frames"]==s["frames"] and r["start_frame"]==s["start"] and r["engine_commit"]==PIN and r["run_id"]==(int(os.environ["GITHUB_RUN_ID"]) if s["repair"] else 49997111307) and sha(p)==r["video_sha256"]
+        assert r["shot"]==sid and r["frames"]==s["frames"] and r["start_frame"]==s["start"] and r["engine_commit"]==PIN and r["run_id"] in (50003172249,int(os.environ["GITHUB_RUN_ID"])) and sha(p)==r["video_sha256"]
         assert r["revision"]==3 and r["parent_video_sha256"]==old_receipts[sid]["video_sha256"]
         assert sha(f/"PRE_CAMERA_PROOF.jpg")==r["internal_motion"]["pre_camera_proof_sha256"] and sha(f/"LIVING_WORLD_FX_LEDGER.json")==r["internal_motion"]["native_fx_ledger_sha256"]
         if s["return_fx"]:
@@ -295,7 +310,7 @@ def finish(a):
     pv=a.previous/"Remember_This_Song_Revision2_QC2_720p.mp4";assert sha(pv)=="5b99a189f3e1d4d4717c0e5a0d3264c5ae6a4ba61d0be1ec32973d5860125c13"
     vprev=analyze(pv,5,.992,3,a.out/"REV2_BASELINE_VARIETY.jpg");dump(a.out/"REV3_VARIETY_COMPARISON.json",compare_reports(vprev,va))
     qc={"status":"TECHNICAL_PASS_VISUAL_REVIEW_PENDING" if not events and corr>.99 else "REVIEW_REQUIRED","video_sha256":sha(final),"frames":total,"duration":total/FPS,"audio_sha256":sha(audio),"audio_video_delta_ms":abs(float(v["duration"])-float(au["duration"]))*1000,"audio_waveform_correlation":corr,"black_freeze_events":events,"decoded_ok":True,"shot_count":42,"unique_source_assets":29,"return_gif_count":sum(r["return_gif"] is not None for r in receipts),"transitions":trans,"asr_matched_lines":plan["asr_matched_lines"],"lyric_lines":plan["total_lyric_lines"],"lyric_status":"candidate alignment only; human review pending","mask_artifact_review":"pending","wan_consumed":False,"creative_approval":False,"production_complete":False}
-    qc.update(revision=3,parent_run=49999935151,prior_freeze_warnings=0,internal_motion_shots=sum(r["internal_motion"]["max_adjacent_pixel_delta"]>.001 for r in receipts),subject_motion_shots=sum(r["internal_motion"]["layers"]["subject"]>0 for r in receipts),train_motion_shots=sum(r["internal_motion"]["layers"]["train"]>0 for r in receipts),eye_compression_candidate_shots=sum(r["internal_motion"]["layers"]["eye_compression_candidate"]>0 for r in receipts),freeze_warnings=sum("freeze_start:" in e for e in events),repaired_shots=plan["repair_shots"],reused_shots=42-len(plan["repair_shots"]),prior_lyric_matches=plan["previous_asr_matched_lines"],forced_language=plan["forced_language"],original_image_order_preserved=True,qualified_for_merge=False)
+    qc.update(revision=3,parent_run=49999935151,prior_freeze_warnings=0,internal_motion_shots=sum(r["internal_motion"]["max_adjacent_pixel_delta"]>.001 for r in receipts),subject_motion_shots=sum(r["internal_motion"]["layers"]["subject"]>0 for r in receipts),train_motion_shots=sum(r["internal_motion"]["layers"]["train"]>0 for r in receipts),eye_compression_candidate_shots=sum(r["internal_motion"]["layers"]["eye_compression_candidate"]>0 for r in receipts),freeze_warnings=sum("freeze_start:" in e for e in events),repaired_shots=[r["shot"] for r in receipts if r["run_id"]==int(os.environ["GITHUB_RUN_ID"])],reused_shots=sum(r["run_id"]==50003172249 for r in receipts),prior_lyric_matches=plan["previous_asr_matched_lines"],forced_language=plan["forced_language"],original_image_order_preserved=True,qualified_for_merge=False)
     shutil.copy2(a.edit/"LYRIC_CANDIDATES_REVIEW_ONLY.srt",a.out)
     dump(a.out/"REVISION3_QC_RECEIPT.json",qc);dump(a.out/"CAMERA_DIRECTION_PASS_RECEIPT.json",{"status":"TECHNICAL_CANDIDATES_VISUAL_REVIEW_PENDING","receipts":receipts});dump(a.out/"ffprobe.json",meta);shutil.copy2(a.edit/"LYRIC_EDIT_PASS_RECEIPT.json",a.out);shutil.copy2(a.edit/"WHISPER_TRANSCRIPT.json",a.out)
     print("REV3 FINAL QC",json.dumps({k:v for k,v in qc.items() if k!="transitions"}),flush=True)

@@ -12,56 +12,7 @@ env:
   HF_HUB_DISABLE_TELEMETRY: '1'
   OMP_NUM_THREADS: '4'
 jobs:
-  edit:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: '514ae9945498abca7c295a589694444abda76939'
-          path: unified-engine
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: Remember-This-Song-recovered-workprint-49983644754
-          run-id: 49983644754
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/baseline
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: Remember-This-Song-Revision2-QC2-49999935151
-          run-id: 49999935151
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/previous
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: chinese-trip-hop-native-source-evidence
-          run-id: 49979473138
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/beats
-      - name: Verify R2 foundation and measured music timing
-        run: |
-          set -euo pipefail
-          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0
-          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
-          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
-          python -m py_compile projects/chinese-trip-hop/revision3_living_world.py
-          python projects/chinese-trip-hop/revision3_living_world.py edit --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/restored" --baseline "$RUNNER_TEMP/baseline" --lyrics projects/chinese-trip-hop/LYRICS.md --order projects/chinese-trip-hop/OPERATING_ORDER.json --previous "$RUNNER_TEMP/previous" --beats "$RUNNER_TEMP/beats" --out "$RUNNER_TEMP/edit"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: rev3-plan
-          path: ${{ runner.temp }}/edit/
-          retention-days: 30
-          if-no-files-found: warn
   camera:
-    needs: edit
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     strategy:
@@ -84,6 +35,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: rev3-plan
+          run-id: 50003172249
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/edit
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -103,13 +56,19 @@ jobs:
           run-id: 49992675459
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/motion
-      - name: Full-duration layered living-world animation and pre-camera proofs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rev3-world-${{ matrix.worker }}
+          run-id: 50003172249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-shard
+      - name: Recover complete shots and render missing shots with isolated GIF coordinate grids
         run: |
           set -euo pipefail
           python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
           python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
-          python projects/chinese-trip-hop/revision3_living_world.py camera --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/restored" --edit "$RUNNER_TEMP/edit" --depth "$RUNNER_TEMP/depth" --masks "$RUNNER_TEMP/masks" --motion "$RUNNER_TEMP/motion" --worker ${{ matrix.worker }} --out "$RUNNER_TEMP/camera"
+          python projects/chinese-trip-hop/revision3_living_world.py camera --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/restored" --edit "$RUNNER_TEMP/edit" --depth "$RUNNER_TEMP/depth" --masks "$RUNNER_TEMP/masks" --motion "$RUNNER_TEMP/motion" --worker ${{ matrix.worker }} --prior-shard "$RUNNER_TEMP/prior-shard" --out "$RUNNER_TEMP/camera"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -118,7 +77,7 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
   assemble-qc:
-    needs: [edit,camera]
+    needs: camera
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -136,6 +95,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: rev3-plan
+          run-id: 50003172249
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/edit
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
