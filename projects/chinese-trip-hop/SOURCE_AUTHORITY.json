@@ -9,12 +9,13 @@
     "prior_project_media": false
   },
   "explicit_user_authorizations": [
-    "2026-12-16: User explicitly authorizes publication of production materials on their public repositories; public by default unless user requests privacy. Credentials and secrets remain excluded."
+    "2026-12-16: Owner authorizes ordinary project materials on public repositories without further privacy approval; credentials and secrets excluded."
   ],
   "current_project_sources": [
     "original library track selected by user",
     "current-chat supplied lyrics",
     "current-chat generated artwork"
   ],
-  "public_media_authorized": true
+  "public_media_authorized": true,
+  "publication_policy": "public_by_default_unless_owner_explicitly_requests_privacy"
 }

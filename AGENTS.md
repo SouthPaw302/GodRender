@@ -12,7 +12,7 @@ See [native GodRender guardrails](docs/NATIVE_GUARDRAILS.md) for binding process
 5. Resolve every FX to exact code, SHA, ROI/masks, parameters, approved gate and real execution route. Report missing support instead of inventing an adapter.
 6. Preserve previously approved original media and image identity; do not import rejected shots or repurpose song-specific masks/camera settings without a new proof.
 7. Test a short moving scene first, then transitions and sections, then complete music-synced movie. Log Git SHA, actual proof/CI URL, decoded media hash, guard results and creative review.
-8. Do not merge unverified changes, publish a master without authorization, overwrite archival sources, or mutate any old video repo. Commit to **GodRender only**.
+8. Do not merge unverified changes, label an unreviewed master as accepted, overwrite archival sources, or mutate any old video repo. Ordinary project media publication is authorized by the owner master rule below. Commit to **GodRender only**.
 
 ## Truthful implementation status
 
