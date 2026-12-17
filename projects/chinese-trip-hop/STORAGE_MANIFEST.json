@@ -1,6 +1,6 @@
 {
   "schema": "godrender.storage-manifest.v1",
-  "status": "public_repository_source_staged_runner_restore_pending",
+  "status": "archive_staged_in_repository_runner_ingestion_pending",
   "source_package": {
     "filename": "Chinese_Trip_Hop_Original_Source_Package.zip",
     "drive_id": "1B6XzVbGK3vbu34lnsAG4Vd4xO5lei2pD",
@@ -27,8 +27,8 @@
     "path": "LYRICS.md"
   },
   "public_media_authorized": true,
-  "runner_transport": "GitHub checkout, no Drive secret required for original media",
-  "runner_staging_status": "all_37_binary_segments_committed_and_hash_verified",
+  "runner_transport": "repository_staging_git_blobs",
+  "runner_staging_status": "all_parts_uploaded_runner_verification_pending",
   "release_assets_verified": false,
   "drive_role": "source archive and backup; no mandatory runner authentication",
   "repository_transport": {
@@ -83,5 +83,10 @@
     "size_bytes": 90056531,
     "sha256": "4f3327871eb2fadcf050e788b480551985f7171a9e7fb5bb7444492aab5ddd2d",
     "local_verification": "all 37 Git blob hashes matched, archive SHA-256 matched, all 34 inventoried media matched"
+  },
+  "repository_staging": {
+    "manifest": "media/STAGING_MANIFEST.json",
+    "parts": 37,
+    "bytes": 90056531
   }
 }

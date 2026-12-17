@@ -1,0 +1,198 @@
+{
+  "schema": "godrender.repository-media-staging.v1",
+  "source_archive": "Chinese_Trip_Hop_Original_Source_Package.zip",
+  "sha256": "4f3327871eb2fadcf050e788b480551985f7171a9e7fb5bb7444492aab5ddd2d",
+  "bytes": 90056531,
+  "parts": [
+    {
+      "path": "media/staging/source-000.bin",
+      "git_blob_sha": "ad39f282f4686fd38fe23e30c95690842b0967b4",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-001.bin",
+      "git_blob_sha": "b1c31cd425b5756eeac3cdb6c6fb62babaa2a25a",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-002.bin",
+      "git_blob_sha": "ef53291f233f8909700c7f50f0fce6d542daf0a3",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-003.bin",
+      "git_blob_sha": "0c8059389e124458a731c89cc40d33e885885a04",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-004.bin",
+      "git_blob_sha": "40509dddbafd684c43dad453d343344c00f93835",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-005.bin",
+      "git_blob_sha": "b0e10ad152eb0413ef14dec1e2bba7e4e7d8bb29",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-006.bin",
+      "git_blob_sha": "8ea2925254e3d0d0b49c29ef56e27a5d7c79608a",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-007.bin",
+      "git_blob_sha": "69d0295c713daa2d48c3748dfa8da9a8a7939938",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-008.bin",
+      "git_blob_sha": "7cd3e74e1f7ceb86c1707faef9725a59674775c2",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-009.bin",
+      "git_blob_sha": "9daff5891e9e18738e81b8e988af3fbe5d4377f6",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-010.bin",
+      "git_blob_sha": "bcd89fc2a2d459708d7bcce0c07620949754df5b",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-011.bin",
+      "git_blob_sha": "66b53befff9f851da38b252c5c5d0066db9c08fe",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-012.bin",
+      "git_blob_sha": "e32d0900437e17c8011b138a2e24de9d089de799",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-013.bin",
+      "git_blob_sha": "77d09cb1174d5271a37fbb52514a1dfa192fcceb",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-014.bin",
+      "git_blob_sha": "2f995304e26b42a28af292e6975d470af4bc7a75",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-015.bin",
+      "git_blob_sha": "07a43589a28a2873b8126428eb4c4c32e37c58ad",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-016.bin",
+      "git_blob_sha": "7f16d4db04d72ef3fa0ed58973c8956bc7f274c0",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-017.bin",
+      "git_blob_sha": "eb2c0b68bb95680135662ec566c6861336cc2527",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-018.bin",
+      "git_blob_sha": "a407fca3e87db7039dc666a890aba214d881abbd",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-019.bin",
+      "git_blob_sha": "6271653ef0f8c36d90dfad0898732c121676e47d",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-020.bin",
+      "git_blob_sha": "78674f6b45f5fa8def9d817b59c32eb74bc15999",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-021.bin",
+      "git_blob_sha": "6fae0a44d852f0071e281cedd33ebfd5ac3293b2",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-022.bin",
+      "git_blob_sha": "1ddf9c874b5c5e35098401bfa19c20eb62751746",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-023.bin",
+      "git_blob_sha": "7554a9d63275f7d06e77fad867256993d4a1e51d",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-024.bin",
+      "git_blob_sha": "7945340ffc9ef5d08d55df69153bfc9870a6277b",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-025.bin",
+      "git_blob_sha": "263d5052f835ab269f673b88d5003056a4f59447",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-026.bin",
+      "git_blob_sha": "ada2064bcb980687402ce5d3bcd67ece8627e7b0",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-027.bin",
+      "git_blob_sha": "0bd002ac507653edec5261d4550a61e8fd530b18",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-028.bin",
+      "git_blob_sha": "0c515561053eb5efb490869e48a3f38cbe3bd424",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-029.bin",
+      "git_blob_sha": "8d4f07e81426b30c884df633dc555bf1ff9e2d47",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-030.bin",
+      "git_blob_sha": "57e2c94adbfd772757532129b2e1c3542603de47",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-031.bin",
+      "git_blob_sha": "6df7a5fe6f298b1d014a27ca12c880f797696fca",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-032.bin",
+      "git_blob_sha": "baced6e112a9e33e19e7823f12267a62f37bed94",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-033.bin",
+      "git_blob_sha": "632c9cff26e5cdf0e51f5fd99560c98eadc66716",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-034.bin",
+      "git_blob_sha": "2c92d64fd7042bd2a861a470f9b74e570314d7a4",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-035.bin",
+      "git_blob_sha": "af7f37f3f5c633e74e2b16867f5d9314900a933b",
+      "bytes": 2500000
+    },
+    {
+      "path": "media/staging/source-036.bin",
+      "git_blob_sha": "f8a434d05c9c28f5e92ad9691d08b6595a9918f3",
+      "bytes": 56531
+    }
+  ],
+  "inventory": {
+    "path": "media/SOURCE_INVENTORY.json",
+    "sha256": "362042064e9a822cc6ab9058d1f903bfff125cd532b2f8a3b3979460abb8fd6b"
+  },
+  "verification": "Git blob upload confirmed; reconstructed archive SHA-256 verification pending"
+}
