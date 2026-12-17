@@ -1,0 +1,86 @@
+{
+  "revision": 5,
+  "scope": "small finishing pass only, requested improved shot transitions",
+  "baseline_run": 50087432719,
+  "baseline_artifact": 17132396287,
+  "baseline_sha256": "9c6a7e978cf93eed48c3b411e28f584533c25e5a0c2fb61b74b6bf72fea6fb02",
+  "engine_commit": "514ae9945498abca7c295a589694444abda76939",
+  "frames": 6145,
+  "fps": 24,
+  "joins": [
+    {
+      "from": "S009",
+      "to": "S010",
+      "before": 16,
+      "after": 8,
+      "restore_before": 16,
+      "style": "window_luminance",
+      "reason": "replace structural morph with gentle warm/cool window match"
+    },
+    {
+      "from": "S017",
+      "to": "S018",
+      "before": 8,
+      "after": 0,
+      "restore_before": 0,
+      "style": "steam_luminance",
+      "reason": "soft train entrance on outgoing shot only"
+    },
+    {
+      "from": "S018",
+      "to": "S019",
+      "before": 0,
+      "after": 8,
+      "restore_before": 0,
+      "style": "steam_luminance",
+      "reason": "quiet exit from moving train, preserve hero source"
+    },
+    {
+      "from": "S031",
+      "to": "S032",
+      "before": 8,
+      "after": 0,
+      "restore_before": 0,
+      "style": "soft_dissolve",
+      "reason": "soft approach to walking hero"
+    },
+    {
+      "from": "S032",
+      "to": "S033",
+      "before": 0,
+      "after": 8,
+      "restore_before": 20,
+      "style": "warm_luminance",
+      "reason": "restore unmodified hero ending, soften next train shot"
+    },
+    {
+      "from": "S034",
+      "to": "S035",
+      "before": 8,
+      "after": 8,
+      "restore_before": 0,
+      "style": "warm_luminance",
+      "reason": "gentle dawn progression"
+    },
+    {
+      "from": "S041",
+      "to": "S042",
+      "before": 8,
+      "after": 10,
+      "restore_before": 0,
+      "style": "warm_luminance",
+      "reason": "quiet closing landscape dissolve"
+    }
+  ],
+  "locks": [
+    "42 shot placements",
+    "6145 frames",
+    "13 return GIF treatments",
+    "original R4 AAC bitstream",
+    "Gemini source clips and all unmodified shot frames",
+    "no new inference",
+    "no new Godot rendering",
+    "no merge"
+  ],
+  "notes": "All seven joins are deliberate director choices. Short moving-plate blends only; source frame timing preserved. Outside the specified windows, copy decoded R4 picture frames without pixel processing. Final encode is a new high-quality H.264 encode, not a byte-identical video stream. Restore the previously transitioned ending of S032 from the original Gemini source; never modify its other frames. No color or audio processing outside this scope."
+}

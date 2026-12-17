@@ -9,10 +9,10 @@
     "items": []
   },
   "accepted_baseline": {
-    "status": "none",
-    "file_or_locator": null,
-    "sha256": null,
-    "user_acceptance_statement": null
+    "status": "accepted_for_refinement_not_final_merge",
+    "file_or_locator": "https://github.com/SouthPaw302/GodRender/actions/runs/50087432719/artifacts/17132396287",
+    "sha256": "9c6a7e978cf93eed48c3b411e28f584533c25e5a0c2fb61b74b6bf72fea6fb02",
+    "user_acceptance_statement": "Render is good just a few details"
   },
   "accepted_source_library": {
     "status": "none",
@@ -24,10 +24,20 @@
     "timeline_locked": false
   },
   "refinement_scope": {
-    "active": false,
-    "goal": null,
-    "allowed_changes": [],
-    "forbidden_changes": [],
+    "active": true,
+    "goal": "Final small transition polish",
+    "allowed_changes": [
+      "Seven specified join windows",
+      "High-quality picture re-encode"
+    ],
+    "forbidden_changes": [
+      "New images",
+      "New inference",
+      "Rebuild animation",
+      "Audio processing",
+      "Shift cut timing",
+      "Merge main"
+    ],
     "restart_authorized": false
   },
   "recut_scope": {
@@ -38,7 +48,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Assemble native R4 preview; once exact R4_Hero_Staging.zip is committed to r4-native, automatically assemble full R4 candidate. No merge.",
+  "exact_next_action": "R5 transition polish only, then compare exact join windows and full film QC; no merger.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -115,12 +125,12 @@
     "recovery": "Separate GIF-local coordinate grid from full-frame grid; reuse prior plan and all completed verified shot receipts from the failed run; render only missing shots."
   },
   "revision4": {
-    "status": "native_assembly_requested_gemini_binary_staging_pending",
+    "status": "technical_pass_user_approved_for_refinement",
     "parent_run": 50004322488,
     "hero_inputs": {
       "revision": 4,
       "parent_run": 50004322488,
-      "media_transport": "pending; exact silent prepared clips in local staging, do not silently substitute",
+      "media_transport": "exact archive committed and verified",
       "shots": [
         {
           "shot": "S018",
@@ -141,7 +151,7 @@
           "fps": 24
         }
       ],
-      "status": "local_preparation_complete_not_staged"
+      "status": "staged_and_consumed"
     },
     "scope": "Six Godot native graphical candidates; preserve R3 and 13 recurring GIF placements. No new inference. Full film pending review and exact Gemini media staging.",
     "creative_approval": false,
@@ -184,6 +194,97 @@
       },
       "creative_approval": false,
       "merge_authorized": false
-    }
+    },
+    "final_run": 50087432719
+  },
+  "revision5": {
+    "status": "targeted_final_polish_requested",
+    "plan": {
+      "revision": 5,
+      "scope": "small finishing pass only, requested improved shot transitions",
+      "baseline_run": 50087432719,
+      "baseline_artifact": 17132396287,
+      "baseline_sha256": "9c6a7e978cf93eed48c3b411e28f584533c25e5a0c2fb61b74b6bf72fea6fb02",
+      "engine_commit": "514ae9945498abca7c295a589694444abda76939",
+      "frames": 6145,
+      "fps": 24,
+      "joins": [
+        {
+          "from": "S009",
+          "to": "S010",
+          "before": 16,
+          "after": 8,
+          "restore_before": 16,
+          "style": "window_luminance",
+          "reason": "replace structural morph with gentle warm/cool window match"
+        },
+        {
+          "from": "S017",
+          "to": "S018",
+          "before": 8,
+          "after": 0,
+          "restore_before": 0,
+          "style": "steam_luminance",
+          "reason": "soft train entrance on outgoing shot only"
+        },
+        {
+          "from": "S018",
+          "to": "S019",
+          "before": 0,
+          "after": 8,
+          "restore_before": 0,
+          "style": "steam_luminance",
+          "reason": "quiet exit from moving train, preserve hero source"
+        },
+        {
+          "from": "S031",
+          "to": "S032",
+          "before": 8,
+          "after": 0,
+          "restore_before": 0,
+          "style": "soft_dissolve",
+          "reason": "soft approach to walking hero"
+        },
+        {
+          "from": "S032",
+          "to": "S033",
+          "before": 0,
+          "after": 8,
+          "restore_before": 20,
+          "style": "warm_luminance",
+          "reason": "restore unmodified hero ending, soften next train shot"
+        },
+        {
+          "from": "S034",
+          "to": "S035",
+          "before": 8,
+          "after": 8,
+          "restore_before": 0,
+          "style": "warm_luminance",
+          "reason": "gentle dawn progression"
+        },
+        {
+          "from": "S041",
+          "to": "S042",
+          "before": 8,
+          "after": 10,
+          "restore_before": 0,
+          "style": "warm_luminance",
+          "reason": "quiet closing landscape dissolve"
+        }
+      ],
+      "locks": [
+        "42 shot placements",
+        "6145 frames",
+        "13 return GIF treatments",
+        "original R4 AAC bitstream",
+        "Gemini source clips and all unmodified shot frames",
+        "no new inference",
+        "no new Godot rendering",
+        "no merge"
+      ],
+      "notes": "All seven joins are deliberate director choices. Short moving-plate blends only; source frame timing preserved. Outside the specified windows, copy decoded R4 picture frames without pixel processing. Final encode is a new high-quality H.264 encode, not a byte-identical video stream. Restore the previously transitioned ending of S032 from the original Gemini source; never modify its other frames. No color or audio processing outside this scope."
+    },
+    "creative_approval": false
   }
 }
