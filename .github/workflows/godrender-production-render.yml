@@ -1,5 +1,8 @@
 name: GodRender parallel production rendering
 on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths: ['.github/workflows/godrender-production-render.yml']
   workflow_dispatch:
     inputs:
       manifest:
@@ -24,9 +27,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source-preflight:
-    if: ${{ inputs.fixture == false && inputs.manifest == 'projects/chinese-trip-hop/SOURCE_INVENTORY.json' }}
+    if: ${{ github.ref_name == 'song/chinese-trip-hop' && (github.event_name == 'push' || (inputs.fixture == false && inputs.manifest == 'projects/chinese-trip-hop/SOURCE_INVENTORY.json')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      GODRENDER_CORE_REF: integration/unified-render-stack
+      GODRENDER_AUTHORITY_REF: integration/unified-render-stack
+      GODRENDER_VALIDATION_MODE: '1'
+      GODRENDER_EXPECTED_AUTHORITY: '514ae9945498abca7c295a589694444abda76939'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -35,19 +43,23 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
-      - name: Attest exact source commit and native current-main production runtime
+      - name: Attest exact song commit and PR 26 unified runtime
         env:
-          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          EXPECTED_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.expected_commit }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "song/chinese-trip-hop"
           test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+          git fetch --no-tags origin refs/heads/integration/unified-render-stack:refs/remotes/origin/integration/unified-render-stack
+          test "$(git rev-parse origin/integration/unified-render-stack)" = "514ae9945498abca7c295a589694444abda76939"
+          git branch -f integration/unified-render-stack "514ae9945498abca7c295a589694444abda76939"
           python tools/verify_consolidation.py
           python tools/verify_native_identity.py
           python godrender_boot.py --offline | tee "$RUNNER_TEMP/boot.log"
           grep -F 'GODRENDER BOOT PASS: native production engine attested' "$RUNNER_TEMP/boot.log"
           git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
           python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/chinese-trip-hop"
+          python -c 'import json,os; s=json.load(open(".godrender/session.json")); assert s["os_main_commit"]==os.environ["GODRENDER_EXPECTED_AUTHORITY"],s; print("PR 26 AUTHORITY PASS",s["os_main_commit"])'
       - name: Verify original media and run native Beat This audio analysis
         run: |
           set -euo pipefail
@@ -64,7 +76,7 @@ jobs:
             ${{ runner.temp }}/source-evidence/*.json
           retention-days: 7
   plan:
-    if: ${{ !(inputs.fixture == false && inputs.manifest == 'projects/chinese-trip-hop/SOURCE_INVENTORY.json') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !(inputs.fixture == false && inputs.manifest == 'projects/chinese-trip-hop/SOURCE_INVENTORY.json') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     outputs:
@@ -88,11 +100,20 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF_NAME" =~ ^song/[a-z0-9][a-z0-9-]{0,63}$ ]]
+          if [ "$GITHUB_REF_NAME" = 'song/chinese-trip-hop' ]; then
+            export GODRENDER_CORE_REF=integration/unified-render-stack GODRENDER_AUTHORITY_REF=integration/unified-render-stack GODRENDER_VALIDATION_MODE=1
+            git fetch --no-tags origin refs/heads/integration/unified-render-stack:refs/remotes/origin/integration/unified-render-stack
+            test "$(git rev-parse origin/integration/unified-render-stack)" = "514ae9945498abca7c295a589694444abda76939"
+            git branch -f integration/unified-render-stack "514ae9945498abca7c295a589694444abda76939"
+          fi
           test -n "$EXPECTED_COMMIT" && test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
           python tools/verify_consolidation.py
           python tools/verify_native_identity.py
           python godrender_boot.py --offline
           python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir "projects/${GITHUB_REF_NAME#song/}"
+          if [ "$GITHUB_REF_NAME" = "song/chinese-trip-hop" ]; then
+            python -c 'import json; assert json.load(open(".godrender/session.json"))["os_main_commit"]=="514ae9945498abca7c295a589694444abda76939"'
+          fi
       - name: Create SHA-pinned source bundle and matrix
         id: sources
         env:

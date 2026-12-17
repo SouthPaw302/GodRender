@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Run native current-main boot, restore checksum-verified repository source, fresh Beat This ONNX analysis and lyric alignment; inspect representative moving proof before assembly.",
+  "exact_next_action": "Boot the unified stack from integration/unified-render-stack (PR #26, 514ae9945498abca7c295a589694444abda76939) in existing validation mode, restore and verify source media, run fresh native Beat This analysis, align lyrics, then render and inspect a representative moving proof before full assembly. Do not merge before the real production test.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -55,5 +55,11 @@
     "runner_may_choose_art_direction": false,
     "technical_pass_is_creative_pass": false
   },
-  "optional_specialists": []
+  "optional_specialists": [],
+  "runtime_authority": {
+    "ref": "integration/unified-render-stack",
+    "commit": "514ae9945498abca7c295a589694444abda76939",
+    "pull_request": 26,
+    "validation_mode": true
+  }
 }
