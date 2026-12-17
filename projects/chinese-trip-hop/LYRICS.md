@@ -1,3 +1,65 @@
-# User-supplied Cantonese lyrics
+# 記住呢首歌 — Chinese Trip-hop
 
-The exact original text is preserved in the private Drive production folder (see STORAGE_MANIFEST.json, lyrics SHA-256). Restore the verified text in the authorized workspace before lyric synchronization. The public branch does not expose the full text.
+[Rap – 女聲旋律說唱風]
+
+[Intro – 低聲耳語]
+山谷冷風吹過
+舊歌飄在空中
+有啲路仲係呼喚
+就算四周冇人同行
+
+[Verse 1]
+喂，黑眼睛嘅女孩，夜晚開始轉涼
+收音機話學校又開堂
+天光慢慢嚟，條路越拉越長
+有人離開，但首歌仲喺度唱
+
+佢冇留低金銀寶物
+冇戒指，冇誓言要守
+只係一段旋律陪你走
+似清晨山霧慢慢流
+
+[Hook]
+記住呢首歌，當黑夜變得好長
+風吹得慢，條路仲繼續延長
+有人離開，但聲音仲回響
+似舊火車節奏喺黎明慢慢蕩
+
+記住呢首歌，當天空轉灰
+十二月冷雲慢慢飄嚟
+如果條路帶走一個人遠去
+剩低嘅記憶永遠唔會碎
+
+[Verse 2]
+日出慢慢爬過山脊線
+靴踩碎石，車輪壓石面
+小鎮背影漸漸變遠
+每一里路都話你孤單向前
+
+有啲心裝住沉默自尊
+有啲說話永遠錯過時辰
+但首歌仍陪住條路行
+似低沉節拍一路震
+
+[Bridge – 輕聲]
+自尊有時似寒風割面
+沉默比後悔更重更深
+有時愛情只係一段故事
+條漂泊嘅路唔肯畀人忘記
+
+[Final Hook]
+記住呢首歌，當黑夜變得好長
+風吹得慢，條路仲繼續延長
+有人離開，但聲音仲回響
+似霧中火車駛向破曉光
+
+記住呢首歌，當世界轉冷
+山頭安靜，爐火微亮
+如果條路帶走一個人遠方
+就抱住音樂陪你流浪
+
+[Outro – 低聲耳語]
+只係一首歌…
+喺山間慢慢飄過…
+只係一段回憶…
+乘住風遠走…
