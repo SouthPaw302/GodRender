@@ -1,0 +1,88 @@
+{
+  "schema": "godrender.r5.fullstack-selection.v1",
+  "revision": 5,
+  "master_run": 50124146912,
+  "master_sha256": "63b57e9a9ca1da9630f222b167c108b3629e0dde29fd4b1011e44e63a49ae890",
+  "candidate_run": 50127341250,
+  "engine_commit": "514ae9945498abca7c295a589694444abda76939",
+  "review": {
+    "basis": "All 28 actual candidate contact sheets and execution receipts; selected 6-fps comparisons of decoded candidate and R5 motion. Sampled review, not uninterrupted playback.",
+    "disposition": "Retain the established R5 edit and use only bounded replacements. Many fresh candidates have less camera movement; more execution is not by itself an improvement.",
+    "passed_candidates": 27,
+    "total_candidates": 28,
+    "failed_shot": "S030",
+    "failed_intervals_seconds": [
+      [
+        0,
+        0.625
+      ],
+      [
+        4.58333,
+        5.08333
+      ]
+    ]
+  },
+  "selected": [
+    {
+      "shot": "S001",
+      "artifact": "r5-fullstack-01-0",
+      "sha256": "d444e7df46c23802db9ed6838287c631a43522876cd8e6d5d189bab2cfb3da4e",
+      "mode": "replace",
+      "reason": "Independent three-layer Godot parallax; sampled motion 2.228 versus 1.673 for R5, composition preserved in proof frames."
+    },
+    {
+      "shot": "S016",
+      "artifact": "r5-fullstack-04-0",
+      "sha256": "c8aa6b71b58df2288caea850b8c49bda805d06fbaa591292a86136785b640c51",
+      "mode": "replace_train_join",
+      "reason": "Actual independent approach path and separate headlight and steam layers. More restrained motion than prior R5, but more deliberate train direction. Replace the old structural morph at the outgoing boundary with the existing R5 gentle steam dissolve."
+    },
+    {
+      "shot": "S027",
+      "artifact": "r5-fullstack-05-1",
+      "sha256": "0e88477630b880856c9ec1d359fe761643db039410436037f1b75d90a4101337",
+      "mode": "replace",
+      "reason": "Differentiate the returning rainy railway-platform view with a quieter camera and fresh decoded window/sky treatment. Actual FX V2, painterly atmosphere, audio-reactive controls and generative parallax all consumed. Retains the return placement."
+    },
+    {
+      "shot": "S035",
+      "artifact": "r5-fullstack-07-0",
+      "sha256": "c2ac3e5fa02ae63781f48fa4221be7bce67a266e16607e3ff18a8597c487e556",
+      "mode": "grade",
+      "preserve_head_frames": 8,
+      "reason": "Subtle dawn grade from the actual R5 clip. Preserve the complete R5 incoming join."
+    },
+    {
+      "shot": "S042",
+      "artifact": "r5-fullstack-07-0",
+      "sha256": "30c32d6592e58bdfca82cd8e06e02e64806ee164b7da67bed00e96945b0127df",
+      "mode": "grade",
+      "preserve_head_frames": 10,
+      "reason": "Subtle final dawn grade, preserve R5 incoming join and unchanged music ending."
+    }
+  ],
+  "retained": {
+    "S003": "Two Bone2D cloth candidate technically passed but sampled motion is lower than existing R5. Keep established character animation.",
+    "S030": "Original R5 return treatment is qualified. Repair the fresh GIF candidate separately, do not substitute it without creative review.",
+    "other_return_shots": "Retain existing stronger camera and GIF treatments; thirteen total return placements retained.",
+    "transition_alternatives": "Reject all seven new pigment alternatives: visible mottled/ghosted intermediate images. Preserve seven clean R5 polished joins exactly before encoding.",
+    "audio": "Keep exact AAC bitstream; measured -11.29 LUFS and -0.19 dBTP. Loudness report is measurement, not normalization."
+  },
+  "repair": {
+    "shot": "S030",
+    "artifact": "r5-fullstack-05-1",
+    "source_sha256": "8f53a0af0626a5fa31716575f2939c19065c67270e00e92b857510b3333d103c",
+    "strategy": "Retain the fresh GIF-rendered source clip, add sustained modest camera drift with no eased stationary endpoints. Verify full frame count and freeze detector. Separate review artifact; not consumed in this final candidate."
+  },
+  "locked": [
+    "42 shots and their frame positions",
+    "6145 frames, 1280x720 at 24fps",
+    "R5 seven improved joins before encoding",
+    "both Gemini hero shots before encoding",
+    "13 recurring GIF placements",
+    "audio AAC bitstream",
+    "main untouched"
+  ],
+  "creative_approval": false,
+  "merge_authorized": false
+}

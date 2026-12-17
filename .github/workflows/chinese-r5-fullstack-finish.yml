@@ -1,0 +1,66 @@
+name: Chinese Trip-hop — R5 full-stack targeted recovery and finish
+on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths:
+      - '.github/workflows/chinese-r5-fullstack-finish.yml'
+      - 'projects/chinese-trip-hop/revision5_fullstack_finish.py'
+      - 'projects/chinese-trip-hop/R5_FULLSTACK_SELECTION.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [repair, assemble]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '514ae9945498abca7c295a589694444abda76939'
+          path: unified-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Remember-This-Song-R5-polish-50124146912
+          run-id: 50124146912
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.mode == 'repair'
+        with:
+          pattern: r5-fullstack-05-1
+          run-id: 50127341250
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidates
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.mode == 'assemble'
+        with:
+          pattern: r5-fullstack-*
+          run-id: 50127341250
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidates
+      - name: Verified targeted recovery or final assembly
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          python -m py_compile projects/chinese-trip-hop/revision5_fullstack_finish.py
+          python projects/chinese-trip-hop/revision5_fullstack_finish.py "${{ matrix.mode }}" --engine "$PWD/unified-engine" --previous "$RUNNER_TEMP/previous" --candidates "$RUNNER_TEMP/candidates" --selection projects/chinese-trip-hop/R5_FULLSTACK_SELECTION.json --out "$RUNNER_TEMP/final"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Remember-This-Song-R5-fullstack-${{ matrix.mode }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/final/
+          if-no-files-found: warn
+          retention-days: 30
