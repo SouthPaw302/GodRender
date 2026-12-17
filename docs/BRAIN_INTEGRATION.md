@@ -18,3 +18,6 @@ Before a new shot:
 `config/brain_source_index.json` is a dated collection of legacy branch heads, not an active repository router. New changes land exclusively in GodRender.
 
 Legacy machine-compatibility details are documented in [`COMPATIBILITY_DEBT.md`](COMPATIBILITY_DEBT.md).
+
+## Recovery catalog and connection audit (2026-12-17)
+See [FX recovery and connection audit](../general/reusable/fx_v2/RECOVERY.md). Offline bootstrap now exposes the pinned recovery catalog; Studio references all four bounded Brain ranges including pixel atlas. The existing production gate remains authoritative. Live Sheets access requires a verified service account and is not implied by offline boot.

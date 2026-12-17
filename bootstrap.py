@@ -372,6 +372,19 @@ def build_second_brain(repo: Path, os_root: Path, branch: str, project: Path | N
         f"- Session: `{session_id}`", f"- Current-main OS commit: `{main_sha}`", f"- Active branch: `{branch}`", "",
         "## PRIME DIRECTIVE", prime or "ERROR: PRIME_DIRECTIVE.md was not readable.", "",
     ]
+    recovery = read_json_if(os_root / "general/reusable/fx_v2/recovery_catalog.json")
+    if recovery.get("schema") == "godrender.fx-recovery.v1":
+        registry = read_json_if(os_root / "general/reusable/fx_v2/registry.json").get("effects", {})
+        lines += ["## FX RECOVERY CATALOG (advisory; never overrides current gate)", "",
+                  "Use isolated recovery proof route for research; never promote an effect from history alone.",
+                  str(recovery.get("engine_test_route", ""))]
+        for item in recovery.get("effects", []):
+            eid = item.get("id", "")
+            current = registry.get(eid, {}).get("gate_status", "absent")
+            lines.append(f"- {eid} {item.get('name')}: current gate={current}; research route={item.get('route') or 'blocked'}")
+        for item in recovery.get("historical", []):
+            lines.append(f"- {item.get('id')} {item.get('name')}: {item.get('state')}. {item.get('lesson')} ({item.get('source')})")
+        lines += ["", "Live Drive reference lookup is separate from offline boot; consult Studio or a verified Brain read.", ""]
     if not project:
         lines += ["- Active production: none detected", "", "## Authority",
                   "Current explicit user instruction -> current-main GodRender OS.",

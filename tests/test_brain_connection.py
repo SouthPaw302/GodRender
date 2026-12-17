@@ -14,7 +14,7 @@ class BrainConnectionTests(unittest.TestCase):
     def test_lookup_reads_fixed_ranges_with_read_only_credentials(self):
         with patch.object(brain_reference, "_cache", None), \
              patch.object(brain_sync, "_credentials", return_value="token") as credentials, \
-             patch.object(brain_sync, "_call", return_value={"valueRanges": [{"values": []}] * 3}) as call:
+             patch.object(brain_sync, "_call", return_value={"valueRanges": [{"values": []}] * len(brain_reference.RANGES)}) as call:
             brain_reference.references("Private production prompt about rain")
         credentials.assert_called_once_with(read_only=True)
         method, url, token = call.call_args.args
@@ -32,6 +32,21 @@ class BrainConnectionTests(unittest.TestCase):
             self.assertIn("FX2-ATM-999 absent", result)
             self.assertIn("historical reference SALV-004", result)
             self.assertNotIn("RCP-RAIN", brain_reference.references("underwater rain on the street"))
+
+    def test_recovery_catalog_available_without_drive(self):
+        with patch.object(brain_reference, "_snapshot", return_value=None):
+            result = brain_reference.references("FX2-ATM-005 cloud drift")
+            self.assertIn("FX2-ATM-005", result)
+            self.assertIn("proof_required", result)
+            self.assertIn("unavailable", result)
+
+    def test_reference_only_recipe_and_atlas_not_authority(self):
+        recipe = ["RCP-REC", "cloud drift", '{"any":["cloud"]}', "No canonical ID", "research only", "Sky region"]
+        atlas = ["CTH-X", "cloud drift", "", "", "", "", "", "", "", "", "regional sky motion"]
+        with patch.object(brain_reference, "_snapshot", return_value=[[recipe], [], [], [atlas]]):
+            result = brain_reference.references("cloud drift")
+            self.assertIn("reference-only", result)
+            self.assertIn("noncanonical reference", result)
 
     def test_publish_upgrades_render_outbox_and_reads_back_before_confirmation(self):
         proof = {"schema": "godrender.film-receipt.v1", "status": "TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING",
