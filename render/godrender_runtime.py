@@ -306,7 +306,8 @@ def render_one(data, shot, input_root, out, *, spatial=None, preserve_video_timi
                "nonidentical_frames":nonidentical,"fx_executed":effects,
                "video":result_path.name,"video_sha256":sha256(result_path),
                "source_sha256":(shot.get("image") or shot.get("video") or {}).get("sha256"),
-               "source_main_sha":current_godrender_commit()}
+               "source_main_sha":current_godrender_commit(),
+               "manifest_sha256":manifest_digest(data),"shot_sha256":manifest_digest(shot)}
     if mode=="godot":
         if native_changed==0:raise RuntimeError("Godot supplied no independent graphical motion before post FX")
         receipt["godot_graphical_output"] = True
@@ -348,12 +349,38 @@ def plan(data, output):
     Path(output).write_text(json.dumps({"include":chunks},sort_keys=True)+"\n")
     return {"include":chunks}
 
+def verify_shard(data, shot, rec, video, source_commit):
+    """Require the same immutable production input on every fan-out worker."""
+    name = shot["id"]
+    expected = {"schema": "godrender.shot-receipt.v1",
+                "shot": name, "mode": shot["mode"], "video": name + ".mp4",
+                "source_main_sha": source_commit,
+                "manifest_sha256": manifest_digest(data),
+                "shot_sha256": manifest_digest(shot),
+                "frames": max(1, round(float(shot["seconds"]) * int(data["fps"]))),
+                "fx_executed": shot.get("fx_ids", []),
+                "status": "TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING"}
+    if not isinstance(rec, dict) or any(rec.get(k) != v for k, v in expected.items()):
+        raise RuntimeError("foreign or stale shard lineage: " + name)
+    if rec.get("human_approval") is not False or sha256(video) != rec.get("video_sha256"):
+        raise RuntimeError("unverified or creative-claimed shard " + name)
+    if shot["mode"] in {"still_fx", "video_fx"}:
+        source = shot["image" if shot["mode"] == "still_fx" else "video"]
+        if rec.get("source_sha256") != source["sha256"]:
+            raise RuntimeError("shard source mismatch: " + name)
+    return rec
+
 def assemble(data, input_root, shards, target):
     shards=Path(shards); target=Path(target);target.mkdir(parents=True,exist_ok=True)
     concat=target/"concat.txt"
     lines=[]
     checked=[]
     clips=[]
+    source_commit=current_godrender_commit()
+    expected_ids={shot["id"] for shot in data["shots"]}
+    actual_ids={path.name for path in shards.iterdir() if path.is_dir()}
+    if actual_ids != expected_ids:
+        raise RuntimeError("incomplete or foreign shard coverage: missing="+str(sorted(expected_ids-actual_ids))+" extra="+str(sorted(actual_ids-expected_ids)))
     for shot in data["shots"]:
         name=shot["id"]
         video=shards/name/(name+".mp4")
@@ -361,8 +388,7 @@ def assemble(data, input_root, shards, target):
         if not video.is_file() or not receipt_path.is_file():
             raise RuntimeError("missing verified shard "+name)
         rec=json.loads(receipt_path.read_text())
-        if rec.get("status")!="TECHNICAL_RENDER_PASS_VISUAL_REVIEW_PENDING" or rec.get("human_approval") is not False or sha256(video)!=rec.get("video_sha256"):
-            raise RuntimeError("unverified or creative-claimed shard "+name)
+        verify_shard(data,shot,rec,video,source_commit)
         coverage=(data.get("scene_coverage") or {}).get(name)
         if coverage is not None:
             from general.reusable.tools.scene_coverage import receipt as coverage_receipt
@@ -415,7 +441,7 @@ def assemble(data, input_root, shards, target):
              "sha256":sha256(output),"bytes":output.stat().st_size,
              "frames_expected":sum(r["frames"] for r in checked),
              "shards":checked,"audio_sha256":(data.get("audio") or {}).get("sha256"),
-             "source_commit":current_godrender_commit(),"manifest_sha256":manifest_digest(data),
+             "source_commit":source_commit,"manifest_sha256":manifest_digest(data),
              "fixture":data.get("fixture", False),"transitions_executed":executed_transitions}
     if mix_evidence:receipt["specialist_mix"]=mix_evidence
     if data.get("captions"):receipt["captions"]=data["captions"]
