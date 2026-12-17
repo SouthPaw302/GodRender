@@ -115,6 +115,10 @@ def renderer(eid,a,b,d,mask,controls,n,fps):
                 # Original local mask is an accent, not a complete transition.
                 # Continuously hand off to the full destination over the final
                 # 40 percent, with exact endpoints and no one-frame jump.
+                # Doorway's initial radius exposes a tiny portion at p=0.
+                # Ramp that local accent in from the exact outgoing plate.
+                lead = float(np.clip(p/.24,0,1)); lead = lead*lead*(3-2*lead)
+                raw = cv2.addWeighted(a,1-lead,raw,lead,0)
                 q = float(np.clip((p-.60)/.40,0,1)); q = q*q*(3-2*q)
                 return cv2.addWeighted(raw,1-q,b,q,0)
             return raw

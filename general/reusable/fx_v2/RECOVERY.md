@@ -22,3 +22,5 @@ Provide --second for transitions, --depth for spatial warps, --mask for layered 
 
 ## Initial actual runner result
 [Run 50152034914](https://github.com/SouthPaw302/GodRender/actions/runs/50152034914) executed all 30 registry gap entries: 25 fixture technical passes, 3 technical failures (reflection and doorway endpoints, prism near-static), two blocked. Six Brain tests passed. Live credential probe returned NOT_CONFIGURED_OR_INCOMPLETE. The recovery-only variants close the first two transitions continuously and animate prism intensity. Canonical production runtime remains unchanged. Rerun before declaring repair qualified.
+
+Second fixture run 50152399098: 27 passes, 1 remaining failure, 2 blocked. Reflection and prism repaired. Doorway still has an initial mask leak; add continuous source-side introduction as well as terminal closure. No registry promotion.
