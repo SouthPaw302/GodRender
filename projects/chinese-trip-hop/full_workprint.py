@@ -51,14 +51,21 @@ def plan(a):
     bounds=[0,120,225,346]
     down=[round(float(x)*FPS) for x in beat["downbeat_positions_seconds"]]
     beats=[round(float(x)*FPS) for x in beat["beat_positions_seconds"]]
-    n=len(ORDER)
+    n=len(ORDER); unmetered=[]
     for i in range(4,n):
         prev=bounds[-1];remain=n-i
         target=prev+(total-prev)/(remain+1)
         candidates=[x for x in down if prev+round(3.6*FPS)<=x<=min(prev+round(11*FPS),total-remain*round(3.6*FPS))]
         if not candidates:candidates=[x for x in beats if prev+round(3.6*FPS)<=x<=min(prev+round(11*FPS),total-remain*round(3.6*FPS))]
-        assert candidates,"Missing bounded measured cut"
-        bounds.append(min(candidates,key=lambda x:abs(x-target)))
+        if candidates:
+            bounds.append(min(candidates,key=lambda x:abs(x-target)))
+        else:
+            # Beat This supplies no beat markers in the quiet trailing passage.
+            # Use an authored frame boundary, never synthesize a beat observation.
+            if prev < max(beats)-round(11*FPS):raise RuntimeError("Unexpected gap inside measured beat section")
+            lo=prev+round(3.6*FPS);hi=min(prev+round(11*FPS),total-remain*round(3.6*FPS))
+            assert lo<=hi
+            cut=min(max(round(target),lo),hi);bounds.append(cut);unmetered.append(cut)
     bounds.append(total);assert len(bounds)==n+1
     shots=[];post={};cat=inventory();plans={}
     for ix,num in enumerate(ORDER):
@@ -86,7 +93,7 @@ def plan(a):
     transitions=[{"id":"FX2-TRANS-032","joins":[{"shot_id":f"S{x:03}","frames":16} for x in (5,9,16,24,30)]},{"id":"FX2-TRANS-031","joins":[{"shot_id":f"S{x:03}","frames":20} for x in (12,22,32,39)]}]
     d={"schema":"godrender.production.v1","fps":FPS,"width":W,"height":H,"seed":302,"fixture":False,"human_visual_approval":False,"audio":audio,"audio_controls":beat["audio_controls"],"shots":shots,"scene_coverage":plans,"transitions":transitions}
     dump(a.out/"manifest.json",d);manifest_load(a.out/"manifest.json",a.out)
-    dump(a.out/"direction.json",{"status":"DIRECTOR_WORKPRINT_NOT_FINAL","runtime":PIN,"source_analysis_sha256":sha(a.evidence/"beat-this.json"),"duration_seconds":duration,"frames":total,"asset_sequence":ORDER,"boundaries":bounds,"gif_plan":post,"derived_assets":originals,"lyric_timing":"Narrative follows supplied lyrics; exact vocal alignment not yet verified.","cut_basis":"Opening proof timing then measured downbeats/beat fallback; varied shot durations","recipe":"Second Brain RCP-RAINY-WATERFRONT; localized water, rain, fog, practical light; still GIF overlays only on selected regions"})
+    dump(a.out/"direction.json",{"status":"DIRECTOR_WORKPRINT_NOT_FINAL","runtime":PIN,"source_analysis_sha256":sha(a.evidence/"beat-this.json"),"duration_seconds":duration,"frames":total,"asset_sequence":ORDER,"boundaries":bounds,"gif_plan":post,"derived_assets":originals,"lyric_timing":"Narrative follows supplied lyrics; exact vocal alignment not yet verified.","cut_basis":"Opening proof timing then measured downbeats/beat fallback; authored unmetered tail where measured beat data ends","unmetered_tail_boundaries":unmetered,"recipe":"Second Brain RCP-RAINY-WATERFRONT; localized water, rain, fog, practical light; still GIF overlays only on selected regions"})
     print("FULL WORKPRINT PLAN PASS",len(shots),total,len(post),len(set(ORDER)))
 def gif_layer(effect,folder):
     from general.reusable.fx_v2.executor import FXExecutor
