@@ -1,6 +1,6 @@
 {
   "schema": "godrender.storage-manifest.v1",
-  "status": "archive_verified_runner_ingestion_pending",
+  "status": "public_repo_source_staged_runner_verification_pending",
   "source_package": {
     "filename": "Chinese_Trip_Hop_Original_Source_Package.zip",
     "drive_id": "1B6XzVbGK3vbu34lnsAG4Vd4xO5lei2pD",
@@ -26,8 +26,53 @@
     "sha256": "902f68b4b71a5105306c8ae403e1422a72a6c03e4c2bcb18f3f7f02d1632bcd2"
   },
   "public_media_authorized": true,
-  "runner_transport": "github_releases",
+  "runner_transport": "Git checkout of source-package binary parts; concatenate in ascending lexical order, verify original archive SHA-256, then extract. No Drive credentials required.",
   "runner_staging_status": "pending_asset_upload",
   "release_assets_verified": false,
-  "drive_role": "source archive and backup; no mandatory runner authentication"
+  "drive_role": "source archive and backup; no mandatory runner authentication",
+  "repository_transport": {
+    "parts": 37,
+    "bytes": 90056531,
+    "sha256": "4f3327871eb2fadcf050e788b480551985f7171a9e7fb5bb7444492aab5ddd2d",
+    "parts_path": "projects/chinese-trip-hop/source-package/",
+    "part_git_blob_shas": [
+      "ad39f282f4686fd38fe23e30c95690842b0967b4",
+      "b1c31cd425b5756eeac3cdb6c6fb62babaa2a25a",
+      "ef53291f233f8909700c7f50f0fce6d542daf0a3",
+      "0c8059389e124458a731c89cc40d33e885885a04",
+      "40509dddbafd684c43dad453d343344c00f93835",
+      "b0e10ad152eb0413ef14dec1e2bba7e4e7d8bb29",
+      "8ea2925254e3d0d0b49c29ef56e27a5d7c79608a",
+      "69d0295c713daa2d48c3748dfa8da9a8a7939938",
+      "7cd3e74e1f7ceb86c1707faef9725a59674775c2",
+      "9daff5891e9e18738e81b8e988af3fbe5d4377f6",
+      "bcd89fc2a2d459708d7bcce0c07620949754df5b",
+      "66b53befff9f851da38b252c5c5d0066db9c08fe",
+      "e32d0900437e17c8011b138a2e24de9d089de799",
+      "77d09cb1174d5271a37fbb52514a1dfa192fcceb",
+      "2f995304e26b42a28af292e6975d470af4bc7a75",
+      "07a43589a28a2873b8126428eb4c4c32e37c58ad",
+      "7f16d4db04d72ef3fa0ed58973c8956bc7f274c0",
+      "eb2c0b68bb95680135662ec566c6861336cc2527",
+      "a407fca3e87db7039dc666a890aba214d881abbd",
+      "6271653ef0f8c36d90dfad0898732c121676e47d",
+      "78674f6b45f5fa8def9d817b59c32eb74bc15999",
+      "6fae0a44d852f0071e281cedd33ebfd5ac3293b2",
+      "1ddf9c874b5c5e35098401bfa19c20eb62751746",
+      "7554a9d63275f7d06e77fad867256993d4a1e51d",
+      "7945340ffc9ef5d08d55df69153bfc9870a6277b",
+      "263d5052f835ab269f673b88d5003056a4f59447",
+      "ada2064bcb980687402ce5d3bcd67ece8627e7b0",
+      "0bd002ac507653edec5261d4550a61e8fd530b18",
+      "0c515561053eb5efb490869e48a3f38cbe3bd424",
+      "8d4f07e81426b30c884df633dc555bf1ff9e2d47",
+      "57e2c94adbfd772757532129b2e1c3542603de47",
+      "6df7a5fe6f298b1d014a27ca12c880f797696fca",
+      "baced6e112a9e33e19e7823f12267a62f37bed94",
+      "632c9cff26e5cdf0e51f5fd99560c98eadc66716",
+      "2c92d64fd7042bd2a861a470f9b74e570314d7a4",
+      "af7f37f3f5c633e74e2b16867f5d9314900a933b",
+      "f8a434d05c9c28f5e92ad9691d08b6595a9918f3"
+    ]
+  }
 }
