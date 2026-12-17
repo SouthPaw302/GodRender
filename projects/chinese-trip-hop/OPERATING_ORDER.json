@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Run passes 6–8, consume actual depth, masks and native motion clips, Whisper lyric candidates, distinct return-motif GIFs and camera work, then full-film assembly and QC. No merge or creative approval.",
+  "exact_next_action": "Complete step 08 targeted repair and inspect current full film. No merge.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -70,8 +70,8 @@
   "revision2": {
     "baseline_run_id": 49983644754,
     "baseline_sha256": "0dd043fbc24e4960615dbf89095c4821ee1d952aa40a9df3fbcbe1cb544f518c",
-    "current_pass": "6-8",
-    "pass_status": "execution_requested",
+    "current_pass": "08",
+    "pass_status": "targeted_qc_repair_requested",
     "user_authorized_specialists": [
       "depth-anything"
     ],
@@ -87,6 +87,15 @@
       "status": "technical_pass"
     },
     "wan_review": "Both candidate clips rejected after visual review; severe corruption; no film consumption",
-    "repeat_policy": "All 42 shots and original image order preserved; all 13 recurring placements get separately rendered source-region GIF animation and distinct depth camera treatment."
+    "repeat_policy": "All 42 shots and original image order preserved; all 13 recurring placements get separately rendered source-region GIF animation and distinct depth camera treatment.",
+    "prior_render": {
+      "run_id": 49997111307,
+      "artifact_id": 17089393387,
+      "freeze_warnings": 12,
+      "lyric_matches": 9,
+      "lyric_lines": 44,
+      "creative_status": "review_required"
+    },
+    "qc_repair": "Forced Cantonese ASR, targeted freeze and nearby lyric-cut repair; preserve 42 placements and 13 return GIFs; reuse hash-verified unmodified shots."
   }
 }
