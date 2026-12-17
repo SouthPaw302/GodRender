@@ -58,11 +58,17 @@ def segmentation(a):
                 # Candidate selection: score plus intersection with authored prompt, no fabricated semantic confidence.
                 candidates=[]
                 for score,mask in zip(ss,ms):
+                    # SAM2 predict(return_logits=False) may expose binary masks as float32.
+                    # Normalize once for statistics, PNG encoding and NumPy indexing.
+                    mask=np.asarray(mask)
+                    if not np.isfinite(mask).all() or not np.isfinite(score):continue
+                    mask=mask>0.5
                     if not mask.any() or mask.all():continue
                     bx0,by0,bx1,by1=bb;inside=float(mask[by0:by1,bx0:bx1].sum())/float(mask.sum())
                     if inside>=.50:candidates.append((float(score),inside,mask))
                 if not candidates:rejected[label]="No nontrivial mask with sufficient prompt intersection";continue
                 score,inside,small=max(candidates,key=lambda q:q[0]*q[1])
+                assert small.dtype==np.bool_ and small.shape==(ih,iw)
                 mask=cv2.resize(small.astype(np.uint8)*255,(w,h),interpolation=cv2.INTER_NEAREST)
                 frac=float(np.mean(mask>0))
                 if not .0005<frac<.94:rejected[label]="Mask coverage outside candidate bounds";continue
