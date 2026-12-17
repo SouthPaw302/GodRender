@@ -1,3 +1,3 @@
 # Status
 
-INITIALIZED — original source archive verified in Drive; public GitHub Release staging, native runner ingestion and boot attestation pending. Public-by-default owner authorization applies. No Drive credentials are required for the standard public transport. Previous custom FLUX workprint failed before rendering and is retired. No proof, assembly, or creative acceptance claimed.
+SOURCE STAGED — 37 Git blobs, original 90,056,531-byte ZIP checksum and all 34 media hashes verified against the Drive inventory. Native runner boot/restore and fresh audio analysis remain pending. No film or creative acceptance claimed.
