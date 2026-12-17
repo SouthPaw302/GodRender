@@ -48,7 +48,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "R5 transition polish only, then compare exact join windows and full film QC; no merger.",
+  "exact_next_action": "Run full-stack 01–07 fresh candidates, verify actual output receipts and compare against R5 before any replacement. No merge.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -285,6 +285,80 @@
       ],
       "notes": "All seven joins are deliberate director choices. Short moving-plate blends only; source frame timing preserved. Outside the specified windows, copy decoded R4 picture frames without pixel processing. Final encode is a new high-quality H.264 encode, not a byte-identical video stream. Restore the previously transitioned ending of S032 from the original Gemini source; never modify its other frames. No color or audio processing outside this scope."
     },
-    "creative_approval": false
+    "creative_approval": false,
+    "fullstack": {
+      "status": "requested_fresh_passes_01_to_07",
+      "plan": {
+        "schema": "godrender.r5.fullstack.v1",
+        "parent_run": 50124146912,
+        "parent_sha256": "63b57e9a9ca1da9630f222b167c108b3629e0dde29fd4b1011e44e63a49ae890",
+        "engine_commit": "514ae9945498abca7c295a589694444abda76939",
+        "passes": {
+          "01": {
+            "shots": [
+              "S001"
+            ],
+            "task": "Godot independent three-plane depth motion"
+          },
+          "02": {
+            "shots": [
+              "S004",
+              "S015",
+              "S035"
+            ],
+            "task": "FX V2 + painterly + generative spatial / audio driven environmental animation"
+          },
+          "03": {
+            "shots": [
+              "S003"
+            ],
+            "task": "Godot native two-bone cloth articulation; fixed face, no synthetic walk"
+          },
+          "04": {
+            "shots": [
+              "S016"
+            ],
+            "task": "Godot independent train path toward track perspective with separate headlight and steam treatment"
+          },
+          "05": {
+            "shots": [
+              "S023",
+              "S024",
+              "S025",
+              "S026",
+              "S027",
+              "S028",
+              "S029",
+              "S030",
+              "S031",
+              "S039",
+              "S040",
+              "S041",
+              "S042"
+            ],
+            "task": "Fresh decoded GIF FX candidates with distinct source-region treatments and depth camera paths"
+          },
+          "06": {
+            "task": "Fresh native FX and painterly transition alternatives at the seven R5 joins; preserve hero-side frames"
+          },
+          "07": {
+            "shots": [
+              "S035",
+              "S042"
+            ],
+            "task": "Measure original audio and master loudness/true peak, fresh restrained color candidates driven by measured audio bus; no audio re-encode"
+          }
+        },
+        "locks": [
+          "R5 picture and original 42 placements remain master",
+          "Gemini S018/S032 untouched",
+          "No repeated depth/SAM inference",
+          "All effects use actual inputs and output receipts",
+          "No main merge or promotion without visual review"
+        ],
+        "scope": "Seven actual candidate passes; do not silently replace approved-for-refinement film. Final fan-in requires independent review."
+      },
+      "master_preserved": true
+    }
   }
 }
