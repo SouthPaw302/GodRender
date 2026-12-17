@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Revision 2 pass 1: execute registered Depth Anything V2 on 29 original standalone sources, verify 42 shot placements and native depth-consumption proofs. Review actual map and motion evidence before segmentation; preserve Revision 1 and original soundtrack. No merge.",
+  "exact_next_action": "Run Revision 2 passes 2–5 using actual depth receipts, SAM2 masks, native masked subject and train motion, diverse localized FX/GIF recipes and representative registered Wan candidates. Review receipts and proof clips before production camera/edit integration.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -56,7 +56,9 @@
     "technical_pass_is_creative_pass": false
   },
   "optional_specialists": [
-    "depth-anything"
+    "depth-anything",
+    "sam2",
+    "wan-cpu"
   ],
   "runtime_authority": {
     "ref": "integration/unified-render-stack",
@@ -67,11 +69,16 @@
   "revision2": {
     "baseline_run_id": 49983644754,
     "baseline_sha256": "0dd043fbc24e4960615dbf89095c4821ee1d952aa40a9df3fbcbe1cb544f518c",
-    "current_pass": 1,
+    "current_pass": "2-5",
     "pass_status": "execution_requested",
     "user_authorized_specialists": [
       "depth-anything"
     ],
-    "creative_approval": false
+    "creative_approval": false,
+    "pass1": {
+      "run_id": 49987242147,
+      "receipt_artifact_id": 17085344251,
+      "status": "technical_pass"
+    }
   }
 }
