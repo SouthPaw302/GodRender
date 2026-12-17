@@ -38,7 +38,7 @@
     "source_replacement_authorized": false
   },
   "current_user_direction": "Use the generated images in batches, pass them to GodRender, create a song branch and follow the repository. Preserve the original track and user-supplied Cantonese lyrics. Owner rule: ordinary project media and code are public by default unless explicitly designated private. Reuse established GodRender production methods, including GitHub Release media staging and workflow artifacts.",
-  "exact_next_action": "Execute 42-shot full-track technical workprint on 20 hosted workers with PR #26 exact engine, verified original source/audio, measured Beat This controls, Second Brain wet-surface and atmosphere recipes, still GIF layers and native transition fan-in. Inspect full output and align lyrics precisely before creative acceptance; no merge.",
+  "exact_next_action": "Revision 2 pass 1: execute registered Depth Anything V2 on 29 original standalone sources, verify 42 shot placements and native depth-consumption proofs. Review actual map and motion evidence before segmentation; preserve Revision 1 and original soundtrack. No merge.",
   "updated_at_utc": "2026-12-16T07:06:00Z",
   "director_supervision": {
     "required": true,
@@ -55,11 +55,23 @@
     "runner_may_choose_art_direction": false,
     "technical_pass_is_creative_pass": false
   },
-  "optional_specialists": [],
+  "optional_specialists": [
+    "depth-anything"
+  ],
   "runtime_authority": {
     "ref": "integration/unified-render-stack",
     "commit": "514ae9945498abca7c295a589694444abda76939",
     "pull_request": 26,
     "validation_mode": true
+  },
+  "revision2": {
+    "baseline_run_id": 49983644754,
+    "baseline_sha256": "0dd043fbc24e4960615dbf89095c4821ee1d952aa40a9df3fbcbe1cb544f518c",
+    "current_pass": 1,
+    "pass_status": "execution_requested",
+    "user_authorized_specialists": [
+      "depth-anything"
+    ],
+    "creative_approval": false
   }
 }

@@ -1,0 +1,110 @@
+name: Chinese Trip-hop — Revision 2 Pass 1 Depth Anything
+on:
+  push:
+    branches: [song/chinese-trip-hop]
+    paths: ['.github/workflows/chinese-rev2-depth.yml','projects/chinese-trip-hop/revision2_depth.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chinese-rev2-depth-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GODRENDER_CORE_REF: integration/unified-render-stack
+      GODRENDER_AUTHORITY_REF: integration/unified-render-stack
+      GODRENDER_VALIDATION_MODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Attest unified stack and restore original sources
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/integration/unified-render-stack:refs/remotes/origin/integration/unified-render-stack
+          test "$(git rev-parse origin/integration/unified-render-stack)" = "514ae9945498abca7c295a589694444abda76939"
+          git branch -f integration/unified-render-stack "514ae9945498abca7c295a589694444abda76939"
+          python tools/verify_consolidation.py
+          python tools/verify_native_identity.py
+          python godrender_boot.py --offline
+          git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          python bootstrap.py boot --offline --repo-root "$PWD" --branch "$GITHUB_REF_NAME" --project-dir projects/chinese-trip-hop
+          python -c 'import json; assert json.load(open(".godrender/session.json"))["os_main_commit"]=="514ae9945498abca7c295a589694444abda76939"'
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+  depth:
+    needs: boot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        worker: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '514ae9945498abca7c295a589694444abda76939'
+          path: unified-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install existing visual specialist CPU dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchvision==0.24.1
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86 Pillow==11.3.0 huggingface-hub==0.36.0 transformers==4.57.3
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+      - name: Actual Depth Anything V2 inference and native depth consumption proof
+        run: |
+          set -euo pipefail
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          python projects/chinese-trip-hop/revision2_depth.py generate --engine "$PWD/unified-engine" --source "$RUNNER_TEMP/restored" --order projects/chinese-trip-hop/OPERATING_ORDER.json --worker ${{ matrix.worker }} --out "$RUNNER_TEMP/depth"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: depth-worker-${{ matrix.worker }}
+          path: ${{ runner.temp }}/depth/
+          retention-days: 30
+          if-no-files-found: warn
+  receipt:
+    needs: depth
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: depth-worker-*
+          path: ${{ runner.temp }}/shards
+      - name: Verify all actual maps and aggregate per-shot receipts
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==1.26.4 opencv-python-headless==4.11.0.86
+          python projects/chinese-trip-hop/restore_source.py --out "$RUNNER_TEMP/restored"
+          python projects/chinese-trip-hop/revision2_depth.py collect --source "$RUNNER_TEMP/restored" --shards "$RUNNER_TEMP/shards" --out "$RUNNER_TEMP/receipt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: REVISION2-DEPTH-PASS-RECEIPTS
+          path: ${{ runner.temp }}/receipt/
+          retention-days: 30
+          if-no-files-found: error
