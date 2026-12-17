@@ -14,7 +14,8 @@
       "implementation": {
         "kind": "runtime_apply"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-ATM-004",
@@ -26,7 +27,8 @@
         "kind": "unpromoted",
         "note": "Production-specific implementation must be generalized and proof-gated before canonical promotion."
       },
-      "notes": "No registered implementation; do not fake spray."
+      "notes": "No registered implementation; do not fake spray.",
+      "initial_proof": "BLOCKED"
     },
     {
       "id": "FX2-ATM-005",
@@ -39,7 +41,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "cloud_drift"
       },
-      "notes": "Nordic B01 project-scoped proof, not global approval; sky ROI required."
+      "notes": "Nordic B01 project-scoped proof, not global approval; sky ROI required.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-ATM-006",
@@ -52,7 +55,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "star_field"
       },
-      "notes": "Nordic B01 project-scoped proof; stars not a captured sky."
+      "notes": "Nordic B01 project-scoped proof; stars not a captured sky.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-ATM-007",
@@ -65,7 +69,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "snow_plane"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-ATM-008",
@@ -78,7 +83,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "bird_flock"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-AUDIO-001",
@@ -90,7 +96,8 @@
         "kind": "adapter",
         "path": "general/reusable/generative-engine/audio/reactive_core.py"
       },
-      "notes": "Chinese FullStack used measured 24fps controls; evidence of real consumption, not global gate."
+      "notes": "Chinese FullStack used measured 24fps controls; evidence of real consumption, not global gate.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-CAMERA-025",
@@ -103,7 +110,8 @@
         "path": "general/reusable/fx_v2/matched_angle_viewpoint.py",
         "symbol": "matched_angle_viewpoint"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-FIRE-003",
@@ -116,7 +124,8 @@
         "path": "general/reusable/fx_v2/material_reactive_layers.py",
         "symbol": "orbital_embers"
       },
-      "notes": "Prior proof03 metrics exist; proof binary missing."
+      "notes": "Prior proof03 metrics exist; proof binary missing.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-LIGHT-003",
@@ -129,7 +138,8 @@
         "path": "general/reusable/painterly-motion/video_fx/painterly_motion_extensions.py",
         "symbol": "localized_specular_glint"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-LIGHT-004",
@@ -140,7 +150,8 @@
       "implementation": {
         "kind": "runtime_apply"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-LIGHT-005",
@@ -153,7 +164,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "lens_bloom_flare"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-LIGHT-006",
@@ -166,7 +178,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "sign_light_flicker"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-MOTION-001",
@@ -179,7 +192,8 @@
         "path": "general/reusable/painterly-motion/hybrid_painterly_fx.py",
         "symbol": "depth_parallax"
       },
-      "notes": "Nordic B01 scoped proof; Chinese FullStack three-plane failure is a separate geometry defect. Use real depth or label proxy."
+      "notes": "Nordic B01 scoped proof; Chinese FullStack three-plane failure is a separate geometry defect. Use real depth or label proxy.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-MOTION-004",
@@ -192,7 +206,8 @@
         "path": "general/reusable/painterly-motion/video_fx/painterly_motion_extensions.py",
         "symbol": "depth_focus_breath"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-MOTION-005",
@@ -205,7 +220,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "camera_drift"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-SPATIAL-001",
@@ -217,7 +233,8 @@
         "kind": "adapter",
         "path": "general/reusable/depth-parallax-25d/depth_parallax_25d.py"
       },
-      "notes": "Historical standalone CLI and Nordic scoped proof; foreground mask and real disocclusion review required."
+      "notes": "Historical standalone CLI and Nordic scoped proof; foreground mask and real disocclusion review required.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-SPATIAL-002",
@@ -229,7 +246,8 @@
         "kind": "adapter",
         "path": "general/reusable/painterly-motion/video_fx/tiny_nerf_volume.py"
       },
-      "notes": "Actual learned atmospheric MLP from synthetic targets, not reconstructed 3D scene."
+      "notes": "Actual learned atmospheric MLP from synthetic targets, not reconstructed 3D scene.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-SPATIAL-003",
@@ -242,7 +260,8 @@
         "requires": "genuine 3D Gaussian splat geometry plus project-specific spatial preflight",
         "tool": "playcanvas/supersplat"
       },
-      "notes": "External geometry required, no 2D substitution."
+      "notes": "External geometry required, no 2D substitution.",
+      "initial_proof": "BLOCKED"
     },
     {
       "id": "FX2-SPATIAL-004",
@@ -254,7 +273,8 @@
         "kind": "adapter",
         "path": "general/reusable/generative-engine/spatial/living_parallax.py"
       },
-      "notes": "Chinese FullStack consumed spatial warp; candidate rejected for weak motion, not failure to call."
+      "notes": "Chinese FullStack consumed spatial warp; candidate rejected for weak motion, not failure to call.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-SURFACE-002",
@@ -267,7 +287,8 @@
         "path": "general/reusable/fx_v2/material_reactive_layers.py",
         "symbol": "reactive_material_split"
       },
-      "notes": "Prior proof03 metrics exist; protect source geometry; proof binary missing."
+      "notes": "Prior proof03 metrics exist; protect source geometry; proof binary missing.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-SURFACE-003",
@@ -280,7 +301,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "reflection_shimmer"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-TRANS-001",
@@ -292,7 +314,8 @@
         "kind": "runtime_transition",
         "method": "pigment_gate"
       },
-      "notes": "Pigment-style ghosting observed in multiple productions; this exact method requires separate A/B."
+      "notes": "Pigment-style ghosting observed in multiple productions; this exact method requires separate A/B.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-TRANS-002",
@@ -304,7 +327,8 @@
         "kind": "runtime_transition",
         "method": "reflection_gate"
       },
-      "notes": "Native reflection_gate is local-only; raw endpoint is not full destination. Research bridge wrapper supplies explicit endpoint closure."
+      "notes": "Native reflection_gate is local-only; raw endpoint is not full destination. Research bridge wrapper supplies explicit endpoint closure. Recovery variant now supplies continuous terminal handoff, not a last-frame replacement; pending rerun.",
+      "initial_proof": "TECHNICAL_PROOF_FAIL"
     },
     {
       "id": "FX2-TRANS-003",
@@ -316,7 +340,8 @@
         "kind": "runtime_transition",
         "method": "light_peak_handoff"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-TRANS-004",
@@ -328,7 +353,8 @@
         "kind": "runtime_transition",
         "method": "doorway_depth_gate"
       },
-      "notes": "Raw doorway mask may not cover destination at end; audit raw endpoints separately."
+      "notes": "Raw doorway mask may not cover destination at end; audit raw endpoints separately. Recovery variant now supplies continuous terminal handoff, not a last-frame replacement; pending rerun.",
+      "initial_proof": "TECHNICAL_PROOF_FAIL"
     },
     {
       "id": "FX2-TRANS-005",
@@ -340,7 +366,8 @@
         "kind": "runtime_transition",
         "method": "ember_to_light"
       },
-      "notes": "Raw radial gate may not cover corners at end; audit raw endpoints separately."
+      "notes": "Raw radial gate may not cover corners at end; audit raw endpoints separately.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-TRANS-006",
@@ -353,7 +380,8 @@
         "path": "general/reusable/fx_v2/living_still_fx.py",
         "symbol": "crossfade_dissolve"
       },
-      "notes": "Exact cosine eased dissolve, independently test endpoints; not identical to accepted R5 local join."
+      "notes": "Exact cosine eased dissolve, independently test endpoints; not identical to accepted R5 local join.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     },
     {
       "id": "FX2-TRANS-033",
@@ -366,7 +394,8 @@
         "path": "general/reusable/fx_v2/threshold_prism_bleed.py",
         "symbol": "apply_threshold_prism_bleed"
       },
-      "notes": "Existing implementation requires isolated rendered proof and human artistic approval."
+      "notes": "Existing implementation requires isolated rendered proof and human artistic approval. Recovery variant animates restrained optical intensity; pending rerun.",
+      "initial_proof": "TECHNICAL_PROOF_FAIL"
     },
     {
       "id": "FX2-VIS-001",
@@ -378,7 +407,8 @@
         "kind": "adapter",
         "path": "general/reusable/generative-engine/visualizers/reactive_field.py"
       },
-      "notes": "CPU compositing plate, no projectM/MilkDrop claim."
+      "notes": "CPU compositing plate, no projectM/MilkDrop claim.",
+      "initial_proof": "TECHNICAL_PROOF_PASS"
     }
   ],
   "historical": [
@@ -452,5 +482,19 @@
       "source": "https://github.com/SouthPaw302/GodRender/blob/002a4ee9dee23a025fbb48d0a5e329bc530b7be5/projects/chinese-trip-hop/revision5_polish.py",
       "lesson": "Accepted R5; no new canonical gate; avoid whole-film repeated re-encode."
     }
-  ]
+  ],
+  "initial_audit": {
+    "run": 50152034914,
+    "fixture": true,
+    "passed": 25,
+    "failed": 3,
+    "blocked": 2,
+    "failures": [
+      "FX2-TRANS-002",
+      "FX2-TRANS-004",
+      "FX2-TRANS-033"
+    ],
+    "brain_tests": 6,
+    "live_runner_read": false
+  }
 }

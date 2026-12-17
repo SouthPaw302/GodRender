@@ -19,3 +19,6 @@ Provide --second for transitions, --depth for spatial warps, --mask for layered 
 - Custom song workflows may bypass generic publication. They must explicitly queue eligible receipts; custom R5 schema isn't accepted by film receipt publisher. No autonomous approval from Drive.
 - Brain suggestions are advisory. Current registry controls actual execution, isolated research proof route is not production executor.
 - The old R5 two recipe rows were entered as plain text triggers; use valid JSON triggers and preserve noncanonical research references without routing them to production.
+
+## Initial actual runner result
+[Run 50152034914](https://github.com/SouthPaw302/GodRender/actions/runs/50152034914) executed all 30 registry gap entries: 25 fixture technical passes, 3 technical failures (reflection and doorway endpoints, prism near-static), two blocked. Six Brain tests passed. Live credential probe returned NOT_CONFIGURED_OR_INCOMPLETE. The recovery-only variants close the first two transitions continuously and animate prism intensity. Canonical production runtime remains unchanged. Rerun before declaring repair qualified.

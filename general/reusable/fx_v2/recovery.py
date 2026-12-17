@@ -110,8 +110,19 @@ def renderer(eid,a,b,d,mask,controls,n,fps):
         if eid=="FX2-CAMERA-025":return matched_angle_viewpoint(a,yaw_deg=.65*math.sin(math.tau*p),overscan=1.04,focal_px=max(w,h)*1.4)
         if kind=="transition":
             if eid=="FX2-TRANS-006":return living.crossfade_dissolve(a,b,p)
-            return getattr(rt,info["implementation"]["method"])(a,b,p)
-        if kind=="threshold_frame":return apply_threshold_prism_bleed(a,(int(w*.35),int(h*.15),int(w*.65),int(h*.8)),t,ThresholdPrismParams(intensity=.35,chroma_shift_px=3,ray_count=12))
+            raw = getattr(rt,info["implementation"]["method"])(a,b,p)
+            if eid in {"FX2-TRANS-002", "FX2-TRANS-004"}:
+                # Original local mask is an accent, not a complete transition.
+                # Continuously hand off to the full destination over the final
+                # 40 percent, with exact endpoints and no one-frame jump.
+                q = float(np.clip((p-.60)/.40,0,1)); q = q*q*(3-2*q)
+                return cv2.addWeighted(raw,1-q,b,q,0)
+            return raw
+        if kind=="threshold_frame":
+            # Keep chromatic shift bounded. Animate optical intensity, not
+            # source geometry; constant intensity made the old rays near-static.
+            strength=.20+.22*(.5-.5*math.cos(math.tau*p))
+            return apply_threshold_prism_bleed(a,(int(w*.35),int(h*.15),int(w*.65),int(h*.8)),t,ThresholdPrismParams(intensity=strength,chroma_shift_px=3,ray_count=12))
         if kind=="layered_25d":
             dx=6*math.sin(math.tau*p);dy=2*math.cos(math.tau*p)
             back=ops.warp_depth(bg,d,dx*.35,dy*.35,1.025)
@@ -168,6 +179,16 @@ def run_one(eid,inputs,out,n=24,fps=12):
     path=out/"proof.mp4";count=encode(path,(f(i) for i in range(n)),a.shape[1],a.shape[0],fps)
     proof=cv2.hconcat([cv2.resize(x,(240,135)) for x in [a]+checks]);cv2.imwrite(str(out/"contact.jpg"),proof)
     ok=valid and deterministic and change>.02 and temporal>.02 and endpoint_ok and count==n
+    if eid in {"FX2-TRANS-002","FX2-TRANS-004"}:
+        # A correct end frame alone is insufficient. Check progression near
+        # both endpoints and disclose whether the terminal seam is larger.
+        tail=[f(i) for i in range(max(0,n-5),n)]
+        seam=[delta(x,y) for x,y in zip(tail,tail[1:])]
+        meta["tail_adjacent_deltas"]=seam
+        meta["recovery_variant"]="continuous endpoint closure; original runtime remains unchanged"
+        ok=ok and seam[-1] <= max(1.0,max(seam[:-1])*1.5)
+    if eid=="FX2-TRANS-033":
+        meta["recovery_variant"]="bounded optical intensity envelope; original implementation unchanged"
     rec.update(status="TECHNICAL_PROOF_PASS" if ok else "TECHNICAL_PROOF_FAIL",metrics={"source_delta":change,"temporal_delta":temporal,"deterministic":deterministic,"shape_valid":valid,"endpoint_exact":bool(endpoint_ok),"decoded_frames":count},proof_sha256=sha(path),contact_sha256=sha(out/"contact.jpg"),meta=meta)
     save(out/"receipt.json",rec);return rec
 def main():
