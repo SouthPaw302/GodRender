@@ -16,6 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I .github/agent/test_bridge.py
+      - run: python3 -I .github/agent/verify_receipt.py
       - run: git fsck --connectivity-only
       - name: Verify GodRender pinned imports
         if: github.repository == 'SouthPaw302/GodRender'
