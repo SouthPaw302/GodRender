@@ -1,6 +1,16 @@
 # Agent jobs v1
 
-An agent with repository read and branch push access can request an approved check and read its receipt without Actions tools. No conversation history or vendor SDK required. Use for repository development and tests. This is a proposed installation until merged and verified.
+An agent with repository read and branch push access can request an approved check and read its receipt without Actions tools. No conversation history or vendor SDK required. Use for repository development and tests. Verify the installed trigger on main before submitting.
+
+## Issue-only protocol for Claude and other agents
+
+When branch creation is unavailable, first check that .github/workflows/agent-bridge.yml on main includes the issues trigger. With Issues write, open one issue **as the personal repository owner** with the exact title `[agent] check`. Use a fresh 32-character lowercase hexadecimal ID and current main SHA in the raw body. No Markdown fencing, extra instructions or secrets.
+
+```json
+{"v":1,"id":"0123456789abcdef0123456789abcdef","op":"check","base":"0123456789abcdef0123456789abcdef01234567"}
+```
+
+Read jobs/receipts/<id>.json on agent-receipts. The broker polls the child for about 96 seconds. Check the run link if it remains queued. A missing receipt is unknown. Only the opening event from the owner's numeric account ID is accepted. Separate bot identities, edits, comments, PRs, other users and other operations cannot start jobs via this route. No agent needs access to runner credentials. Issues are visible to repository readers. Use the branch protocol or an authorized server client when the connector cannot create issues as the owner.
 
 ## File-only protocol
 

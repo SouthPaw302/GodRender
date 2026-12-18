@@ -148,6 +148,44 @@ def update(api, repo, key, cancel=False):
     return status
 
 
+def issue_request(envelope, repo, base):
+    """Only the personal repository owner may open a technical check."""
+    issue = envelope["issue"]
+    source = envelope["repository"]
+    owner = source["owner"]
+    require(source["full_name"] == repo and source["default_branch"] == "main" and
+            owner["type"] == "User" and owner["id"] == envelope["sender"]["id"] ==
+            issue["user"]["id"], "owner-required")
+    require(envelope["action"] == "opened" and "pull_request" not in issue and
+            issue["title"] == "[agent] check", "issue-type")
+    body = issue["body"]
+    require(type(body) is str and len(body) <= 1024, "size")
+    raw = body.encode("utf8")
+    data = json.loads(raw, object_pairs_hook=unique)
+    require(type(data) is dict and type(data.get("id")) is str and
+            re.fullmatch(ID, data["id"]) and data.get("op") == "check", "only-check")
+    return validate(raw, data["id"], base, repo)
+
+
+def issue_job(api, repo, base, envelope, wait=time.sleep):
+    request = issue_request(envelope, repo, base)
+    key = request["id"]
+    source = {"v": 1, "id": key, "base": base, "issue": envelope["issue"]["number"],
+              "broker": os.environ.get("GITHUB_RUN_ID"), "status": "reserved"}
+    api.init(base)
+    if api.read(key)[0] is not None:
+        return
+    execute(api, repo, "main", source, request)
+    # A bot-dispatched job may not get a workflow_run follow-up.
+    for _ in range(12):
+        row, _ = api.read(key)
+        if row.get("status") not in ("submitted", "queued", "in_progress", "requested",
+                                    "pending", "waiting"):
+            return
+        wait(8)
+        update(api, repo, key)
+
+
 def handle(api, repo, base, default, event):
     require(default == "main" and re.fullmatch(SHA, base), "unsupported-default")
     require(event["head_repository"]["full_name"] == repo, "external-source")
@@ -178,6 +216,11 @@ def handle(api, repo, base, default, event):
         api.write(doc)
         print("Rejected request. Check schema, parent, branch and changed paths.")
         return
+    execute(api, repo, default, doc, request)
+
+
+def execute(api, repo, default, doc, request):
+    key, base = doc["id"], doc["base"]
     op = doc["op"] = request["op"]
     revision = api.write(doc)
     if not revision:
@@ -212,5 +255,8 @@ def handle(api, repo, base, default, event):
 if __name__ == "__main__":
     envelope = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     repository = os.environ["GITHUB_REPOSITORY"]
-    handle(API(repository), repository, os.environ["GITHUB_SHA"],
-           envelope["repository"]["default_branch"], envelope["workflow_run"])
+    if os.environ["GITHUB_EVENT_NAME"] == "issues":
+        issue_job(API(repository), repository, os.environ["GITHUB_SHA"], envelope)
+    else:
+        handle(API(repository), repository, os.environ["GITHUB_SHA"],
+               envelope["repository"]["default_branch"], envelope["workflow_run"])

@@ -126,6 +126,44 @@ class Contract(unittest.TestCase):
         self.assertEqual(set(b.routes("different/repo")), {"check"})
         self.assertEqual(set(b.routes("SouthPaw302/Libertas0")), {"check","sync-soak","automix-test"})
 
+    def issue(self):
+        return dict(action="opened", sender={"id": 12},
+                    repository=dict(full_name=REPO, default_branch="main",
+                                    owner=dict(type="User", id=12)),
+                    issue=dict(title="[agent] check", number=32, user={"id": 12},
+                               body=json.dumps(dict(id=KEY, v=1, op="check", base=BASE))))
+
+    def test_owner_issue(self):
+        class Check(Fake):
+            def __call__(self, path, payload=None):
+                result = super().__call__(path, payload)
+                if "path" in result:
+                    result["path"] = ".github/workflows/agent-check.yml"
+                return result
+        api = Check()
+        def finish(delay):
+            api.success = True
+        for _ in range(2):
+            b.issue_job(api, REPO, BASE, self.issue(), finish)
+        self.assertEqual(api.commands, [("/actions/workflows/agent-check.yml/dispatches",
+                                         {"ref": "main", "inputs": {}})])
+        self.assertEqual(api.read(KEY)[0]["status"], "success")
+
+    def test_issue_denies(self):
+        for mutate in (lambda e: e["sender"].update(id=17),
+                       lambda e: e["issue"]["user"].update(id=17),
+                       lambda e: e.update(action="edited"),
+                       lambda e: e["issue"].update(pull_request={}),
+                       lambda e: e["issue"].update(body=e["issue"]["body"].replace("check", "score-fixture")),
+                       lambda e: e["issue"].update(body=e["issue"]["body"].replace(BASE, "d"*40)),
+                       lambda e: e["issue"].update(body="{}")):
+            api, event = Fake(), self.issue()
+            mutate(event)
+            with self.assertRaises(ValueError):
+                b.issue_job(api, REPO, BASE, event)
+            self.assertFalse(api.commands)
+            self.assertFalse(api.files)
+
     def test_fork(self):
         with self.assertRaises(ValueError):
             b.handle(Fake(), REPO, BASE, "main", {"head_repository": {"full_name": "fork/repo"}})

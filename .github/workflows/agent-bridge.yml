@@ -1,5 +1,7 @@
 name: Agent request broker
 on:
+  issues:
+    types: [opened]
   workflow_run:
     workflows: ['Agent request signal', 'Agent repository check', 'GodRender ACE-Step specialist', 'Libertas0 SYNC Soak v3', 'Module 18 AutoMix Gate']
     types: [completed]
@@ -7,14 +9,19 @@ permissions: {}
 jobs:
   broker:
     if: >-
-      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event_name == 'issues' &&
+       github.event.issue.title == '[agent] check' &&
+       github.event.sender.id == github.event.repository.owner.id &&
+       github.event.issue.user.id == github.event.repository.owner.id) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
       ((github.event.workflow_run.event == 'push' &&
         startsWith(github.event.workflow_run.head_branch, 'agent-request/') &&
         github.event.workflow_run.conclusion == 'success') ||
        (github.event.workflow_run.event == 'workflow_dispatch' &&
-        github.event.workflow_run.actor.login == 'github-actions[bot]'))
+        github.event.workflow_run.actor.login == 'github-actions[bot]')))
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 6
     permissions:
       contents: write
       actions: write
