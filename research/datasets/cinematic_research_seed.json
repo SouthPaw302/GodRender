@@ -1,0 +1,485 @@
+{
+  "schema_version": "1.0",
+  "created": "2026-12-22",
+  "purpose": "GodRender cinematic research retrieval dataset; not raw chat transcripts or verified training corpus",
+  "scope": "current conversation and retrieved historical conversation/file summaries; non-exhaustive",
+  "records": [
+    {
+      "id": "CRD-001",
+      "category": "directive",
+      "name": "preserve-native",
+      "description": "Enhance GodRender, never replace native components; isolate experiments; benchmark before promotion; no main merge without approval.",
+      "status": "user_directive",
+      "source": "prior chats 2026-12-07",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-002",
+      "category": "directive",
+      "name": "nexus",
+      "description": "Native Nexus for research, training and lightweight testing; runners for heavy renders; preserve model weights, receipts and checkpoints.",
+      "status": "user_directive",
+      "source": "prior Nexus chats 2026-12-21/22",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-003",
+      "category": "directive",
+      "name": "living-image",
+      "description": "One Image, One Living Image; natural motion, continuity, protected regions and artistic review.",
+      "status": "user_directive",
+      "source": "prior GodRender chats",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-004",
+      "category": "external_repo",
+      "name": "CineCode",
+      "description": "sarpstar/cinec… | script, Three.js scenes, camera, audio, MP4",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-005",
+      "category": "external_repo",
+      "name": "Every Frame is Code",
+      "description": "kiselas/every-… | Canvas, WebGL, Three.js, GLSL, particles, transitions",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-006",
+      "category": "external_repo",
+      "name": "Video Shotcraft",
+      "description": "Vincentwei1021… | 150 claimed shot examples, 2.5D, music sync, SFX",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-007",
+      "category": "external_repo",
+      "name": "Marketing Videos",
+      "description": "sub-level/mark… | Remotion product launches and AI footage",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-008",
+      "category": "external_repo",
+      "name": "Cinematic Video Skill",
+      "description": "mylxsw/cinemat… | documentary scenes, Remotion, music",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-009",
+      "category": "external_repo",
+      "name": "Video Motion Craft",
+      "description": "vibegameengine… | Remotion, FFmpeg, transitions and editing",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-010",
+      "category": "external_repo",
+      "name": "Motion Lab",
+      "description": "berlinify/moti… | Remotion, Three.js, GSAP, Motion Canvas",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-011",
+      "category": "external_repo",
+      "name": "ESCAPEMENT",
+      "description": "Leonxlnx/escap… | claimed 36-second Blender car film; Python models, materials, lights, cameras",
+      "status": "unverified_candidate",
+      "source": "current chat 2026-12-22; truncated URL",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-012",
+      "category": "model",
+      "name": "FLUX.3 Klein INT4/OpenVINO",
+      "description": "CPU image generation candidate; exact model identity and license need verification",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-013",
+      "category": "model",
+      "name": "Wan 2.2 TI2V 5B",
+      "description": "video generation; CPU cost qualification required",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-014",
+      "category": "model",
+      "name": "Wan 2.2 T2V/I2V A14B",
+      "description": "large video model candidate; defer pending resources",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-015",
+      "category": "model",
+      "name": "Wan 2.2 Animate",
+      "description": "character motion candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-016",
+      "category": "model",
+      "name": "HunyuanVideo 1.5",
+      "description": "video generation candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-017",
+      "category": "model",
+      "name": "LTX-2.5",
+      "description": "video generation candidate; verify exact release",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-018",
+      "category": "model",
+      "name": "MOSS-Image Base",
+      "description": "image candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-019",
+      "category": "model",
+      "name": "Qwen-Image 2.1",
+      "description": "image candidate; verify exact release",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-020",
+      "category": "model",
+      "name": "Qwen3-TTS",
+      "description": "narration candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-021",
+      "category": "model",
+      "name": "ACE-Step",
+      "description": "music score",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-022",
+      "category": "model",
+      "name": "MMAudio",
+      "description": "shot-matched sound effects",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-023",
+      "category": "model",
+      "name": "Whisper Large V3 Turbo",
+      "description": "transcription",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-024",
+      "category": "model",
+      "name": "Depth Anything V2",
+      "description": "depth maps and parallax",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-025",
+      "category": "model",
+      "name": "SAM2",
+      "description": "segmentation; historical mask dtype fix",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-026",
+      "category": "model",
+      "name": "Cosmos 3 Nano",
+      "description": "world model candidate; verify exact release",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-027",
+      "category": "model",
+      "name": "Cosmos Reasoner",
+      "description": "visual reasoning candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-028",
+      "category": "model",
+      "name": "Nemotron Omni",
+      "description": "multimodal candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-029",
+      "category": "model",
+      "name": "TRELLIS",
+      "description": "3D asset candidate",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-030",
+      "category": "model",
+      "name": "3D Body Pose / VSR / Relighting / LipSync",
+      "description": "specialist capability candidates; exact model IDs unresolved",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-031",
+      "category": "model",
+      "name": "SmolLM2-135M / DistilBERT",
+      "description": "historically reported NeuralMesh specialist inventory",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-032",
+      "category": "model",
+      "name": "Living FX advisory adapter",
+      "description": "historically reported NeuralMesh adapter",
+      "status": "historical_candidate_or_report",
+      "source": "prior chats and Nexus model research summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-033",
+      "category": "benchmark",
+      "name": "native-lighthouse",
+      "description": "512x512, 72 frames at 24fps, 3.517s, 224.5 MiB peak; canonical FX passed.",
+      "status": "historically_reported_pass",
+      "source": "2026-12-07 chat; receipt not retrieved",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-034",
+      "category": "benchmark",
+      "name": "wan",
+      "description": "25m54s and 3m13s experiments; differing motion characteristics; not matched comparison.",
+      "status": "historically_reported",
+      "source": "2026-12-07 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-035",
+      "category": "benchmark",
+      "name": "possiblyengine",
+      "description": "48/48 frames, 640x360, 2s; projection error 0.000126 px; marker error 0.94 px; human review and production FX unverified.",
+      "status": "historically_reported_pass",
+      "source": "2026-12-05 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-036",
+      "category": "benchmark",
+      "name": "perception",
+      "description": "SigLIP2 Base, ViT-B/16 and deterministic descriptor passed reported tests; CLIP ViT-B/32 blocked by license metadata mismatch; reported top-3 100/100/91.67%.",
+      "status": "historically_reported_partial",
+      "source": "2026-12-05 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-037",
+      "category": "workflow",
+      "name": "native-production",
+      "description": "godrender-production-render.yml -> render/godrender_runtime.py -> canonical FXExecutor -> receipts and QC; confirm paths against branch.",
+      "status": "historical_workflow",
+      "source": "2026-10-24 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-038",
+      "category": "workflow",
+      "name": "audio",
+      "description": "ACE-Step score + Qwen TTS + MMAudio shot effects + FFmpeg final mix; missing FFmpeg fixed in reported PR #12, retest queued.",
+      "status": "historically_reported_partial",
+      "source": "2026-12-19 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-039",
+      "category": "workflow",
+      "name": "heterogeneous",
+      "description": "GodRender specialist orchestration + AIVideoEdit dynamic sharding, immutable staging, fan-in, Python/FFmpeg/ONNX; integration not benchmarked.",
+      "status": "proposed",
+      "source": "GodRender vs MainV2-Lab report summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-040",
+      "category": "workflow",
+      "name": "terrain",
+      "description": "Gaia/SRTM/Copernicus -> Godot capture -> native processing/audio/QC; 41x41 grid, 1681 vertices, 3200 triangles; catalogue and selected-star visibility failed.",
+      "status": "historically_reported_partial",
+      "source": "2026-12-11 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-041",
+      "category": "workflow",
+      "name": "state-adapter",
+      "description": "PossiblyEngine state -> scene adapter -> Godot native camera -> GodRender cinematic processing.",
+      "status": "historically_reported_pass",
+      "source": "2026-12-05 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-042",
+      "category": "workflow",
+      "name": "fx-resolver",
+      "description": "Deterministic resolver, recipe catalog, threshold_prism_bleed and matched_angle_viewpoint proof gates; reported PR #53 commit 9fc16c16eae69514bf959170f96d6eb5ad4d9e56.",
+      "status": "historically_reported_pass",
+      "source": "2026-09-24 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-043",
+      "category": "fx",
+      "name": "nordic-proof",
+      "description": "FX2-MOTION-002 localized living flow; FX2-LIGHT-002 moving light field; FX2-CAMERA-023 narrative camera travel; 20s 640x360 24fps, 480 frames, cuts 6.58/12.14s, zero black frames; director acceptance pending.",
+      "status": "historically_reported_partial",
+      "source": "2026-10-24 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-044",
+      "category": "fx",
+      "name": "living-fx",
+      "description": "star_field, cloud_drift, depth_parallax, hybrid_25d, streaming_living_parallax; water, trail, character, environmental effects; inventory not live verified.",
+      "status": "historical_inventory",
+      "source": "prior GodRender chats",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-045",
+      "category": "production",
+      "name": "la-luna",
+      "description": "song/la-luna-de-florida handoff 8798ddfeccb92625a0607debd9d5ff94f4c5a433; B01-B06 reported; sandbox 480p not native proof; later Rev5 4K requested.",
+      "status": "historically_reported_partial",
+      "source": "2026-10-16 and December chats",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-046",
+      "category": "production",
+      "name": "chinese-trip-hop",
+      "description": "Rev2 passes 2-5; SAM2 dtype and numpy fixes; Rev3-5 transitions; user approved R5 as fair and requested merge; verify merge and FX receipts.",
+      "status": "historically_reported",
+      "source": "prior December chats",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-047",
+      "category": "production",
+      "name": "pandora-hybrid",
+      "description": "52 promoted effects reported in Main; exact 27-shot choreography and project FX not verified.",
+      "status": "historically_reported_partial",
+      "source": "2026-10-16 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-048",
+      "category": "failure",
+      "name": "camion",
+      "description": "219 ledger events, 144 verified, 65 executed, 10 consumed, 36 FX IDs; weak rain over old stills. Execution is not artistic success.",
+      "status": "historically_reported_failure",
+      "source": "Pasted text summary",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-049",
+      "category": "failure",
+      "name": "irish-eyes",
+      "description": "Reflection portal rejected; do not treat technical execution as approval.",
+      "status": "historically_reported_failure",
+      "source": "2026-10-17 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-050",
+      "category": "inventory",
+      "name": "external-brain",
+      "description": "Historical census: 99 branches, 91 canonical FX IDs, 151 workflows (35 recipes +116 CI), 273 production-source records; recover existing dataset before duplication.",
+      "status": "historical_inventory",
+      "source": "2026-10-17 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-051",
+      "category": "qualification",
+      "name": "promotion",
+      "description": "Pin sources, licenses, model IDs, weights hashes, runtime, fixtures; measure wall time, peak memory, output integrity, matched baseline, replay, failure recovery, visible quality and director approval; record commit/run/receipt.",
+      "status": "proposed_gate",
+      "source": "prior reports and user directives",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-052",
+      "category": "stack",
+      "name": "procedural",
+      "description": "Blender Python, Godot, Three.js, GLSL, WebGL, Canvas, Remotion, GSAP, Motion Canvas, FFmpeg; compare independently and integrate only qualified capabilities.",
+      "status": "proposed",
+      "source": "current chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    },
+    {
+      "id": "CRD-053",
+      "category": "stack",
+      "name": "gpu",
+      "description": "Docker CUDA/PyTorch/Godot/FFmpeg; historical TensorDock/Vast/RunPod candidates; pricing not current verified.",
+      "status": "historical_candidate",
+      "source": "2026-10-18 chat",
+      "verification": "conversation-derived; independently verify against original sources before training as factual ground truth"
+    }
+  ]
+}
